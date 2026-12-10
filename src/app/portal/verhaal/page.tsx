@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Field, inputClass, SubmitButton } from "@/components/forms";
+import { Field, SubmitButton } from "@/components/forms";
+import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { requireUser } from "@/lib/auth";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionList } from "@/components/action-list";
-import { inputClass, SubmitButton } from "@/components/forms";
+import { SubmitButton } from "@/components/forms";
+import { inputClass } from "@/components/input-class";
 import { Card, PageTitle } from "@/components/portal-ui";
 import { requireUser } from "@/lib/auth";
 import { getActions } from "@/lib/data";

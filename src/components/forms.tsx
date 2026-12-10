@@ -3,8 +3,9 @@
 import { useFormStatus } from "react-dom";
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 
-export const inputClass =
-  "w-full rounded-xl border border-line bg-white px-4 py-3 text-base outline-none transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100";
+import { inputClass } from "./input-class";
+
+export { inputClass };
 
 export function Field({ label, hint, info, children }: { label: string; hint?: string; info?: ReactNode; children: ReactNode }) {
   return (

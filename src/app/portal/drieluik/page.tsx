@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { inputClass, SubmitButton, InfoTip } from "@/components/forms";
+import { SubmitButton, InfoTip } from "@/components/forms";
+import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { drieluikVoorbeeld } from "@/lib/guidance";
 import { requireUser } from "@/lib/auth";

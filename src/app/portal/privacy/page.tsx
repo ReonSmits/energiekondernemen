@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getContact } from "@/lib/contacts";
 import Link from "next/link";
-import { inputClass } from "@/components/forms";
+import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { aiEnabled } from "@/lib/ai/client";
 import { revokeAiConsent } from "../digitale-coach/actions";

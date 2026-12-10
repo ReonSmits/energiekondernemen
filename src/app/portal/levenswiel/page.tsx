@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { inputClass, SubmitButton } from "@/components/forms";
+import { SubmitButton } from "@/components/forms";
+import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { RangeField } from "@/components/range-field";
 import { levensgebiedInfo } from "@/lib/guidance";
