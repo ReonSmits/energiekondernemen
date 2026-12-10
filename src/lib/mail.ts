@@ -1,6 +1,6 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
-import { isDemo } from "./demo";
+import { isDemo, isDemoUser } from "./demo";
 import { site } from "./site";
 
 // SMTP via SMTP_URL, bijv. smtp://user:pass@smtp.provider.nl:587
@@ -13,13 +13,21 @@ function getTransporter() {
   return transporter;
 }
 
-type Mail = { to: string; subject: string; heading: string; paragraphs: string[]; button?: { label: string; url: string } };
+type Mail = {
+  to: string;
+  subject: string;
+  heading: string;
+  paragraphs: string[];
+  button?: { label: string; url: string };
+  /** De gebruiker namens wie de mail gaat. Een demo-account verstuurt nooit mail. */
+  namens?: { email: string };
+};
 
 export async function sendMail(mail: Mail) {
   const from = process.env.MAIL_FROM ?? `${site.name} <noreply@${site.domain}>`;
   const text = [mail.heading, "", ...mail.paragraphs, mail.button ? `\n${mail.button.label}: ${mail.button.url}` : ""].join("\n");
-  // In de demomodus gaat er nooit mail de deur uit: bezoekers kunnen elk adres invullen.
-  if (isDemo()) {
+  // Demo-accounts versturen nooit mail: bezoekers kunnen elk adres invullen.
+  if (isDemo() || isDemoUser({ email: mail.to }) || isDemoUser(mail.namens)) {
     console.info(`[mail] (demo, niet verstuurd) ${mail.subject}`);
     return;
   }

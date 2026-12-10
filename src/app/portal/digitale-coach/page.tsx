@@ -15,7 +15,7 @@ export default async function DigitaleCoachPage() {
   const { naam } = await getCoachConfig();
   const firstName = user.name.split(" ")[0];
 
-  if (!aiEnabled()) {
+  if (!aiEnabled(user)) {
     return (
       <>
         <PageTitle eyebrow="Coaching" title={naam} />

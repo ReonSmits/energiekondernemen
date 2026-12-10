@@ -178,7 +178,8 @@ Vul in `.env` minimaal in:
 | `ANTHROPIC_API_KEY` | Optioneel: zet de digitale coach aan |
 | `ANTHROPIC_MODEL`, `AI_DAILY_LIMIT`, `AI_FALLBACKS` | Optioneel: model, daglimiet en fallback van de digitale coach |
 | `DB_DATA` | Optioneel: map op de host voor de database (standaard een Docker-volume) |
-| `DEMO_MODE`, `DEMO_RESET_HOURS` | Alleen voor een demo-installatie, zie [Demoversie](#demoversie) |
+| `DEMO_CODE` | Demo-accounts op de normale site, met toegangscode. Zie [Demoversie](#demoversie) |
+| `DEMO_MODE`, `DEMO_RESET_HOURS` | Alleen voor een aparte demo-installatie, zie [Demoversie](#demoversie) |
 
 ```bash
 docker compose up -d --build
@@ -209,6 +210,23 @@ docker compose exec db pg_dump -U eo eo > backup.sql
 **Unraid:** een stap-voor-stap handleiding voor Compose Manager met kant-en-klare images, reverse proxy, back-ups en een demo ernaast, staat in [`docs/unraid.md`](docs/unraid.md).
 
 ## Demoversie
+
+Er zijn twee manieren om de omgeving met verzonnen gegevens te laten zien.
+
+### Demo-accounts op de normale site (`DEMO_CODE`)
+
+Handig om iemand de omgeving te laten zien, ook als de mail nog niet werkt. Zet in `.env` een toegangscode van minimaal 8 tekens, bijvoorbeeld `DEMO_CODE=$(openssl rand -hex 6)`, en herstart de app (geen nieuwe build nodig).
+
+- Op `/inloggen` staat onder het gewone formulier **Demo bekijken met een toegangscode**. Met de code log je zonder e-mail in als demo-ondernemer Sanne de Vries of als demo-coach Eva Bakker.
+- De demo-accounts (`@demo.energiekondernemen.nl`) staan naast de echte accounts. Een demo-coach ziet alleen de drie demo-ondernemers; er is bewust geen demo-beheerder, want beheer ziet alle accounts. In jouw eigen beheeroverzicht zie je de demo-accounts wel.
+- Demo-accounts versturen nooit mail (ook geen 360°-uitnodigingen), en een balk in de omgeving laat zien dat het een demo-account is.
+- De demo-accounts worden bij elke start en elke `DEMO_RESET_HOURS` uur teruggezet. Echte accounts en de instellingen van de digitale coach blijven onaangeroerd.
+- Zonder `ANTHROPIC_API_KEY` antwoordt de digitale coach voor demo-accounts met vooraf geschreven voorbeelden; voor echte accounts staat hij dan uit. Met een sleutel gebruiken demo-accounts echte AI.
+- Maak `DEMO_CODE` weer leeg en herstart: de demo-accounts en hun gegevens worden dan verwijderd.
+
+Deel de code alleen met mensen die de demo mogen zien.
+
+### Aparte demosite (`DEMO_MODE`)
 
 Met `DEMO_MODE=true` wordt de installatie een demo om de omgeving te laten zien:
 

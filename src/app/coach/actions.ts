@@ -30,6 +30,7 @@ export async function addNote(clientId: string, formData: FormData) {
         heading: "Je coach heeft een bericht voor je",
         paragraphs: [`${coach.name} heeft een bericht geplaatst in je persoonlijke omgeving.`],
         button: { label: "Bekijk bericht", url: `${process.env.APP_URL ?? "http://localhost:3000"}/portal/coach` },
+        namens: coach,
       });
     }
   }

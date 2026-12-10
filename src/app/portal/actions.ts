@@ -202,6 +202,7 @@ export async function inviteFeedback(_: unknown, formData: FormData) {
       `De link is ${FEEDBACK_DAYS} dagen geldig.`,
     ],
     button: { label: "Geef feedback", url: `${appUrl()}/feedback/${token}` },
+    namens: user,
   });
   revalidatePath("/portal/feedback");
   return { ok: `Uitnodiging verstuurd naar ${parsed.data.name}.` };
@@ -229,6 +230,7 @@ export async function remindFeedback(id: string) {
       `${user.name} zou het erg waarderen als je de korte vragenlijst nog invult. Je antwoorden blijven anoniem.`,
     ],
     button: { label: "Geef feedback", url: `${appUrl()}/feedback/${token}` },
+    namens: user,
   });
   revalidatePath("/portal/feedback");
 }

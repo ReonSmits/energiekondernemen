@@ -195,6 +195,19 @@ Wat de demo doet:
 - Bij elke start en elke 24 uur worden de demo-accounts teruggezet.
 - Een balk bovenaan elke pagina meldt dat het een demo is, en zoekmachines worden geweerd.
 
+## 9. Demo-accounts op de normale site
+
+Wil je iemand de omgeving laten zien zonder een tweede stack, bijvoorbeeld zolang de mail nog niet werkt? Zet dan een toegangscode in de Env File van de echte stack:
+
+1. Maak een code: `openssl rand -hex 6` (minimaal 8 tekens).
+2. **Edit Stack** > **Env File**: `DEMO_CODE=<de code>`. Heb je de Compose File van vóór deze versie, voeg dan bij `app` > `environment` de regel `DEMO_CODE: ${DEMO_CODE:-}` toe.
+3. **Compose Up**. In de **Logs** staat `[demo] demo-accounts klaargezet (inloggen met DEMO_CODE)`.
+4. Op `/inloggen` klap je **Demo bekijken met een toegangscode** open, vul je de code in en kies je **Als ondernemer** of **Als coach**.
+
+De demo-accounts staan los van de echte accounts: de demo-coach ziet alleen de demo-ondernemers, er is geen demo-beheerder en demo-accounts versturen nooit mail. Maak `DEMO_CODE` leeg en doe **Compose Up** om ze weer te verwijderen.
+
+**Zelf inloggen zonder werkende mail:** laat `SMTP_URL` leeg. Vraag dan op `/inloggen` een link aan met het `ADMIN_EMAIL`-adres; de inloglink staat in de **Logs** van `energiekondernemen` (regel `[mail] (geen SMTP_URL ingesteld)`). Kopieer die link naar je browser. Hij is 30 minuten geldig.
+
 ## Problemen oplossen
 
 | Probleem | Oplossing |
@@ -204,7 +217,8 @@ Wat de demo doet:
 | Logboek: `password authentication failed` | Het wachtwoord is gewijzigd nadat de database is aangemaakt. Zet het oude terug, of begin met een lege databasemap |
 | Logboek: `APP_ENCRYPTION_KEY moet 32 bytes zijn` | Maak de sleutel opnieuw met `openssl rand -base64 32` en plak hem zonder spaties |
 | Inloglink wijst naar `localhost` of het verkeerde adres | `APP_URL` in de Env File aanpassen en **Compose Up** |
-| Geen mail | Bekijk de **Logs**; zonder `SMTP_URL` staan mails alleen in het logboek |
+| Geen mail | Bekijk de **Logs**; zonder `SMTP_URL` staan mails (ook inloglinks) alleen in het logboek |
+| Foutmelding bij inloggen terwijl `SMTP_URL` is ingevuld | De mailserver weigert. Controleer adres, poort en wachtwoord, of maak `SMTP_URL` tijdelijk leeg en haal de inloglink uit de **Logs** (stap 9) |
 | Digitale coach antwoordt in één keer | `proxy_buffering off;` in de reverse proxy zetten |
 | Poort al in gebruik | Kies een andere `APP_PORT` |
 

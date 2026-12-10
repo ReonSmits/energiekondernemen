@@ -1,6 +1,7 @@
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { demoAccountsOn, isDemo } from "../demo";
 import { db, schema } from "./index";
 
 export async function bootstrap() {
@@ -30,12 +31,19 @@ export async function bootstrap() {
     }
   }
 
-  // Demomodus: demo-accounts herstellen bij elke start en daarna periodiek.
-  if (process.env.DEMO_MODE === "true") {
+  // Demo-accounts (demosite of DEMO_CODE): herstellen bij elke start en daarna periodiek.
+  if (process.env.DEMO_CODE && !demoAccountsOn()) console.warn(`[demo] DEMO_CODE is te kort (minimaal 8 tekens); demo-accounts staan uit`);
+  if (demoAccountsOn()) {
     const { resetDemo } = await import("../demo-seed");
-    await resetDemo();
+    const demosite = isDemo();
+    await resetDemo({ demosite });
+    console.info(`[demo] demo-accounts klaargezet${demosite ? "" : " (inloggen met DEMO_CODE)"}`);
     const hours = Number(process.env.DEMO_RESET_HOURS || 24);
-    if (hours > 0) setInterval(() => resetDemo().catch((e) => console.error("[demo] herstellen mislukt", e)), hours * 3_600_000).unref();
+    if (hours > 0) setInterval(() => resetDemo({ demosite }).catch((e) => console.error("[demo] herstellen mislukt", e)), hours * 3_600_000).unref();
+  } else {
+    // DEMO_CODE weer uitgezet: de demo-accounts opruimen, zodat er geen verzonnen ondernemers tussen de echte staan.
+    const { removeDemoAccounts } = await import("../demo-seed");
+    await removeDemoAccounts();
   }
 }
 

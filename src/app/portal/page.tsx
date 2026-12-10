@@ -84,7 +84,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
         </Card>
       </div>
 
-      {aiEnabled() && (
+      {aiEnabled(user) && (
         <Link
           href="/portal/digitale-coach"
           className="mt-5 flex flex-col gap-3 rounded-3xl bg-ink p-6 text-white transition hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between"

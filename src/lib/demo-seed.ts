@@ -334,19 +334,28 @@ function sanneGesprek(): Msg[] {
 // ---------------------------------------------------------------- Herstellen
 
 /** Verwijdert alle demo-accounts (met hun gegevens) en maakt ze opnieuw aan. */
-export async function resetDemo() {
+/**
+ * Zet de demo-accounts terug. Raakt alleen accounts op het demodomein aan.
+ * `demosite`: ook het demo-beheeraccount en de instellingen van de digitale coach (alleen op een aparte demosite).
+ */
+/** Verwijdert alle accounts op het demodomein, met hun gegevens. */
+export async function removeDemoAccounts() {
   const old = await db.select({ id: schema.users.id }).from(schema.users).where(like(schema.users.email, `%@${DEMO_DOMAIN}`));
   const ids = old.map((u) => u.id);
-  if (ids.length) {
-    await db.delete(schema.auditLog).where(or(inArray(schema.auditLog.actorId, ids), inArray(schema.auditLog.subjectId, ids)));
-    await db.delete(schema.users).where(inArray(schema.users.id, ids));
-  }
-  // Instellingen die een bezoeker in beheer kan hebben aangepast.
-  await db.delete(schema.settings).where(inArray(schema.settings.key, ["coach_name", "coach_prompt"]));
+  if (!ids.length) return;
+  await db.delete(schema.auditLog).where(or(inArray(schema.auditLog.actorId, ids), inArray(schema.auditLog.subjectId, ids)));
+  await db.delete(schema.users).where(inArray(schema.users.id, ids));
+  console.info(`[demo] ${ids.length} demo-accounts verwijderd`);
+}
+
+export async function resetDemo({ demosite }: { demosite: boolean }) {
+  await removeDemoAccounts();
+  // Instellingen die een bezoeker in beheer kan hebben aangepast. Op de normale site zijn dit echte instellingen.
+  if (demosite) await db.delete(schema.settings).where(inArray(schema.settings.key, ["coach_name", "coach_prompt"]));
 
   const consent = { consentVersion: "2026-12", consentAt: ago(40) };
   const [coach] = await db.insert(schema.users).values({ email: `eva@${DEMO_DOMAIN}`, name: "Eva Bakker", role: "coach", ...consent }).returning();
-  await db.insert(schema.users).values({ email: `beheer@${DEMO_DOMAIN}`, name: "Demo Beheerder", role: "admin", ...consent });
+  if (demosite) await db.insert(schema.users).values({ email: `beheer@${DEMO_DOMAIN}`, name: "Demo Beheerder", role: "admin", ...consent });
   const [sanne, mark, fatima] = await db
     .insert(schema.users)
     .values([

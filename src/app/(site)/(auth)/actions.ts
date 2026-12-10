@@ -1,11 +1,12 @@
 "use server";
 
+import { createHash, timingSafeEqual } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { audit, createLoginToken, createSession, setSessionCookie } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
-import { demoAccounts, isDemo, type DemoRole } from "@/lib/demo";
+import { demoAccounts, demoAccountsOn, demoCode, demoRoles, isDemo, type DemoRole } from "@/lib/demo";
 import { sendMail } from "@/lib/mail";
 
 const CONSENT_VERSION = "2026-12";
@@ -75,15 +76,25 @@ export async function register(_: State, formData: FormData): Promise<State> {
   return { ok: "Je account is aangemaakt. Check je mail voor de inloglink." };
 }
 
-/** Alleen in de demomodus: direct inloggen als een van de demo-accounts. */
+/** Direct inloggen als demo-account: op de demosite met één klik, op de normale site alleen met DEMO_CODE. */
 export async function demoLogin(formData: FormData) {
-  if (!isDemo()) redirect("/inloggen");
+  if (!demoAccountsOn()) redirect("/inloggen");
+  const code = demoCode();
+  if (code && !sameSecret(String(formData.get("code") ?? "").trim(), code)) {
+    await new Promise((r) => setTimeout(r, 1000)); // rem op raden
+    redirect("/inloggen?democode=fout");
+  }
   const role = String(formData.get("role")) as DemoRole;
-  const account = demoAccounts[role];
-  if (!account) redirect("/inloggen");
-  const [user] = await db.select().from(schema.users).where(eq(schema.users.email, account.email));
+  if (!demoRoles().includes(role)) redirect("/inloggen");
+  const [user] = await db.select().from(schema.users).where(eq(schema.users.email, demoAccounts[role].email));
   if (!user) redirect("/inloggen?demo=herstellen");
   const { sessionToken } = await createSession(user.id);
   await setSessionCookie(sessionToken);
   redirect(user.role === "ondernemer" ? "/portal" : "/coach");
+}
+
+function sameSecret(a: string, b: string) {
+  const ha = createHash("sha256").update(a).digest();
+  const hb = createHash("sha256").update(b).digest();
+  return timingSafeEqual(ha, hb);
 }

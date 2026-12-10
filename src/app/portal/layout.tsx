@@ -5,6 +5,8 @@ import { PortalNav, type NavItem } from "@/components/portal-nav";
 import { requireUser } from "@/lib/auth";
 import { getProgress } from "@/lib/data";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
+import { DemoAccountStrip } from "@/components/demo-strip";
+import { isDemo, isDemoUser } from "@/lib/demo";
 import { phases, stepStates } from "@/lib/steps";
 import { logout } from "./actions";
 
@@ -25,7 +27,7 @@ export default async function PortalLayout({ children }: LayoutProps<"/portal">)
     { href: "/mijn-profiel", label: "Mijn profielpagina" },
     { href: "/portal/rapport", label: "Advies en rapport" },
     { href: "/portal/acties", label: "Mijn actieplan" },
-    ...(aiEnabled() ? [{ href: "/portal/digitale-coach", label: coachName }] : []),
+    ...(aiEnabled(user) ? [{ href: "/portal/digitale-coach", label: coachName }] : []),
     { href: "/portal/coach", label: "Mijn coach" },
   ];
 
@@ -69,6 +71,7 @@ export default async function PortalLayout({ children }: LayoutProps<"/portal">)
         </div>
       </aside>
       <main id="inhoud" className="min-w-0 flex-1">
+        {isDemoUser(user) && !isDemo() && <DemoAccountStrip />}
         <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:py-12">{children}</div>
         <div className="border-t border-line px-5 py-6 text-sm lg:hidden">
           <Link href="/portal/privacy" className="mr-4 text-ink-soft">
@@ -82,3 +85,4 @@ export default async function PortalLayout({ children }: LayoutProps<"/portal">)
     </div>
   );
 }
+

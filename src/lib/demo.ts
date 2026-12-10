@@ -1,5 +1,7 @@
-// Demomodus (DEMO_MODE=true): vaste demo-accounts met fictieve gegevens, inloggen met één klik,
-// geen uitgaande e-mail en (zonder API-sleutel) een digitale coach met vooraf geschreven antwoorden.
+// Demo-accounts met fictieve gegevens, op twee manieren:
+// - DEMO_MODE=true: een aparte demosite. Iedereen logt met één klik in, er gaat nooit mail de deur uit.
+// - DEMO_CODE=<code> op de normale site: de demo-accounts staan naast de echte accounts en alleen wie de code kent,
+//   kan als demo-ondernemer of demo-coach inloggen. Het demo-beheeraccount bestaat dan niet, want beheer ziet alle accounts.
 
 export const isDemo = () => process.env.DEMO_MODE === "true";
 
@@ -13,3 +15,20 @@ export const demoAccounts = {
 } as const;
 
 export type DemoRole = keyof typeof demoAccounts;
+
+const MIN_CODE = 8;
+
+/** De toegangscode voor demo-accounts op de normale site, of "" als die uit staat (of te kort is). */
+export function demoCode() {
+  if (isDemo()) return "";
+  const code = process.env.DEMO_CODE?.trim() ?? "";
+  return code.length >= MIN_CODE ? code : "";
+}
+
+/** Zijn er demo-accounts in deze installatie? */
+export const demoAccountsOn = () => isDemo() || demoCode() !== "";
+
+/** Welke demo-accounts mogen inloggen. */
+export const demoRoles = (): DemoRole[] => (isDemo() ? ["ondernemer", "coach", "beheer"] : ["ondernemer", "coach"]);
+
+export const isDemoUser = (user: { email: string } | null | undefined) => !!user && user.email.endsWith(`@${DEMO_DOMAIN}`);

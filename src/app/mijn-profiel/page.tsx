@@ -40,7 +40,7 @@ export default async function MijnProfielPage({ searchParams }: PageProps<"/mijn
     voornaam: subject.name.split(" ")[0],
     readOnly,
     coachName: coach[0]?.name ?? null,
-    digitaleCoach: aiEnabled() ? ai.naam : null,
+    digitaleCoach: aiEnabled(subject) ? ai.naam : null,
     verhaal: v.verhaal,
     stijl: p
       ? {

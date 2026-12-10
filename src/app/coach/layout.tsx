@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { DemoAccountStrip } from "@/components/demo-strip";
 import { requireCoach } from "@/lib/auth";
+import { isDemo, isDemoUser } from "@/lib/demo";
 import { logout } from "../portal/actions";
 
 export const metadata: Metadata = { title: { default: "Coachomgeving", template: "%s | Coachomgeving" }, robots: { index: false } };
@@ -10,6 +12,7 @@ export default async function CoachLayout({ children }: LayoutProps<"/coach">) {
   const user = await requireCoach();
   return (
     <div className="min-h-dvh bg-paper">
+      {isDemoUser(user) && !isDemo() && <DemoAccountStrip />}
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <Link href="/coach">

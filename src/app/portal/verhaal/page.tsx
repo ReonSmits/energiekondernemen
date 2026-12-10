@@ -17,7 +17,7 @@ export default async function VerhaalPage({ searchParams }: PageProps<"/portal/v
   const saved = await getAssessment<VerhaalData>(user.id, "verhaal");
   const data = { ...emptyVerhaal, ...saved?.data };
   const { naam } = await getCoachConfig();
-  const canDraft = aiEnabled() && !!user.aiConsentAt;
+  const canDraft = aiEnabled(user) && !!user.aiConsentAt;
 
   return (
     <>
@@ -45,7 +45,7 @@ export default async function VerhaalPage({ searchParams }: PageProps<"/portal/v
           <Notice tone="warn">Het concept kon niet worden gemaakt. Probeer het later opnieuw.</Notice>
         </div>
       )}
-      {aiEnabled() && (
+      {aiEnabled(user) && (
         <Card className="mb-6 !p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-ink-soft">

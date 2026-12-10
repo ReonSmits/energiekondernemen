@@ -39,7 +39,7 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/portal/p
           </Link>
         </Card>
 
-        {aiEnabled() && (
+        {aiEnabled(user) && (
           <Card>
             <h2 className="text-lg font-bold">Digitale coach</h2>
             <p className="mt-2 text-sm text-ink-soft">

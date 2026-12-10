@@ -35,7 +35,7 @@ export async function newConversation() {
 
 export async function draftVerhaalAction() {
   const user = await requireUser();
-  if (!aiEnabled() || !user.aiConsentAt) redirect("/portal/digitale-coach");
+  if (!aiEnabled(user) || !user.aiConsentAt) redirect("/portal/digitale-coach");
   let draft: VerhaalData | null = null;
   try {
     draft = aiLive() ? await draftVerhaal(user.id, user.name) : await draftVerhaalDemo(user.id);

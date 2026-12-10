@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isDemo } from "@/lib/demo";
-import { DemoLogin } from "./demo-login";
+import { demoCode, isDemo } from "@/lib/demo";
+import { DemoCodeLogin, DemoLogin } from "./demo-login";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Inloggen", robots: { index: false } };
@@ -33,6 +33,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/inloggen">
           Maak er een aan
         </Link>
       </p>
+      {demoCode() && <DemoCodeLogin wrongCode={sp.democode === "fout"} />}
     </>
   );
 }

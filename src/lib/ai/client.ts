@@ -3,12 +3,16 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { AnthropicBeta } from "@anthropic-ai/sdk/resources/beta/beta";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
+import { isDemo, isDemoUser } from "@/lib/demo";
 import { DEFAULT_COACH_NAME, DEFAULT_COACH_PROMPT, renderPrompt } from "./prompt";
 
 /** Echte AI: alleen als er een API-sleutel is ingesteld. */
 export const aiLive = () => !!process.env.ANTHROPIC_API_KEY;
-/** De digitale coach staat aan met een API-sleutel, of in de demomodus (dan met vooraf geschreven antwoorden). */
-export const aiEnabled = () => aiLive() || process.env.DEMO_MODE === "true";
+/**
+ * De digitale coach staat aan met een API-sleutel. Zonder sleutel alleen in de demomodus en voor demo-accounts,
+ * dan met vooraf geschreven antwoorden.
+ */
+export const aiEnabled = (user?: { email: string } | null) => aiLive() || isDemo() || isDemoUser(user);
 
 export const AI_MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
 export const AI_DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 40);
