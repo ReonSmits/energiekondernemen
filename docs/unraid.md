@@ -1,147 +1,139 @@
 # Hosten op Unraid
 
-Deze handleiding zet de site op een Unraid-server via de Docker-interface van Unraid (tabblad **Docker**, **Add Container**). Je hebt twee containers nodig:
+Deze handleiding zet de site op Unraid als **stack in Compose Manager**. De stack staat op het tabblad Docker, onder de containers. Unraid bouwt niets zelf. De images komen kant-en-klaar van GitHub: bij elke push naar `main` (en voorlopig naar de werkbranch) bouwt de workflow `.github/workflows/docker-image.yml` ze opnieuw.
 
-| Container | Wat | Image |
-|---|---|---|
-| `eo-db` | De database (PostgreSQL) | `postgres:17-alpine` |
-| `energiekondernemen` | De site en de persoonlijke omgeving | `ghcr.io/reonsmits/energiekondernemen:latest` |
+| Image | Waarvoor |
+|---|---|
+| `ghcr.io/reonsmits/energiekondernemen:latest` | De site en de persoonlijke omgeving |
+| `ghcr.io/reonsmits/energiekondernemen:demo` | De demo met verzonnen gegevens |
 
-Voor de demo komen er nog twee bij: `eo-demo-db` en `energiekondernemen-demo`. Zie [stap 9](#9-de-demo-ernaast).
+Wat je per stack krijgt:
 
-De Docker-interface van Unraid kan zelf geen image bouwen. GitHub doet dat: bij elke push naar `main` (en voorlopig naar de werkbranch) bouwt de workflow `.github/workflows/docker-image.yml` twee images en zet ze in de GitHub Container Registry:
+| Container | Wat |
+|---|---|
+| `energiekondernemen` | De app, op poort 3000 van de server. Je reverse proxy wijst hierheen. |
+| `eo-db` | De database (PostgreSQL). Alleen bereikbaar binnen de stack, geen poort naar buiten. |
 
-- `ghcr.io/reonsmits/energiekondernemen:latest` voor de site
-- `ghcr.io/reonsmits/energiekondernemen:demo` voor de demo
+De bestanden staan in de repository in `unraid/compose/`:
 
-Wat je nodig hebt:
-
-- Unraid 6.12 of nieuwer, met Docker aan
-- Een cache-pool (SSD) voor de database
-- Een domeinnaam, bijvoorbeeld `portaal.energiekondernemen.nl`, en een mailprovider (SMTP)
+| Bestand | Waar het heen gaat |
+|---|---|
+| `site.compose.yml` | Stack `energiekondernemen`, Compose File |
+| `site.env` | Stack `energiekondernemen`, Env File |
+| `demo.compose.yml` | Stack `energiekondernemen-demo`, Compose File |
+| `demo.env` | Stack `energiekondernemen-demo`, Env File |
 
 ## 1. De image beschikbaar maken
 
-De eerste keer:
+De repository is privé, dus het package met de images is dat ook. Unraid kan het dan niet zomaar ophalen. Kies één van beide:
 
-1. Open op GitHub de repository, tabblad **Actions**. Wacht tot de workflow **Docker-image** groen is (een paar minuten).
-2. Klik op je profiel, **Your profile**, tabblad **Packages**. Daar staat nu `energiekondernemen`.
-3. Omdat de repository privé is, is de image dat ook. Unraid kan hem dan niet zomaar ophalen. Kies één van beide:
-   - **Eenvoudig:** open het package, **Package settings**, **Change visibility**, **Public**. Iedereen kan de image dan downloaden. Er zitten geen wachtwoorden of sleutels in (die vul je pas in Unraid in), wel de programmacode.
-   - **Privé houden:** maak op GitHub een token (classic) met alleen het recht `read:packages`. Open in Unraid rechtsboven de **Terminal** en log in met je GitHub-gebruikersnaam en dat token als wachtwoord. Unraid vergeet deze login na een herstart van de server; log dan opnieuw in voordat je een update ophaalt.
+- **Eenvoudig:** ga op GitHub naar je profiel, **Packages**, `energiekondernemen`, **Package settings**, **Change visibility**, **Public**. Iedereen kan de image dan downloaden. Er zitten geen wachtwoorden of sleutels in (die staan alleen in de Env File op je server), wel de programmacode.
+- **Privé houden:** maak op GitHub een token (classic) met alleen het recht `read:packages`. Log in de **Terminal** van Unraid in met je GitHub-gebruikersnaam en dat token als wachtwoord. Unraid vergeet deze login na een herstart van de server; log dan opnieuw in voordat je een update ophaalt.
 
 ```bash
 docker login ghcr.io -u reonsmits
 ```
 
-## 2. Eén keer: een eigen netwerk
+## 2. Geheimen maken
 
-De app vindt de database op naam (`eo-db`). Dat werkt alleen in een eigen Docker-netwerk.
-
-1. Ga naar **Settings**, **Docker**. Zet **Enable Docker** op **No** en klik **Apply**.
-2. Zet **Advanced View** aan (rechtsboven). Zet **Preserve user defined networks** op **Yes**.
-3. Zet **Enable Docker** weer op **Yes** en klik **Apply**.
-4. Open de **Terminal** (rechtsboven) en maak het netwerk:
-
-```bash
-docker network create eo
-```
-
-Dit is de enige keer dat je de terminal nodig hebt.
-
-## 3. De sjablonen klaarzetten
-
-In de map `unraid/` van de repository staan kant-en-klare sjablonen. Daarmee zijn in **Add Container** alle velden al ingevuld, met uitleg erbij.
-
-1. Zorg dat de share **flash** zichtbaar is in het netwerk: **Main**, klik op **Flash**, zet **Export** bij SMB op **Yes**.
-2. Kopieer vanaf je computer deze bestanden naar `\\tower\flash\config\plugins\dockerMan\templates-user\` (op een Mac: `smb://tower/flash/config/plugins/dockerMan/templates-user/`). Heet je server anders dan `tower`, gebruik dan die naam.
-   - `unraid/my-eo-db.xml`
-   - `unraid/my-energiekondernemen.xml`
-   - voor de demo ook `unraid/my-eo-demo-db.xml` en `unraid/my-energiekondernemen-demo.xml`
-
-## 4. Geheimen maken
-
-Je hebt een databasewachtwoord en een versleutelingssleutel nodig. Maak ze in de terminal van Unraid (of op je eigen computer):
+Open de **Terminal** van Unraid (of een terminal op je eigen computer) en maak een databasewachtwoord:
 
 ```bash
 openssl rand -hex 24
 ```
 
+En een versleutelingssleutel:
+
 ```bash
 openssl rand -base64 32
 ```
 
-De eerste is het databasewachtwoord (alleen letters en cijfers, dus veilig in een adres). De tweede is `APP_ENCRYPTION_KEY`.
+**Bewaar beide ook buiten de server**, bijvoorbeeld in een wachtwoordkluis. Zonder de sleutel zijn de gegevens niet meer te lezen, ook niet uit een back-up.
 
-**Bewaar beide ook buiten de server**, bijvoorbeeld in een wachtwoordkluis. Zonder `APP_ENCRYPTION_KEY` zijn de gegevens niet meer te lezen, ook niet uit een back-up.
+## 3. De images ophalen
 
-## 5. De database toevoegen
+Haal de images eerst los op. Dan zie je meteen of Unraid erbij kan. Open de **Terminal** (rechtsboven in Unraid):
 
-1. Tabblad **Docker**, onderaan **Add Container**.
-2. Kies bij **Template** het sjabloon **eo-db**.
-3. Controleer:
-   - **Network Type:** `eo`
-   - **Databasemap:** `/mnt/cache/appdata/energiekondernemen/db`. Gebruik een pad op de cache-pool, niet `/mnt/user/...`: Postgres werkt niet goed op de samengevoegde share van het array.
-   - **POSTGRES_PASSWORD:** het databasewachtwoord uit stap 4
-4. Klik **Apply**.
+```bash
+docker pull ghcr.io/reonsmits/energiekondernemen:latest
+```
 
-## 6. De site toevoegen
+```bash
+docker pull postgres:17-alpine
+```
 
-1. **Add Container**, sjabloon **energiekondernemen**.
-2. Vul in:
+Voor de demo ook:
 
-| Veld | Waarde |
+```bash
+docker pull ghcr.io/reonsmits/energiekondernemen:demo
+```
+
+Zie je `Status: Downloaded newer image`, dan is het gelukt. Zie je `denied` of `unauthorized`, ga dan terug naar stap 1.
+
+Later haal je nieuwe versies op met **Update Stack** (stap 6); dan is de terminal niet meer nodig.
+
+## 4. De stack aanmaken
+
+1. Tabblad **Docker**, onderaan bij Compose: **Add New Stack**. Noem hem `energiekondernemen`.
+2. Klik op het tandwiel van de stack en kies **Edit Stack**, **Compose File**. Plak de inhoud van `unraid/compose/site.compose.yml` en sla op.
+3. Kies **Edit Stack**, **Env File**. Plak de inhoud van `unraid/compose/site.env` en vul in:
+
+| Variabele | Waarde |
 |---|---|
-| Network Type | `eo` |
-| Webpoort | `3000`, of een andere vrije poort |
-| DATABASE_URL | `postgres://eo:WACHTWOORD@eo-db:5432/eo`, met het databasewachtwoord in plaats van `WACHTWOORD` |
-| APP_URL | het publieke adres, bijvoorbeeld `https://portaal.energiekondernemen.nl` |
-| APP_ENCRYPTION_KEY | de sleutel uit stap 4 |
-| SMTP_URL, MAIL_FROM | gegevens van je mailprovider |
-| ADMIN_EMAIL, ADMIN_NAME | jouw adres en naam |
-| ANTHROPIC_API_KEY | optioneel, voor de digitale coach |
+| `APP_URL` | het publieke adres zoals je reverse proxy het aanbiedt, met `https://` |
+| `APP_PORT` | een vrije poort op de server, standaard `3000` |
+| `POSTGRES_PASSWORD` | het wachtwoord uit stap 2 |
+| `APP_ENCRYPTION_KEY` | de sleutel uit stap 2 |
+| `DB_DATA` | standaard `/mnt/cache/appdata/energiekondernemen/db`. Gebruik een pad op de cache-pool, niet `/mnt/user/...`: Postgres werkt niet goed op de samengevoegde share van het array. |
+| `SMTP_URL`, `MAIL_FROM` | gegevens van je mailprovider |
+| `ADMIN_EMAIL`, `ADMIN_NAME` | jouw adres en naam |
+| `ANTHROPIC_API_KEY` | optioneel, voor de digitale coach |
 
-Onder **Show more settings** staan het model, de daglimiet en de fallback van de digitale coach. Die kunnen blijven staan.
+4. Klik **Compose Up**. Unraid haalt de images op en start beide containers.
+5. Zet **Autostart** van de stack aan.
+6. Klik bij de container `energiekondernemen` op het icoon en kies **Logs**. Je ziet `migraties uitgevoerd` en `beheerder … aangemaakt`.
 
-3. Klik **Apply**. Unraid haalt de image op en start de container.
-4. Klik op het icoon van de container en kies **Logs**. Je ziet `migraties uitgevoerd` en `beheerder … aangemaakt`.
-5. Open `http://<ip-van-je-server>:3000`. Log in via **Inloggen** met je beheerdersadres; de inloglink komt per e-mail.
+## 5. De reverse proxy
 
-**Opstarten na een herstart:** zet op het tabblad Docker bij beide containers **Autostart** aan, met `eo-db` boven `energiekondernemen` (slepen kan met het slotje rechtsboven). Staat de database nog niet klaar, dan wacht de app tot 5 minuten. Lukt het daarna nog niet, dan stopt de app en start Docker hem opnieuw.
+Laat je reverse proxy het domein doorsturen naar `http://<ip-van-je-server>:3000` (of de poort die je bij `APP_PORT` koos).
 
-## 7. Bereikbaar maken met HTTPS
+Twee dingen zijn belangrijk:
 
-Kies één van beide.
-
-**A. Nginx Proxy Manager** (als je poort 80 en 443 naar je server kunt doorsturen)
-
-1. Installeer **Nginx Proxy Manager** via Apps.
-2. Stuur in je router poort 80 en 443 door naar de Unraid-server.
-3. Zet bij je domein een A-record naar je publieke IP-adres.
-4. Maak in Nginx Proxy Manager een **Proxy Host** aan:
-   - Domain: `portaal.energiekondernemen.nl`
-   - Forward: `http`, IP van de server, poort `3000`
-   - Websockets aan
-   - Tabblad SSL: nieuw Let's Encrypt-certificaat, Force SSL aan
-5. Zet op het tabblad **Advanced** deze regel, anders komen antwoorden van de digitale coach pas aan het eind in beeld:
+- **Streaming niet bufferen.** Anders komen antwoorden van de digitale coach pas aan het eind in beeld. Bij Nginx Proxy Manager of SWAG zet je in de geavanceerde instellingen van de host:
 
 ```
 proxy_buffering off;
 ```
 
-**B. Cloudflare Tunnel** (geen poorten openzetten)
+  De app stuurt ook zelf de header `X-Accel-Buffering: no` mee. Bij Caddy en Traefik is niets extra nodig.
 
-1. Zet je domein bij Cloudflare en maak in Zero Trust een tunnel aan.
-2. Installeer de container **cloudflared** via Apps en geef hem het token van de tunnel.
-3. Voeg in de tunnel een Public Hostname toe: `portaal.energiekondernemen.nl` naar `http://<ip-van-je-server>:3000`.
+- **APP_URL moet precies het publieke adres zijn**, met `https://`. Inloglinks in de e-mails gebruiken dit adres, en de sessiecookie wordt alleen dan als beveiligd gemarkeerd. Na een wijziging in de Env File: **Compose Up**.
 
-Controleer daarna dat **APP_URL** precies het publieke adres is (met `https://`). Inloglinks in de e-mails gebruiken dit adres. Wijzigen gaat via het icoon van de container, **Edit**, **Apply**.
+Staat je reverse proxy zelf in een Docker-netwerk (bijvoorbeeld `proxynet`) en wil je de poort niet op de server openzetten? Voeg dan in de Compose File aan de service `app` dit toe, haal het blok `ports` weg en laat de proxy doorsturen naar `http://energiekondernemen:3000`:
 
-## 8. Bijwerken en back-ups
+```yaml
+    networks:
+      - default
+      - proxynet
+```
 
-**Bijwerken.** Na een push naar `main` bouwt GitHub een nieuwe image. Klik daarna op het tabblad Docker op **Check for Updates** en bij `energiekondernemen` op **apply update**. Nieuwe databasemigraties worden bij het opstarten vanzelf uitgevoerd.
+En onderaan de Compose File:
 
-**Back-ups.** Installeer via Apps de plugin **User Scripts**. Maak een nieuw script, plak dit erin en zet het op **Scheduled Daily**:
+```yaml
+networks:
+  proxynet:
+    external: true
+```
+
+Log daarna in via `https://<jouw-domein>/inloggen` met je beheerdersadres; de inloglink komt per e-mail.
+
+## 6. Bijwerken
+
+Na een push naar `main` bouwt GitHub nieuwe images (een paar minuten, zichtbaar op GitHub onder **Actions**). Klik daarna bij de stack op **Update Stack**. Compose Manager haalt de nieuwe images op en start de containers opnieuw. Nieuwe databasemigraties worden bij het opstarten vanzelf uitgevoerd.
+
+## 7. Back-ups
+
+Installeer via Apps de plugin **User Scripts**. Maak een nieuw script, plak dit erin en zet het op **Scheduled Daily**:
 
 ```bash
 #!/bin/bash
@@ -150,13 +142,15 @@ docker exec eo-db pg_dump -U eo eo | gzip > /mnt/user/backups/energiekondernemen
 find /mnt/user/backups/energiekondernemen -name 'eo-*.sql.gz' -mtime +30 -delete
 ```
 
-Dat bewaart 30 dagen. Zet de map `backups` ook buiten de server, bijvoorbeeld met een versleutelde back-up naar een andere locatie.
+Dat bewaart 30 dagen. Zet de map `backups` ook buiten de server, bijvoorbeeld met een versleutelde back-up naar een andere locatie. Bewaar de Env File (met de sleutel) apart van de back-ups.
 
-**Terugzetten** gaat in een lege database, met dezelfde `APP_ENCRYPTION_KEY`. Stop eerst `energiekondernemen` op het tabblad Docker. Daarna in de terminal (pas de datum aan):
+**Terugzetten** gaat in een lege database, met dezelfde `APP_ENCRYPTION_KEY`. Stop eerst de container `energiekondernemen` op het tabblad Docker. Maak in de terminal de database leeg:
 
 ```bash
 docker exec eo-db dropdb -U eo eo && docker exec eo-db createdb -U eo eo
 ```
+
+Zet de back-up terug (pas de datum aan):
 
 ```bash
 gunzip -c /mnt/user/backups/energiekondernemen/eo-2026-12-10.sql.gz | docker exec -i eo-db psql -U eo eo
@@ -164,24 +158,21 @@ gunzip -c /mnt/user/backups/energiekondernemen/eo-2026-12-10.sql.gz | docker exe
 
 Start daarna `energiekondernemen` weer.
 
-## 9. De demo ernaast
+## 8. De demo ernaast
 
-De demo heeft een eigen database, sleutel en poort. Gebruik **nooit** de database van de echte site voor de demo.
+De demo is een tweede stack met een eigen database, sleutel en poort. Gebruik **nooit** de database of sleutel van de echte site.
 
-1. Maak voor de demo een nieuw databasewachtwoord en een nieuwe sleutel (stap 4).
-2. **Add Container**, sjabloon **eo-demo-db**. Vul het wachtwoord in en controleer dat de databasemap `/mnt/cache/appdata/energiekondernemen-demo/db` is. **Apply**.
-3. **Add Container**, sjabloon **energiekondernemen-demo**. Vul in:
-   - **DATABASE_URL:** `postgres://eo:WACHTWOORD@eo-demo-db:5432/eo`
-   - **APP_URL:** bijvoorbeeld `https://demo.energiekondernemen.nl`
-   - **APP_ENCRYPTION_KEY:** de nieuwe sleutel
-   - **ANTHROPIC_API_KEY:** leeg laten. Dan antwoordt de digitale coach met vooraf geschreven voorbeelden. Met een sleutel gebruikt de demo echte AI en betaal je voor elk bericht van bezoekers.
-4. **Apply**, en maak in Nginx Proxy Manager of de tunnel een tweede host aan naar poort `3001`.
+1. Maak nieuwe geheimen (stap 2).
+2. **Add New Stack**, naam `energiekondernemen-demo`.
+3. Compose File: `unraid/compose/demo.compose.yml`. Env File: `unraid/compose/demo.env`, met de nieuwe geheimen en het publieke adres van de demo.
+4. **Compose Up**, en laat je reverse proxy het demodomein doorsturen naar poort `3001`.
 
 Wat de demo doet:
 
 - Op `/inloggen` kies je ondernemer, coach of beheerder en ben je direct binnen.
 - Sanne de Vries heeft alle stappen doorlopen, Mark Jansen is halverwege en Fatima El Amrani is net begonnen. Coach Eva Bakker begeleidt ze alle drie.
 - Er wordt nooit mail verstuurd.
+- Zonder `ANTHROPIC_API_KEY` antwoordt de digitale coach met vooraf geschreven voorbeelden. Met een sleutel gebruikt de demo echte AI en betaal je voor elk bericht van bezoekers.
 - Bij elke start en elke 24 uur worden de demo-accounts teruggezet.
 - Een balk bovenaan elke pagina meldt dat het een demo is, en zoekmachines worden geweerd.
 
@@ -189,22 +180,15 @@ Wat de demo doet:
 
 | Probleem | Oplossing |
 |---|---|
-| Unraid kan de image niet ophalen (`denied` of `unauthorized`) | Maak het package openbaar, of log opnieuw in met `docker login ghcr.io` (stap 1) |
-| Netwerk `eo` staat niet in de lijst | Stap 2 opnieuw; controleer **Preserve user defined networks** |
-| Logboek: `password authentication failed` | Het wachtwoord in DATABASE_URL is niet gelijk aan POSTGRES_PASSWORD van de database |
-| Logboek: `database nog niet bereikbaar (ENOTFOUND)` | De database heet niet `eo-db`, of staat niet in het netwerk `eo` |
+| `denied` of `unauthorized` bij het ophalen van de image | Maak het package openbaar, of log opnieuw in met `docker login ghcr.io` (stap 1) |
+| `vul POSTGRES_PASSWORD in` (of een andere variabele) | Die waarde ontbreekt in de Env File |
+| Logboek: `password authentication failed` | Het wachtwoord is gewijzigd nadat de database is aangemaakt. Zet het oude terug, of begin met een lege databasemap |
 | Logboek: `APP_ENCRYPTION_KEY moet 32 bytes zijn` | Maak de sleutel opnieuw met `openssl rand -base64 32` en plak hem zonder spaties |
-| Inloglink wijst naar `localhost` | APP_URL aanpassen via **Edit** |
-| Geen mail | Bekijk de **Logs**; zonder SMTP_URL staan mails alleen in het logboek |
-| Digitale coach antwoordt in één keer | `proxy_buffering off;` in de proxy zetten |
-| Poort al in gebruik | Kies een andere **Webpoort** |
+| Inloglink wijst naar `localhost` of het verkeerde adres | `APP_URL` in de Env File aanpassen en **Compose Up** |
+| Geen mail | Bekijk de **Logs**; zonder `SMTP_URL` staan mails alleen in het logboek |
+| Digitale coach antwoordt in één keer | `proxy_buffering off;` in de reverse proxy zetten |
+| Poort al in gebruik | Kies een andere `APP_PORT` |
 
-## Liever met Docker Compose?
+## Zonder Compose Manager
 
-Dat kan ook: installeer de plugin **Docker Compose Manager**, zet de code in `/mnt/cache/appdata/energiekondernemen`, vul `.env` in (met `DB_DATA=/mnt/cache/appdata/energiekondernemen/db`) en start met:
-
-```bash
-docker compose up -d --build
-```
-
-Zie de README voor de variabelen.
+In `unraid/` staan ook sjablonen voor **Add Container** (`my-eo-db.xml`, `my-energiekondernemen.xml` en de demo-varianten). Kopieer ze naar `config/plugins/dockerMan/templates-user/` op de share **flash**. Maak dan eerst in de terminal een netwerk met `docker network create eo` en zet onder **Settings**, **Docker** de optie **Preserve user defined networks** aan.

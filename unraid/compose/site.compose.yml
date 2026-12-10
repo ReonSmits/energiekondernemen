@@ -1,0 +1,44 @@
+# Energiek Ondernemen voor Unraid (Compose Manager), met kant-en-klare images van GitHub.
+# Plak dit bij "Edit Stack" > "Compose File" en de inhoud van site.env bij "Env File".
+
+services:
+  app:
+    image: ghcr.io/reonsmits/energiekondernemen:latest
+    container_name: energiekondernemen
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://eo:${POSTGRES_PASSWORD:?vul POSTGRES_PASSWORD in}@db:5432/eo
+      APP_URL: ${APP_URL:?vul APP_URL in}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?vul APP_ENCRYPTION_KEY in}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-Energiek Ondernemen <noreply@energiekondernemen.nl>}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_NAME: ${ADMIN_NAME:-}
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-40}
+      AI_FALLBACKS: ${AI_FALLBACKS:-default}
+    ports:
+      - "${APP_PORT:-3000}:3000" # hier wijst je reverse proxy naartoe
+    depends_on:
+      db:
+        condition: service_healthy
+    labels:
+      net.unraid.docker.webui: "http://[IP]:[PORT:3000]/"
+
+  db:
+    image: postgres:17-alpine
+    container_name: eo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?vul POSTGRES_PASSWORD in}
+      POSTGRES_DB: eo
+    volumes:
+      - ${DB_DATA:-/mnt/cache/appdata/energiekondernemen/db}:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eo -d eo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

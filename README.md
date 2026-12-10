@@ -206,7 +206,7 @@ docker compose exec db pg_dump -U eo eo > backup.sql
 
 **Kant-en-klare images:** bij elke push naar `main` bouwt GitHub Actions (`.github/workflows/docker-image.yml`) de images `ghcr.io/reonsmits/energiekondernemen:latest` en `:demo`. Daarmee kun je de app ook zonder eigen build draaien, zoals in de Docker-interface van Unraid.
 
-**Unraid:** een stap-voor-stap handleiding voor de Docker-interface, met sjablonen, HTTPS, back-ups en een demo ernaast, staat in [`docs/unraid.md`](docs/unraid.md).
+**Unraid:** een stap-voor-stap handleiding voor Compose Manager met kant-en-klare images, reverse proxy, back-ups en een demo ernaast, staat in [`docs/unraid.md`](docs/unraid.md).
 
 ## Demoversie
 
@@ -275,7 +275,8 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL met Dr
 | `drizzle/` | SQL-migraties |
 | `docs/instrumenten.md` | Onderbouwing, bronnen en validatieplan van de instrumenten |
 | `docs/unraid.md` | Handleiding voor hosten op Unraid |
-| `unraid/` | Sjablonen voor de Docker-interface van Unraid |
+| `unraid/compose/` | Compose-bestanden en instellingen voor Compose Manager op Unraid |
+| `unraid/*.xml` | Sjablonen voor Add Container op Unraid |
 | `.github/workflows/docker-image.yml` | Bouwt en publiceert de Docker-images |
 
 ## Nog te doen
