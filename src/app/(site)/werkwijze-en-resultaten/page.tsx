@@ -3,6 +3,7 @@ import { CtaBand } from "@/components/cta";
 import { Photo } from "@/components/photo";
 import { Process } from "@/components/process";
 import { Quote } from "@/components/quote";
+import { Screenshot } from "@/components/screenshot";
 import { Check, Container, Eyebrow, PageHero, SectionHeading } from "@/components/ui";
 import { site, stats, testimonials } from "@/lib/site";
 
@@ -27,6 +28,7 @@ const vraagstukken = [
 ];
 
 const methode = [
+  "Je coach komt bij je thuis of op je zaak. De gesprekken zijn altijd 1-op-1, met een vaste coach die zelf ondernemer is.",
   "Jij staat als mens centraal. Jouw persoonlijke blauwdruk bepaalt wat je doet en hoe je het doet. Wij brengen dit in kaart met een wetenschappelijk onderbouwde test van je ondernemersstijl.",
   "Vervolgens kijken we in hoeverre jouw bedrijf past bij jouw persoonlijkheid en wat er nodig is voor een betere match. Dat kan zelfs betekenen dat je het roer omgooit.",
   "Met je kernwaarden ondersteunen we je bij het maken van keuzes in je werk en leven, en bij het aangeven van je grenzen.",
@@ -162,15 +164,35 @@ export default function WerkwijzePage() {
               <Quote key={t} text={t} />
             ))}
           </div>
-          <div className="mt-14 rounded-3xl bg-brand-50 p-8 sm:p-10">
-            <h2 className="text-2xl font-bold">Je eigen online werkomgeving</h2>
-            <p className="mt-3 max-w-3xl text-ink-soft">
-              In je persoonlijke omgeving doorloop je de analyse, zie je je persoonlijke profiel met advies en actiepunten, en sta je
-              direct in contact met je ondernemerscoach en onze specialisten.
-            </p>
-            <a href={site.portalUrl} className="mt-5 inline-flex font-semibold text-brand-700 hover:text-brand-900">
-              Naar je omgeving →
-            </a>
+          <div className="mt-14 grid gap-10 rounded-3xl bg-brand-50 p-8 sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+            <div>
+              <h2 className="text-2xl font-bold sm:text-3xl">Persoonlijk aan tafel, met een online omgeving als steun</h2>
+              <p className="mt-3 text-ink-soft">
+                De gesprekken met je coach bij jou thuis vormen de kern. Tussen de gesprekken door werk je in je persoonlijke online
+                omgeving. Je coach nodigt je daarvoor uit, zet de fasen van de route voor je open en ziet je voortgang. Zo weet je coach
+                bij het volgende gesprek precies waar je staat.
+              </p>
+              <ul className="mt-5 space-y-2 text-ink-soft">
+                {[
+                  "Drie fasen: analyse, verdieping en plan",
+                  "Je coach schrijft persoonlijk advies voor je",
+                  "Een actieplan dat jullie samen bijhouden",
+                  "Ook na het traject houd je toegang tot je eigen omgeving",
+                ].map((t) => (
+                  <li key={t} className="flex gap-3">
+                    <Check className="mt-0.5 size-5 shrink-0 text-brand-500" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              <a href={site.portalUrl} className="mt-6 inline-flex font-semibold text-brand-700 hover:text-brand-900">
+                Al deelnemer? Naar je omgeving →
+              </a>
+            </div>
+            <figure>
+              <Screenshot src="/images/portal/coach-deelnemer.webp" alt="Voorbeeld van de coachomgeving: het profiel van een deelnemer, de fasen van de route en de intake" />
+              <figcaption className="mt-3 text-xs text-ink-soft">Zo ziet je coach je voortgang. Voorbeeld met verzonnen gegevens.</figcaption>
+            </figure>
           </div>
         </Container>
       </section>

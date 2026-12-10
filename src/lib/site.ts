@@ -168,14 +168,40 @@ export const themes: Theme[] = [
 export type Instrument = {
   slug: string;
   title: string;
+  /** Fase van de route waarin het instrument zit. */
+  phase: "analyse" | "verdieping" | "plan" | "resultaat";
   short: string;
   body: string[];
   benefits: string[];
+  /** Screenshot uit de online omgeving (met verzonnen voorbeeldgegevens). */
+  image?: { src: string; alt: string };
 };
+
+/** De route in de online omgeving. De coach zet elke fase open na jullie gesprek over de vorige. */
+export const routePhases = [
+  {
+    key: "analyse",
+    title: "Analyse",
+    text: "Een eerlijke foto van nu: wat voor ondernemer ben je, hoe gaat het met je balans, geld, energie en grip, en hoe zien anderen jou?",
+  },
+  {
+    key: "verdieping",
+    title: "Verdieping",
+    text: "Wat drijft je? Je levenswiel, je kernwaarden, je leiderschap-ikigai en je drieluik van verleden, heden en toekomst.",
+  },
+  {
+    key: "plan",
+    title: "Plan",
+    text: "Van inzicht naar actie: drie doelen, je Persoonlijk Ondernemers Plan en je eigen verhaal.",
+  },
+] as const;
+
+const shot = (name: string, alt: string) => ({ src: `/images/portal/${name}.webp`, alt });
 
 export const instruments: Instrument[] = [
   {
     slug: "ondernemersstijl",
+    phase: "analyse",
     title: "Ondernemersstijl",
     short: "Ontdek wat voor type ondernemer je bent en waar jouw kracht ligt.",
     body: [
@@ -187,31 +213,49 @@ export const instruments: Instrument[] = [
       "Welke rol en taakverdeling het beste bij je past",
       "Beter in je ondernemersvel, door je te richten op waar je goed in bent",
     ],
-  },
-  {
-    slug: "360-feedback",
-    title: "360° feedback",
-    short: "Een spiegelbeeld van jouw ondernemerschap, door de ogen van anderen.",
-    body: [
-      "Je nodigt minimaal drie mensen uit je zakelijke en/of privénetwerk uit. Zij ontvangen een persoonlijke link per e-mail en vullen dezelfde stellingen over jou in. Je ziet het gemiddelde naast je eigen beeld: anoniem en overzichtelijk.",
-    ],
-    benefits: [
-      "Inzicht in hoe je omgeving je ondernemerskwaliteiten ziet",
-      "Blinde vlekken en onderschatte talenten worden zichtbaar",
-      "Extra waardevol als samenwerkende partners dit over elkaar invullen",
-    ],
+    image: shot("profiel-stijl", "Voorbeeld van de ondernemersstijl op de profielpagina: vier balken met een streepje voor het beeld van anderen"),
   },
   {
     slug: "quickscan",
+    phase: "analyse",
     title: "QuickScan",
     short: "Hoe gaat het nu met je balans, financiën, energie en grip?",
     body: [
       "In 24 stellingen (ongeveer 5 minuten) zie je hoe je er de afgelopen drie maanden voor staat op vier thema's. Per thema zie je direct of het goed gaat, een aandachtspunt is of actie vraagt.",
     ],
     benefits: ["Snel zicht op waar het knelt", "Een helder startpunt voor het gesprek met je coach"],
+    image: shot("profiel-quickscan", "Voorbeeld van de QuickScan: vier thema's met een score en een signaal"),
+  },
+  {
+    slug: "360-feedback",
+    phase: "analyse",
+    title: "360° feedback",
+    short: "Een spiegelbeeld van jouw ondernemerschap, door de ogen van anderen.",
+    body: [
+      "Je nodigt minimaal drie mensen uit je zakelijke en/of privénetwerk uit. Zij krijgen een persoonlijke link per e-mail, vullen dezelfde stellingen over jou in en beantwoorden twee open vragen: wat waarderen ze in je, en waar kun je in groeien?",
+      "Je ziet per persoon of die al heeft ingevuld. Wie het vergeet, krijgt na een en na twee weken vanzelf een herinnering. De uitkomst zie je pas vanaf drie reacties, als gemiddelde naast je eigen beeld: anoniem en overzichtelijk.",
+    ],
+    benefits: [
+      "Inzicht in hoe je omgeving je ondernemerskwaliteiten ziet",
+      "Blinde vlekken en onderschatte talenten worden zichtbaar",
+      "Extra waardevol als samenwerkende partners dit over elkaar invullen",
+    ],
+    image: shot("profiel-feedback", "Voorbeeld van de 360° feedback: eigen beeld naast het beeld van anderen, met de spiegel en citaten"),
+  },
+  {
+    slug: "levenswiel",
+    phase: "verdieping",
+    title: "Levenswiel",
+    short: "Hoe tevreden ben je over de belangrijke gebieden in je leven?",
+    body: [
+      "Je geeft acht levensgebieden een cijfer, van werk en geld tot familie, vrienden en gezondheid. Voor toen, nu en straks. Zo zie je waar het wringt en waar je naartoe wilt.",
+    ],
+    benefits: ["Overzicht van werk én privé in één beeld", "Zien welk gebied nu de meeste aandacht vraagt"],
+    image: shot("profiel-levenswiel", "Voorbeeld van het levenswiel met een schuif van toen via nu naar straks"),
   },
   {
     slug: "kernwaarden",
+    phase: "verdieping",
     title: "Kernwaarden en persoonlijk kompas",
     short: "Volg jouw innerlijke kompas: weet wat je echt belangrijk vindt.",
     body: [
@@ -223,9 +267,44 @@ export const instruments: Instrument[] = [
       "Waarden als bron van energie en leidraad voor je acties",
       "Geen woorden maar daden: je koppelt waarden aan gedrag",
     ],
+    image: shot("profiel-kernwaarden", "Voorbeeld van kernwaarden met wat elke waarde betekent en hoe je die waarmaakt"),
+  },
+  {
+    slug: "ikigai",
+    phase: "verdieping",
+    title: "Leiderschap-ikigai",
+    short: "Waar je waarden, talenten, energie en bijdrage samenkomen.",
+    body: [
+      "Je brengt in kaart waar je goed in bent, waar je energie van krijgt, wat je wilt bijdragen en wat je belangrijk vindt. Waar die elkaar raken, ligt je kracht als ondernemer en als leider.",
+    ],
+    benefits: ["Helder wat jouw rol in je bedrijf zou moeten zijn", "Taal voor wat je drijft"],
+    image: shot("profiel-ikigai", "Voorbeeld van de leiderschap-ikigai als aanklikbaar diagram"),
+  },
+  {
+    slug: "drieluik",
+    phase: "verdieping",
+    title: "Drieluik",
+    short: "Verleden, heden en toekomst in beelden en betekenis.",
+    body: [
+      "Waar kom je vandaan, waar sta je nu en waar wil je naartoe? Je beschrijft het in beelden en steekwoorden, zakelijk en als je wilt ook privé. Vaak een van de mooiste gesprekken met je coach.",
+    ],
+    benefits: ["Overzicht over je eigen ontwikkeling", "Een beeld van de toekomst dat richting geeft"],
+    image: shot("profiel-drieluik", "Voorbeeld van het drieluik met verleden, heden en toekomst"),
+  },
+  {
+    slug: "doelen",
+    phase: "plan",
+    title: "Doelen en actieplan",
+    short: "Drie doelen, concreet gemaakt tot wat je dit kwartaal doet.",
+    body: [
+      "Je kiest een doel voor jezelf als persoon, als ondernemer en voor je onderneming. Met de doelenpiramide en de SMARTI-check maak je ze concreet, tot drie acties voor dit kwartaal. Die vink je af in je actieplan.",
+    ],
+    benefits: ["Doelen die je echt haalt", "Een actieplan dat je samen met je coach bijhoudt"],
+    image: shot("profiel-actieplan", "Voorbeeld van een doel met de doelenpiramide en de SMARTI-check"),
   },
   {
     slug: "persoonlijk-ondernemersplan",
+    phase: "plan",
     title: "Persoonlijk Ondernemers Plan",
     short: "Kort, bondig en praktisch: de koers voor nu, straks en de komende jaren.",
     body: [
@@ -233,33 +312,37 @@ export const instruments: Instrument[] = [
       "De coach ondersteunt je bij de vertaling naar heldere doelen en concrete acties.",
     ],
     benefits: ["Structuur en duidelijkheid in een kort, praktisch plan", "Je ambities vertaald naar concrete stappen"],
+    image: shot("profiel-plan", "Voorbeeld van het ondernemersplan in zes kaarten"),
   },
   {
     slug: "profiel-en-advies",
-    title: "Persoonlijk profiel en advies",
-    short: "Alle uitkomsten samen, met concrete actiepunten.",
+    phase: "resultaat",
+    title: "Jouw persoonlijke profielpagina",
+    short: "Alles samen op één pagina, met het advies van je coach.",
     body: [
-      "Na de analyse krijg je in je persoonlijke omgeving een overzichtelijk profiel: je ondernemersstijl, de spiegel van je omgeving, je QuickScan, je kompas en je plan. Daaruit volgt een persoonlijk advies met concrete actiepunten, die je direct in je actieplan zet en samen met je coach oppakt.",
+      "Alle uitkomsten komen samen op een persoonlijke pagina die groeit met elke stap: je verhaal, je stijl, de spiegel van je omgeving, je kompas, je plan en concrete actiepunten. Je coach schrijft er zijn of haar eigen advies voor je bij.",
+      "Je bewaart de pagina als mooie PDF, of deelt hem met een link en een zelfgekozen wachtwoord, bijvoorbeeld met je partner of compagnon.",
     ],
-    benefits: ["Eén overzicht van wie je bent als ondernemer", "Concrete actiepunten in plaats van een dik rapport", "Samen met je coach werken aan je actieplan"],
+    benefits: ["Eén overzicht van wie je bent als ondernemer", "Persoonlijk advies van je coach en concrete actiepunten", "Om te bewaren als PDF of te delen"],
+    image: shot("profiel-hero", "Voorbeeld van de opening van een persoonlijke profielpagina"),
   },
 ];
 
 export const steps = [
   {
     title: "Kennismaken",
-    text: "Het moet bovenal klikken tussen jou en je ondernemerscoach. Daarom maken we eerst vrijblijvend kennis.",
+    text: "Het moet bovenal klikken tussen jou en je ondernemerscoach. Daarom maken we eerst vrijblijvend kennis, het liefst gewoon bij jou aan tafel.",
   },
   {
     title: "Plan van aanpak",
-    text: "Op basis van jouw vraag maken we een concreet plan van aanpak en een begroting.",
+    text: "Op basis van jouw vraag maken we een concreet plan van aanpak en een begroting. Je coach nodigt je daarna uit voor je eigen online omgeving.",
   },
   {
-    title: "Coaching",
-    text: "Met beproefde methodieken werk je aan je doelen. Al onze coaches zijn zelf ook ondernemer.",
+    title: "Coaching bij jou thuis",
+    text: "Je coach komt bij je langs en werkt 1-op-1 met je aan je doelen. Tussen de gesprekken door doe je online een stap; je coach zet elke volgende fase open als jullie de vorige hebben besproken.",
   },
   {
-    title: "Specialisten",
-    text: "Voor specifieke vragen schakelen we een specialist uit ons netwerk in. In je online omgeving werk je samen met je coach.",
+    title: "Resultaat en specialisten",
+    text: "Je eindigt met een persoonlijk profiel, een plan en een actieplan. Voor specifieke vragen schakelen we een specialist uit ons netwerk in.",
   },
 ];
