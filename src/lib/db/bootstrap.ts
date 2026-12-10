@@ -31,6 +31,12 @@ export async function bootstrap() {
     }
   }
 
+  // Verlopen sessies, inloglinks, deellinks en e-mailadressen van genodigden opruimen, bij de start en daarna dagelijks.
+  const { cleanUp } = await import("../retention");
+  const runCleanUp = () => cleanUp().catch((e) => console.error("[opruimen] mislukt", e));
+  await runCleanUp();
+  setInterval(runCleanUp, 86_400_000).unref();
+
   // Demo-accounts (demosite of DEMO_CODE): herstellen bij elke start en daarna periodiek.
   if (process.env.DEMO_CODE && !demoAccountsOn()) console.warn(`[demo] DEMO_CODE is te kort (minimaal 8 tekens); demo-accounts staan uit`);
   if (demoAccountsOn()) {

@@ -55,7 +55,7 @@ function Badge({ text }: { text: string }) {
   );
 }
 
-function Hero({ d }: { d: ProfielSiteData }) {
+function Hero({ d, show }: { d: ProfielSiteData; show: (id: string) => boolean }) {
   const v = d.verhaal;
   const kop1 = v?.kop1 || d.voornaam;
   const kop2 = v?.kop2 || (d.stijl ? `de ${d.stijl.dominant.name.toLowerCase()}` : "ondernemer");
@@ -74,9 +74,9 @@ function Hero({ d }: { d: ProfielSiteData }) {
           </h1>
           <p className={s.lead} style={{ fontSize: "clamp(18px, 2vw, 23px)", fontWeight: 600 }}>{kernzin}</p>
           <div className={cx(s.row, s.noPrint)} style={{ marginTop: 28 }}>
-            <a href="#verhaal" className={cx(s.btn, s.btnFill)}>Mijn verhaal →</a>
-            <a href="#drieluik" className={s.btn}>Mijn drieluik →</a>
-            <a href="#actieplan" className={cx(s.btn, s.btnYellow)}>Mijn actieplan →</a>
+            {show("verhaal") && <a href="#verhaal" className={cx(s.btn, s.btnFill)}>Mijn verhaal →</a>}
+            {show("drieluik") && <a href="#drieluik" className={s.btn}>Mijn drieluik →</a>}
+            {show("actieplan") && <a href="#actieplan" className={cx(s.btn, s.btnYellow)}>Mijn actieplan →</a>}
           </div>
         </div>
         <div className={s.heroArt}>
@@ -343,121 +343,149 @@ function Actieplan({ d, setStatus }: { d: ProfielSiteData; setStatus: SetStatus 
 // ---------- Pagina ----------
 export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: SetStatus }) {
   const ro = d.readOnly;
+  // Via een gedeelde link tonen we alleen onderdelen die zijn ingevuld.
+  const filled: Record<string, boolean> = {
+    verhaal: !!(d.verhaal && (d.verhaal.verleden || d.verhaal.nu || d.verhaal.toekomst)),
+    stijl: !!d.stijl,
+    levenswiel: !!d.levenswiel,
+    quickscan: !!d.quickscan,
+    kernwaarden: !!d.kernwaarden?.core.length,
+    ikigai: !!d.ikigai,
+    drieluik: !!d.drieluik,
+    actieplan: !!(d.doelen && perspectieven.some((p) => d.doelen![p.key].titel)),
+  };
+  const show = (id: string) => !d.shared || filled[id];
   let n = 0;
   const num = () => String(++n).padStart(2, "0");
   return (
     <div className={s.site}>
-      <Hero d={d} />
+      <Hero d={d} show={show} />
 
-      <Section id="verhaal" num={num()} title="Mijn verhaal">
-        {d.verhaal && (d.verhaal.verleden || d.verhaal.nu || d.verhaal.toekomst) ? (
-          <div className={s.grid3}>
-            {[
-              ["Waar ik vandaan kom", d.verhaal.verleden],
-              ["Waar ik nu sta", d.verhaal.nu],
-              ["Waar ik naartoe wil", d.verhaal.toekomst],
-            ].map(([t, body], i) =>
-              body ? (
-                <div key={t}>
-                  <p className={s.disp} style={{ fontSize: 18, color: ["var(--oranje)", "var(--rood)", "var(--groen)"][i], margin: "0 0 8px" }}>{t}</p>
-                  <p style={{ margin: 0 }}>{body}</p>
-                </div>
-              ) : null,
-            )}
-          </div>
-        ) : (
-          <Empty readOnly={ro} text="Schrijf je verhaal in een paar alinea's. De digitale coach kan je helpen met een eerste versie." href="/portal/verhaal" cta="Schrijf mijn verhaal" />
-        )}
-      </Section>
-
-      <Section id="stijl" num={num()} title="Mijn ondernemersstijl" className={s.white} intro={d.stijl?.respondents ? `Mijn eigen beeld, met als streepje het gemiddelde van ${d.stijl.respondents} mensen om mij heen.` : undefined}>
-        {d.stijl ? (
-          <div className={s.grid2} style={{ alignItems: "start" }}>
-            <div style={{ display: "grid", gap: 20 }}>
-              {d.stijl.bars.map((b) => (
-                <div key={b.key}>
-                  <div className={s.scoreRow}>
-                    <span className={s.disp} style={{ fontSize: 16 }}>{b.name}</span>
-                    <span>{b.self}</span>
+      {show("verhaal") && (
+        <Section id="verhaal" num={num()} title="Mijn verhaal">
+          {d.verhaal && (d.verhaal.verleden || d.verhaal.nu || d.verhaal.toekomst) ? (
+            <div className={s.grid3}>
+              {[
+                ["Waar ik vandaan kom", d.verhaal.verleden],
+                ["Waar ik nu sta", d.verhaal.nu],
+                ["Waar ik naartoe wil", d.verhaal.toekomst],
+              ].map(([t, body], i) =>
+                body ? (
+                  <div key={t}>
+                    <p className={s.disp} style={{ fontSize: 18, color: ["var(--oranje)", "var(--rood)", "var(--groen)"][i], margin: "0 0 8px" }}>{t}</p>
+                    <p style={{ margin: 0 }}>{body}</p>
                   </div>
-                  <div className={s.bar}>
-                    <div className={s.barFill} style={{ width: `${b.self}%`, background: b.color }} />
-                    {b.others !== null && <div className={s.marker} style={{ left: `calc(${b.others}% - 2px)` }} title={`Anderen: ${b.others}`} />}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className={s.card}>
-              <p className={s.disp} style={{ fontSize: 26, margin: 0 }}>{d.stijl.dominant.name}</p>
-              <p style={{ margin: 0, fontWeight: 600 }}>{d.stijl.dominant.tagline}</p>
-              <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Mijn kracht</p>
-              <ul style={{ margin: 0, paddingLeft: 20 }}>{d.stijl.dominant.strengths.map((x) => <li key={x}>{x}</li>)}</ul>
-              <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Waar ik op let</p>
-              <ul style={{ margin: 0, paddingLeft: 20 }}>{d.stijl.dominant.pitfalls.map((x) => <li key={x}>{x}</li>)}</ul>
-            </div>
-          </div>
-        ) : (
-          <Empty readOnly={ro} text="Vul de vragenlijst Ondernemersstijl in." href="/portal/profiel" cta="Naar de vragenlijst" />
-        )}
-      </Section>
-
-      <Section id="levenswiel" num={num()} title={<>Mijn levenswiel <span style={{ color: "#fff" }}>in beweging</span></>} className={s.teal} intro="Schuif van toen via nu naar straks.">
-        {d.levenswiel ? <Levenswiel d={d.levenswiel} /> : <Empty readOnly={ro} text="Vul je levenswiel in: toen, nu en straks." href="/portal/levenswiel" cta="Naar het levenswiel" />}
-      </Section>
-
-      <Section id="quickscan" num={num()} title="Hoe ik ervoor sta" intro="Uit de QuickScan: balans, geld, energie en grip.">
-        {d.quickscan ? (
-          <div className={s.grid3} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
-            {d.quickscan.map((q) => (
-              <div key={q.key} className={s.card}>
-                <span className={s.signal} style={{ alignSelf: "flex-start", background: q.signal === "groen" ? "#7ddc9f" : q.signal === "oranje" ? "var(--geel)" : "#ff8a75" }}>{q.label}</span>
-                <p className={s.disp} style={{ fontSize: 44, margin: 0 }}>{q.score}</p>
-                <p style={{ margin: 0, fontWeight: 700 }}>{q.name}</p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <Empty readOnly={ro} text="Doe de QuickScan om te zien waar je staat." href="/portal/quickscan" cta="Naar de QuickScan" />
-        )}
-      </Section>
-
-      <Section id="kernwaarden" num={num()} title="Mijn kernwaarden" className={s.white}>
-        {d.kernwaarden?.core.length ? (
-          <>
-            <div className={s.row} style={{ gap: 16 }}>
-              {d.kernwaarden.core.map((v, i) =>
-                i < 4 ? (
-                  <span key={v} className={s.valueBig} style={{ background: kleuren[i], color: i === 3 ? "var(--donker)" : undefined }}>{v}</span>
-                ) : (
-                  <span key={v} className={s.tag}>{v}</span>
-                ),
+                ) : null,
               )}
-              {d.kernwaarden.overig.slice(0, 6).map((v) => (
-                <span key={v} className={s.tag} style={{ opacity: 0.6 }}>{v}</span>
+            </div>
+          ) : (
+            <Empty readOnly={ro} text="Schrijf je verhaal in een paar alinea's. De digitale coach kan je helpen met een eerste versie." href="/portal/verhaal" cta="Schrijf mijn verhaal" />
+          )}
+        </Section>
+      )}
+
+      {show("stijl") && (
+        <Section id="stijl" num={num()} title="Mijn ondernemersstijl" className={s.white} intro={d.stijl?.respondents ? `Mijn eigen beeld, met als streepje het gemiddelde van ${d.stijl.respondents} mensen om mij heen.` : undefined}>
+          {d.stijl ? (
+            <div className={s.grid2} style={{ alignItems: "start" }}>
+              <div style={{ display: "grid", gap: 20 }}>
+                {d.stijl.bars.map((b) => (
+                  <div key={b.key}>
+                    <div className={s.scoreRow}>
+                      <span className={s.disp} style={{ fontSize: 16 }}>{b.name}</span>
+                      <span>{b.self}</span>
+                    </div>
+                    <div className={s.bar}>
+                      <div className={s.barFill} style={{ width: `${b.self}%`, background: b.color }} />
+                      {b.others !== null && <div className={s.marker} style={{ left: `calc(${b.others}% - 2px)` }} title={`Anderen: ${b.others}`} />}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className={s.card}>
+                <p className={s.disp} style={{ fontSize: 26, margin: 0 }}>{d.stijl.dominant.name}</p>
+                <p style={{ margin: 0, fontWeight: 600 }}>{d.stijl.dominant.tagline}</p>
+                <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Mijn kracht</p>
+                <ul style={{ margin: 0, paddingLeft: 20 }}>{d.stijl.dominant.strengths.map((x) => <li key={x}>{x}</li>)}</ul>
+                <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Waar ik op let</p>
+                <ul style={{ margin: 0, paddingLeft: 20 }}>{d.stijl.dominant.pitfalls.map((x) => <li key={x}>{x}</li>)}</ul>
+              </div>
+            </div>
+          ) : (
+            <Empty readOnly={ro} text="Vul de vragenlijst Ondernemersstijl in." href="/portal/profiel" cta="Naar de vragenlijst" />
+          )}
+        </Section>
+      )}
+
+      {show("levenswiel") && (
+        <Section id="levenswiel" num={num()} title={<>Mijn levenswiel <span style={{ color: "#fff" }}>in beweging</span></>} className={s.teal} intro="Schuif van toen via nu naar straks.">
+          {d.levenswiel ? <Levenswiel d={d.levenswiel} /> : <Empty readOnly={ro} text="Vul je levenswiel in: toen, nu en straks." href="/portal/levenswiel" cta="Naar het levenswiel" />}
+        </Section>
+      )}
+
+      {show("quickscan") && (
+        <Section id="quickscan" num={num()} title="Hoe ik ervoor sta" intro="Uit de QuickScan: balans, geld, energie en grip.">
+          {d.quickscan ? (
+            <div className={s.grid3} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
+              {d.quickscan.map((q) => (
+                <div key={q.key} className={s.card}>
+                  <span className={s.signal} style={{ alignSelf: "flex-start", background: q.signal === "groen" ? "#7ddc9f" : q.signal === "oranje" ? "var(--geel)" : "#ff8a75" }}>{q.label}</span>
+                  <p className={s.disp} style={{ fontSize: 44, margin: 0 }}>{q.score}</p>
+                  <p style={{ margin: 0, fontWeight: 700 }}>{q.name}</p>
+                </div>
               ))}
             </div>
-            {d.kernwaarden.kompas && <p className={s.lead} style={{ marginTop: 28, fontWeight: 600 }}>{d.kernwaarden.kompas}</p>}
-          </>
-        ) : (
-          <Empty readOnly={ro} text="Ontdek je kernwaarden en schrijf je persoonlijk kompas." href="/portal/kernwaarden" cta="Naar kernwaarden" />
-        )}
-      </Section>
+          ) : (
+            <Empty readOnly={ro} text="Doe de QuickScan om te zien waar je staat." href="/portal/quickscan" cta="Naar de QuickScan" />
+          )}
+        </Section>
+      )}
 
-      <Section id="ikigai" num={num()} title={<>Mijn leiderschap <span style={{ color: "var(--geel)" }}>ikigai</span></>} className={s.dark} intro="Tik op een onderdeel.">
-        {d.ikigai ? <Ikigai d={d.ikigai} /> : <Empty readOnly={ro} text="Breng je waarden, talenten, energie en bijdrage samen." href="/portal/ikigai" cta="Naar de ikigai" />}
-      </Section>
+      {show("kernwaarden") && (
+        <Section id="kernwaarden" num={num()} title="Mijn kernwaarden" className={s.white}>
+          {d.kernwaarden?.core.length ? (
+            <>
+              <div className={s.row} style={{ gap: 16 }}>
+                {d.kernwaarden.core.map((v, i) =>
+                  i < 4 ? (
+                    <span key={v} className={s.valueBig} style={{ background: kleuren[i], color: i === 3 ? "var(--donker)" : undefined }}>{v}</span>
+                  ) : (
+                    <span key={v} className={s.tag}>{v}</span>
+                  ),
+                )}
+                {d.kernwaarden.overig.slice(0, 6).map((v) => (
+                  <span key={v} className={s.tag} style={{ opacity: 0.6 }}>{v}</span>
+                ))}
+              </div>
+              {d.kernwaarden.kompas && <p className={s.lead} style={{ marginTop: 28, fontWeight: 600 }}>{d.kernwaarden.kompas}</p>}
+            </>
+          ) : (
+            <Empty readOnly={ro} text="Ontdek je kernwaarden en schrijf je persoonlijk kompas." href="/portal/kernwaarden" cta="Naar kernwaarden" />
+          )}
+        </Section>
+      )}
 
-      <Section id="drieluik" num={num()} title="Mijn drieluik" intro="Verleden, heden en toekomst.">
-        {d.drieluik ? <Drieluik d={d.drieluik} /> : <Empty readOnly={ro} text="Maak je drieluik: verleden, heden en toekomst." href="/portal/drieluik" cta="Naar het drieluik" />}
-      </Section>
+      {show("ikigai") && (
+        <Section id="ikigai" num={num()} title={<>Mijn leiderschap <span style={{ color: "var(--geel)" }}>ikigai</span></>} className={s.dark} intro="Tik op een onderdeel.">
+          {d.ikigai ? <Ikigai d={d.ikigai} /> : <Empty readOnly={ro} text="Breng je waarden, talenten, energie en bijdrage samen." href="/portal/ikigai" cta="Naar de ikigai" />}
+        </Section>
+      )}
 
-      <Section id="actieplan" num={num()} title="Mijn actieplan" className={s.white} intro="Eén doel per perspectief, uitgewerkt met de SMARTI-planningspiramide.">
-        {d.doelen && perspectieven.some((p) => d.doelen![p.key].titel) ? (
-          <Actieplan d={d} setStatus={setStatus} />
-        ) : (
-          <Empty readOnly={ro} text="Zet je doelen om in een plan voor dit kwartaal." href="/portal/doelen" cta="Naar doelen" />
-        )}
-      </Section>
+      {show("drieluik") && (
+        <Section id="drieluik" num={num()} title="Mijn drieluik" intro="Verleden, heden en toekomst.">
+          {d.drieluik ? <Drieluik d={d.drieluik} /> : <Empty readOnly={ro} text="Maak je drieluik: verleden, heden en toekomst." href="/portal/drieluik" cta="Naar het drieluik" />}
+        </Section>
+      )}
+
+      {show("actieplan") && (
+        <Section id="actieplan" num={num()} title="Mijn actieplan" className={s.white} intro="Eén doel per perspectief, uitgewerkt met de SMARTI-planningspiramide.">
+          {d.doelen && perspectieven.some((p) => d.doelen![p.key].titel) ? (
+            <Actieplan d={d} setStatus={setStatus} />
+          ) : (
+            <Empty readOnly={ro} text="Zet je doelen om in een plan voor dit kwartaal." href="/portal/doelen" cta="Naar doelen" />
+          )}
+        </Section>
+      )}
 
       {d.advies.length > 0 && (
         <Section id="advies" num={num()} title="Advies voor mij" intro="Uit de totaalanalyse: hier zit voor mij nu de meeste winst.">

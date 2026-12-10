@@ -5,6 +5,8 @@ export type ProfielSiteData = {
   naam: string;
   voornaam: string;
   readOnly: boolean;
+  /** Bekeken via een gedeelde link: lege onderdelen en knoppen naar de eigen omgeving verbergen. */
+  shared: boolean;
   coachName: string | null;
   digitaleCoach: string | null;
   verhaal: VerhaalData | null;

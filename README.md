@@ -207,6 +207,8 @@ docker compose exec db pg_dump -U eo eo > backup.sql
 
 **Kant-en-klare images:** bij elke push naar `main` bouwt GitHub Actions (`.github/workflows/docker-image.yml`) de images `ghcr.io/reonsmits/energiekondernemen:latest` en `:demo`. Daarmee kun je de app ook zonder eigen build draaien, zoals in de Docker-interface van Unraid.
 
+**AVG:** wat de software regelt en wat je zelf nog moet regelen (KvK-gegevens, verwerkersovereenkomsten, DPIA) staat in [`docs/avg.md`](docs/avg.md).
+
 **Unraid:** een stap-voor-stap handleiding voor Compose Manager met kant-en-klare images, reverse proxy, back-ups en een demo ernaast, staat in [`docs/unraid.md`](docs/unraid.md).
 
 ## Demoversie

@@ -1,0 +1,35 @@
+# AVG: wat de site regelt en wat jij nog moet regelen
+
+De website en de omgeving zijn gebouwd volgens privacy by design. Een deel van de AVG is organisatie en papierwerk; dat kan software niet voor je doen. Laat de privacyverklaring vóór livegang toetsen door een jurist of privacy-adviseur.
+
+## Wat de software al doet
+
+| Onderwerp | Hoe |
+|---|---|
+| Versleuteling | Antwoorden, teksten, notities, gesprekken en e-mailadressen van feedbackgevers met AES-256-GCM in de database |
+| Toegang | Inloggen met eenmalige inloglinks; een coach ziet alleen eigen ondernemers; elke inzage door een coach in het logboek |
+| Gezondheidsgegevens (art. 9) | Alleen na uitdrukkelijke toestemming; intrekken in Privacy en gegevens wist het gegeven direct |
+| Digitale coach | Alleen na aparte toestemming; geen e-mailadres, gezondheidsgegevens of privédrieluik naar de AI |
+| Profiel delen | Uit tot de ondernemer het aanzet; zelfgekozen wachtwoord (scrypt); blokkade na 5 foute pogingen; zelf te kiezen wat zichtbaar is; logboek van bekijken |
+| Inzage en overdraagbaarheid | Download van alle gegevens als JSON, inclusief logboek |
+| Verwijdering | Account met alle gegevens verwijderen in Privacy en gegevens |
+| Opslagbeperking | Dagelijks: verlopen sessies, inloglinks en deellinks weg; e-mailadressen van feedbackgevers gewist na invullen of verlopen |
+| Cookies | Alleen functionele cookies (`eo_session`, `eo_profiel`), geen tracking, geen externe diensten of lettertypen. Daarom is geen cookiemelding nodig |
+| Pagina's | `/privacy` (privacyverklaring) en `/cookies` (cookieverklaring), gelinkt in de voettekst en bij aanmelden |
+
+## Wat je nog moet invullen of regelen
+
+1. **Gegevens in de privacyverklaring:** vul in `src/lib/site.ts` bij `legal` het KvK-nummer en vestigingsadres in. Controleer de tekst bij `hosting`.
+2. **Verwerkersovereenkomsten** met:
+   - je e-mailprovider (SMTP);
+   - Anthropic, als je de digitale coach gebruikt (hun Data Processing Addendum geldt via de Commercial Terms van de API);
+   - eventuele andere partijen die bij de gegevens kunnen, zoals een externe back-uplocatie of een beheerder van de server.
+3. **Coaches:** laat elke coach een geheimhoudingsverklaring tekenen. Zelfstandige coaches die buiten jouw opdracht met gegevens werken, worden mogelijk zelf verantwoordelijk; leg de rolverdeling vast.
+4. **Verzekeraars:** de privacyverklaring zegt dat je vooraf met de ondernemer afspreekt welke informatie naar een verzekeraar of opdrachtgever gaat. Controleer dat dit klopt met de praktijk en leg het vast in je trajectafspraken.
+5. **Logbestanden van de reverse proxy:** de verklaring noemt maximaal 30 dagen. Stel de logrotatie van je reverse proxy daarop in.
+6. **Bewaartermijn van accounts:** de verklaring belooft verwijdering uiterlijk twee jaar na afloop van een traject. De software verwijdert accounts niet automatisch; doe dit periodiek via Beheer, of vraag om een automatische opschoning.
+7. **Register van verwerkingen:** verplicht bij structurele verwerking van gezondheidsgegevens. De tabellen in `/privacy` zijn een goede basis: per verwerking doel, gegevens, grondslag, ontvangers en bewaartermijn.
+8. **DPIA:** bij het verwerken van gezondheidsgegevens en persoonlijkheidsprofielen van kwetsbare mensen is een gegevensbeschermingseffectbeoordeling verstandig en mogelijk verplicht. Laat dit beoordelen.
+9. **Datalekprocedure:** spreek af wie wat doet bij een lek (melden bij de Autoriteit Persoonsgegevens binnen 72 uur, betrokkenen informeren, alles vastleggen in een datalekregister).
+10. **Back-ups:** bewaar back-ups versleuteld en buiten de server, en bewaar `APP_ENCRYPTION_KEY` apart van de back-ups.
+11. **Wijzigingen:** pas bij een inhoudelijke wijziging van de privacyverklaring `privacyVersion` en `privacyDate` in `src/lib/site.ts` aan.

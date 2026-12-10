@@ -7,7 +7,7 @@ import { z } from "zod";
 import { buildReport } from "@/lib/advice";
 import { appUrl, audit, destroySession, requireUser } from "@/lib/auth";
 import { decrypt, encrypt, newToken, sha256 } from "@/lib/crypto";
-import { loadAnalysis, saveAssessment } from "@/lib/data";
+import { getAssessment, loadAnalysis, saveAssessment } from "@/lib/data";
 import { db, schema } from "@/lib/db";
 import { aanleidingen, emptyIntake, type IntakeData } from "@/lib/instruments/intake";
 import { emptyKernwaarden, MAX_CORE, values, type KernwaardenData } from "@/lib/instruments/kernwaarden";
@@ -251,6 +251,20 @@ export async function deleteAccount(formData: FormData) {
   await destroySession();
   await db.delete(schema.users).where(eq(schema.users.id, user.id));
   redirect("/?account=verwijderd");
+}
+
+/** Toestemming voor gezondheidsgegevens intrekken: de toestemming en de gezondheidsgegevens in de intake worden gewist. */
+export async function revokeHealthConsent() {
+  const user = await requireUser();
+  const health = new Set(aanleidingen.filter((a) => "health" in a).map((a) => a.key as string));
+  const intake = await getAssessment<IntakeData>(user.id, "intake");
+  if (intake?.data) {
+    await saveAssessment(user.id, "intake", { ...intake.data, aanleiding: intake.data.aanleiding.filter((a) => !health.has(a)) }, intake.status === "afgerond");
+  }
+  await db.update(schema.users).set({ healthConsentAt: null }).where(eq(schema.users.id, user.id));
+  await audit(user.id, user.id, "toestemming-gezondheid-ingetrokken");
+  revalidatePath("/portal/privacy");
+  redirect("/portal/privacy?gezondheid=ingetrokken");
 }
 
 export async function logout() {

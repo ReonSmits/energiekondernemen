@@ -14,6 +14,15 @@ export const site = {
     phone: "06 - 295 066 57",
     phoneHref: "+31629506657",
   },
+  /** Gegevens voor de privacyverklaring. Lege velden worden niet getoond. */
+  legal: {
+    entity: "Energiek Ondernemen",
+    kvk: "", // TODO: KvK-nummer invullen
+    address: "", // TODO: vestigingsadres invullen
+    hosting: "een server in Nederland die wij zelf beheren",
+    privacyVersion: "2026-12",
+    privacyDate: "10 december 2026",
+  },
 };
 
 export const nav = [

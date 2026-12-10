@@ -25,6 +25,7 @@ export default async function PortalLayout({ children }: LayoutProps<"/portal">)
 
   const results: NavItem[] = [
     { href: "/mijn-profiel", label: "Mijn profielpagina" },
+    { href: "/portal/delen", label: "Profiel delen" },
     { href: "/portal/rapport", label: "Advies en rapport" },
     { href: "/portal/acties", label: "Mijn actieplan" },
     ...(aiEnabled(user) ? [{ href: "/portal/digitale-coach", label: coachName }] : []),

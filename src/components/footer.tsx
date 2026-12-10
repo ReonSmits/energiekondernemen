@@ -47,8 +47,19 @@ export function Footer() {
       </Container>
       <div className="border-t border-white/10">
         <Container className="flex flex-col gap-2 py-6 text-xs text-brand-100/50 sm:flex-row sm:justify-between">
-          <p>© {site.name}</p>
-          <p>{site.domain}</p>
+          <p>
+            © {site.name}
+            {site.legal.kvk && ` · KvK ${site.legal.kvk}`}
+          </p>
+          <p className="flex gap-4">
+            <Link href="/privacy" className="hover:text-white">
+              Privacyverklaring
+            </Link>
+            <Link href="/cookies" className="hover:text-white">
+              Cookies
+            </Link>
+            <span>{site.domain}</span>
+          </p>
         </Container>
       </div>
     </footer>

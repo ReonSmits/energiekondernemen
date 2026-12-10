@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { index, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, integer } from "drizzle-orm/pg-core";
+import { boolean, index, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, integer } from "drizzle-orm/pg-core";
 
 export const roleEnum = pgEnum("role", ["ondernemer", "coach", "admin"]);
 export const moduleEnum = pgEnum("module", [
@@ -47,6 +47,30 @@ export const loginTokens = pgTable("login_tokens", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
   createdAt: createdAt(),
+});
+
+/** Gedeelde profielpagina: één link per ondernemer, afgeschermd met een zelfgekozen wachtwoord. */
+export const profileShares = pgTable("profile_shares", {
+  id: id(),
+  userId: uuid("user_id")
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
+  slug: text("slug").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  /** Gaat omhoog bij een nieuw wachtwoord, zodat eerdere bezoekers opnieuw moeten inloggen. */
+  passwordVersion: integer("password_version").notNull().default(1),
+  /** QuickScan, levenswiel en advies tonen. */
+  showWelzijn: boolean("show_welzijn").notNull().default(false),
+  /** Het privédeel van het drieluik tonen. */
+  showPrive: boolean("show_prive").notNull().default(false),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  failedAttempts: integer("failed_attempts").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  views: integer("views").notNull().default(0),
+  lastViewedAt: timestamp("last_viewed_at", { withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const sessions = pgTable("sessions", {
