@@ -131,6 +131,25 @@ Log daarna in via `https://<jouw-domein>/inloggen` met je beheerdersadres; de in
 
 Na een push naar `main` bouwt GitHub nieuwe images (een paar minuten, zichtbaar op GitHub onder **Actions**). Klik daarna bij de stack op **Update Stack**. Compose Manager haalt de nieuwe images op en start de containers opnieuw. Nieuwe databasemigraties worden bij het opstarten vanzelf uitgevoerd.
 
+### Automatisch bijwerken
+
+Zo komt elke wijziging die op `main` landt vanzelf op de server: GitHub bouwt de image, Unraid haalt hem op.
+
+1. Controleer eerst waar Compose Manager de stack bewaart. Je moet `docker-compose.yml` en `.env` zien:
+
+```bash
+ls -a /boot/config/plugins/compose.manager/projects/energiekondernemen
+```
+
+2. Installeer via Apps de plugin **User Scripts** (als je die nog niet hebt).
+3. **Add New Script**, naam `energiekondernemen-update`. Plak de inhoud van `unraid/auto-update.sh`.
+4. Kies bij het schema **Custom** en vul `*/15 * * * *` in (elk kwartier).
+5. Klik één keer **Run Script** om te testen. Je ziet `Geen nieuwe versie` of `Bijgewerkt naar …`.
+
+Het script doet alleen iets als er echt een nieuwe image is. Dan maakt het eerst een back-up van de database (`eo-voor-update-….sql.gz` in de map met back-ups) en start het daarna de app opnieuw. Lukt de back-up niet, dan wordt er niet bijgewerkt. De database-container zelf wordt niet vervangen.
+
+Let op: elke push naar `main` (en voorlopig ook naar de werkbranch) gaat dan binnen ongeveer 20 minuten live. Zet wijzigingen dus pas op `main` als ze klaar zijn. Haal na de samenvoeging de werkbranch uit `.github/workflows/docker-image.yml`.
+
 ## 7. Back-ups
 
 Installeer via Apps de plugin **User Scripts**. Maak een nieuw script, plak dit erin en zet het op **Scheduled Daily**:
