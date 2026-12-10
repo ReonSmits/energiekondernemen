@@ -9,6 +9,9 @@ import { buildProfielData } from "@/lib/profiel-data";
 import { setActionStatus } from "../portal/actions";
 import { PdfMenu } from "./pdf-menu";
 import { Logo } from "@/components/logo";
+import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
+import { getProfielAi, heeftTeksten, profielBasis } from "@/lib/ai/profiel";
+import { ProfielAiBalk, type AiBalkStatus } from "./ai-balk";
 
 export const metadata: Metadata = { title: "Mijn persoonlijke profiel", robots: { index: false } };
 
@@ -23,6 +26,7 @@ export default async function MijnProfielPage({ searchParams }: PageProps<"/mijn
   if (readOnly) await audit(viewer.id, subject.id, "profielpagina-bekeken");
 
   const data = await buildProfielData(subject, { readOnly });
+  const balk = readOnly ? null : await aiBalk(subject);
 
   return (
     <>
@@ -51,9 +55,25 @@ export default async function MijnProfielPage({ searchParams }: PageProps<"/mijn
           </span>
         </div>
       </header>
+      {balk && <ProfielAiBalk {...balk} />}
       <main id="inhoud">
         <ProfielSite d={data} setStatus={setActionStatus} />
       </main>
     </>
   );
+}
+
+/** Status van de persoonlijke teksten, alleen voor de ondernemer zelf. */
+async function aiBalk(user: typeof schema.users.$inferSelect): Promise<{ status: AiBalkStatus; naam: string; at: string | null } | null> {
+  if (!aiEnabled(user)) return null;
+  const { naam } = await getCoachConfig();
+  if (!user.aiConsentAt) return { status: "toestemming", naam, at: null };
+  const pai = await getProfielAi(user.id);
+  if (!pai) return { status: "leeg", naam, at: null };
+  if (pai.bezigSinds && Date.now() - Date.parse(pai.bezigSinds) < 3 * 60_000) return { status: "bezig", naam, at: pai.at };
+  if (pai.fout && !heeftTeksten(pai.teksten)) return { status: "fout", naam, at: null };
+  if (!heeftTeksten(pai.teksten)) return { status: "leeg", naam, at: null };
+  if (pai.uit) return { status: "uit", naam, at: pai.at };
+  const { basis } = await profielBasis(user.id, user.name);
+  return { status: basis === pai.basis ? "klaar" : "verouderd", naam, at: pai.at };
 }

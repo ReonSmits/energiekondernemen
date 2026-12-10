@@ -2,6 +2,7 @@ import "server-only";
 import { inArray, like, or } from "drizzle-orm";
 import { analyseReflectieRegels } from "./ai/reflectie";
 import { DEFAULT_COACH_NAME } from "./ai/prompt";
+import { profielBasis, type ProfielAi } from "./ai/profiel";
 import { buildReport } from "./advice";
 import { encrypt, encryptJson, newToken, sha256 } from "./crypto";
 import { loadAnalysis } from "./data";
@@ -501,6 +502,36 @@ export async function resetDemo({ demosite }: { demosite: boolean }) {
   await db.insert(schema.coachMessages).values(
     gesprek.map((m, i) => ({ userId: sanne.id, seq: i + 1, role: m.role, kind: m.kind, content: encryptJson({ role: m.role, content: m.content }), createdAt: ago(5) })),
   );
+  // Persoonlijke profielteksten zoals de digitale coach ze schrijft, op het profiel zoals het nu is.
+  const { basis } = await profielBasis(sanne.id, sanne.name);
+  const profielAi: ProfielAi = {
+    basis,
+    at: ago(2).toISOString(),
+    teksten: {
+      portret:
+        "Ik ben een bouwer die het beste uit mensen haalt. Kwaliteit en integriteit zitten in alles wat ik doe, en mijn klanten komen terug omdat het klopt. Mijn team vertrouwt mij, en dat vertrouwen wil ik nu teruggeven door meer los te laten.\n\nIk sta op een kantelpunt. Het bedrijf is gegroeid, maar te veel loopt nog via mij. Ik kies ervoor om te ontwerpen en te sturen, zodat mijn team zelfstandig topwerk levert en ik tijd overhoud voor mijn gezin.",
+      kernzin: "Ik bouw ruimtes waar mensen graag zijn, met een team dat zelf durft te kiezen.",
+      tegel: "Vertrouwen geven is ook bouwen",
+      kracht: [
+        "Ik blijf rustig als er iets misgaat en maak meteen een plan",
+        "Ik doe wat ik beloof, en dat merken klanten en team",
+        "Ik zie vakmanschap in anderen en geef ze vertrouwen",
+      ],
+      letOp: [
+        "Ik deel beslissingen eerder met mijn team, zodat niemand hoeft te raden",
+        "Ik geef werk echt uit handen, ook als ik het zelf sneller zou doen",
+        "Ik bewaak mijn vaste kantoordag, juist als het druk is",
+      ],
+      spiegel: "Anderen zien meer vakspecialist in mij dan ik zelf. Mijn vakmanschap valt meer op dan ik denk, en dat mag ik vaker als kracht inzetten.",
+      inzichten: [
+        { titel: "Kwaliteit vraagt om loslaten", tekst: "Mijn lat ligt hoog, en juist daarom houd ik veel zelf vast. Als ik mijn team mijn kwaliteitsnorm leer, kan ik loslaten zonder iets in te leveren." },
+        { titel: "Familie is mijn kompas", tekst: "Mijn gezin is de reden dat ik dit doe. Elke keuze voor een vaste kantoordag of een vrije avond is een keuze voor mijn belangrijkste waarde." },
+        { titel: "Energie groeit met ritme", tekst: "Sinds ik een vaste structuur heb, gaan mijn energie en balans omhoog. Ritme is voor mij geen keurslijf, maar ruimte." },
+      ],
+      les: "Wie vertrouwen geeft, krijgt ruimte terug.",
+    },
+  };
+  await db.insert(schema.assessments).values({ userId: sanne.id, module: "profiel-ai", data: encryptJson(profielAi), status: "afgerond", completedAt: ago(2), updatedAt: ago(2) });
 
   // Mark
   await saveAll(mark.id, [

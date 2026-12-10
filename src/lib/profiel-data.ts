@@ -2,6 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import type { ProfielSiteData } from "@/components/profiel-site/types";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
+import { getProfielAi, heeftTeksten } from "@/lib/ai/profiel";
 import { getActions, getAssessment, getProgress, getReport, loadVerdieping } from "@/lib/data";
 import { MIN_FEEDBACK } from "@/lib/advice";
 import { getCoachAdvice, hasCoachAdvies } from "@/lib/coach-advice";
@@ -24,7 +25,7 @@ type Options = {
 
 /** Alle gegevens voor de profielpagina van één ondernemer. */
 export async function buildProfielData(subject: User, { readOnly, shared }: Options): Promise<ProfielSiteData> {
-  const [{ input, report }, v, actions, coach, ai, intake, progress, coachAdvice] = await Promise.all([
+  const [{ input, report }, v, actions, coach, ai, intake, progress, coachAdvice, profielAi] = await Promise.all([
     getReport(subject.id, subject.name),
     loadVerdieping(subject.id),
     getActions(subject.id),
@@ -33,7 +34,10 @@ export async function buildProfielData(subject: User, { readOnly, shared }: Opti
     getAssessment<IntakeData>(subject.id, "intake"),
     getProgress(subject.id),
     getCoachAdvice(subject.id),
+    subject.aiConsentAt && aiEnabled(subject) ? getProfielAi(subject.id) : Promise.resolve(null),
   ]);
+  // Teksten van de digitale coach: alleen met toestemming en zolang de ondernemer ze niet heeft uitgezet.
+  const t = profielAi && !profielAi.uit && heeftTeksten(profielAi.teksten) ? profielAi.teksten : null;
   const { state } = stepStates(progress);
   const welzijn = !shared || shared.welzijn;
 
@@ -51,7 +55,16 @@ export async function buildProfielData(subject: User, { readOnly, shared }: Opti
     shared: !!shared,
     coachName: shared ? null : (coach[0]?.name ?? null),
     digitaleCoach: !shared && aiEnabled(subject) ? ai.naam : null,
-    verhaal: v.verhaal,
+    // Eigen woorden gaan voor; waar de ondernemer niets schreef, vullen de teksten van de digitale coach aan.
+    verhaal:
+      v.verhaal || t
+        ? {
+            ...(v.verhaal ?? { kop1: "", kop2: "", badge: "", verleden: "", nu: "", toekomst: "" }),
+            kernzin: v.verhaal?.kernzin || t?.kernzin || "",
+            tegel: v.verhaal?.tegel || t?.tegel || "",
+            les: v.verhaal?.les || t?.les || "",
+          }
+        : null,
     stijl: p
       ? {
           dominant: { ...styles[p.dominant], strengths: [...styles[p.dominant].strengths], pitfalls: [...styles[p.dominant].pitfalls] },
@@ -112,14 +125,14 @@ export async function buildProfielData(subject: User, { readOnly, shared }: Opti
           invited: progress.feedbackInvited,
           min: MIN_FEEDBACK,
           vergelijking: gaps,
-          spiegel:
+          spiegel: t?.spiegel || (
             biggest && Math.abs(biggest.diff) >= 10
               ? biggest.diff > 0
                 ? `Anderen zien meer ${biggest.name.toLowerCase()} in mij dan ik zelf. Misschien onderschat ik die kant van mezelf.`
                 : `Ik zie mezelf meer als ${biggest.name.toLowerCase()} dan anderen doen. Laat ik die kant genoeg zien?`
               : gaps.length
                 ? "Hoe ik mezelf zie en hoe anderen mij zien, ligt dicht bij elkaar."
-                : null,
+                : null),
           // De woorden van feedbackgevers gaan niet mee met een gedeelde link: zij schreven ze voor de ondernemer zelf.
           waardering: shared ? [] : open.waardering,
           groei: shared ? [] : open.groei,
@@ -138,5 +151,14 @@ export async function buildProfielData(subject: User, { readOnly, shared }: Opti
       steps: ph.steps.map((st) => ({ title: st.title, done: state(st.key) === "afgerond" })),
     })),
     completeness: report.completeness,
+    ai: t
+      ? {
+          naam: ai.naam,
+          portret: welzijn ? t.portret : "",
+          kracht: t.kracht,
+          letOp: t.letOp,
+          inzichten: welzijn ? t.inzichten.map((x) => ({ title: x.titel, text: x.tekst })) : [],
+        }
+      : null,
   };
 }

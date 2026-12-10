@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit, requireUser } from "@/lib/auth";
@@ -22,6 +22,8 @@ export async function giveAiConsent() {
 export async function revokeAiConsent() {
   const user = await requireUser();
   await clearConversation(user.id);
+  // De persoonlijke profielteksten zijn door de AI geschreven: die gaan mee weg.
+  await db.delete(schema.assessments).where(and(eq(schema.assessments.userId, user.id), eq(schema.assessments.module, "profiel-ai")));
   await db.update(schema.users).set({ aiConsentAt: null }).where(eq(schema.users.id, user.id));
   await audit(user.id, user.id, "ai-toestemming-ingetrokken");
   revalidatePath("/portal", "layout");

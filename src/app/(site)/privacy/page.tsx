@@ -108,7 +108,7 @@ const verwerkingen: { titel: string; voor: string; rows: Row[] }[] = [
     voor: "Ondernemers die de digitale coach gebruiken.",
     rows: [
       {
-        wat: "Je berichten en wat je in de schrijfhulp intikt, je voornaam, de uitkomsten van je analyse, doelen en actieplan, en je reflecties voor een persoonlijke terugkoppeling. Gebruikt je coach de schrijfhulp voor een advies of bericht aan jou, dan gaan deze gegevens ook mee. Niet: je e-mailadres, gezondheidsgegevens, het privédeel van je drieluik of berichten van je coach.",
+        wat: "Je berichten en wat je in de schrijfhulp intikt, je voornaam, de uitkomsten van je analyse, doelen en actieplan, en je reflecties voor een persoonlijke terugkoppeling en, als je daarom vraagt, persoonlijke teksten voor je profielpagina. Gebruikt je coach de schrijfhulp voor een advies of bericht aan jou, dan gaan deze gegevens ook mee. Niet: je e-mailadres, gezondheidsgegevens, het privédeel van je drieluik of berichten van je coach.",
         doel: "Je persoonlijk laten coachen door een AI-assistent.",
         grondslag: "Je toestemming (art. 6 lid 1 onder a). Je geeft die apart, en kunt hem altijd intrekken.",
         bewaren: "Je gesprek staat versleuteld bij ons tot je je toestemming intrekt, een nieuw gesprek begint of je account verwijdert.",

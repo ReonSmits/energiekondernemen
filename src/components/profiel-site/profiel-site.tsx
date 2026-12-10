@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useOptimistic, useState, useTransition, type ReactNode } from "react";
+import { useOptimistic, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { drieluikKolommen, perspectieven, smarti, type Perspectief } from "@/lib/instruments/verdieping";
 import { Logo, LogoMarkPath } from "@/components/logo";
 
@@ -27,6 +27,15 @@ function Empty({ text, href, cta, readOnly }: { text: string; href: string; cta:
         </Link>
       )}
     </div>
+  );
+}
+
+/** Klein label bij teksten die de digitale coach schreef. */
+function AiNoot({ naam, style }: { naam: string; style?: CSSProperties }) {
+  return (
+    <p className={s.aiNoot} style={style}>
+      ✨ Persoonlijk geschreven met {naam}
+    </p>
   );
 }
 
@@ -516,6 +525,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
   const show = (id: string) => !d.shared || filled[id];
   let n = 0;
   const num = () => String(++n).padStart(2, "0");
+  const inzichten = d.ai?.inzichten.length ? d.ai.inzichten : d.inzichten;
   return (
     <div className={cx(s.site, d.pdf && s.pdf)}>
       <Hero d={d} show={show} />
@@ -578,6 +588,14 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
 
       {show("stijl") && (
         <Section id="stijl" num={num()} title="Mijn ondernemersstijl" className={s.white} intro={d.stijl?.respondents ? `Mijn eigen beeld, met als streepje het gemiddelde van ${d.stijl.respondents} mensen om mij heen.` : undefined}>
+          {d.stijl && d.ai?.portret && (
+            <div className={s.portret}>
+              {d.ai.portret.split(/\n\s*\n/).map((alinea, i) => (
+                <p key={i} className={i === 0 ? s.lead : undefined} style={i === 0 ? { fontWeight: 600, margin: 0 } : { margin: 0 }}>{alinea}</p>
+              ))}
+              <AiNoot naam={d.ai.naam} />
+            </div>
+          )}
           {d.stijl ? (
             <div className={s.grid2} style={{ alignItems: "start" }}>
               <div style={{ display: "grid", gap: 20 }}>
@@ -598,9 +616,10 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
                 <p className={s.disp} style={{ fontSize: 26, margin: 0 }}>{d.stijl.dominant.name}</p>
                 <p style={{ margin: 0, fontWeight: 600 }}>{d.stijl.dominant.tagline}</p>
                 <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Mijn kracht</p>
-                <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>{d.stijl.dominant.strengths.map((x) => <li key={x}>{x}</li>)}</ul>
+                <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>{(d.ai?.kracht.length ? d.ai.kracht : d.stijl.dominant.strengths).map((x) => <li key={x}>{x}</li>)}</ul>
                 <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Waar ik op let</p>
-                <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>{d.stijl.dominant.pitfalls.map((x) => <li key={x}>{x}</li>)}</ul>
+                <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>{(d.ai?.letOp.length ? d.ai.letOp : d.stijl.dominant.pitfalls).map((x) => <li key={x}>{x}</li>)}</ul>
+                {d.ai && !d.ai.portret && (d.ai.kracht.length > 0 || d.ai.letOp.length > 0) && <AiNoot naam={d.ai.naam} style={{ margin: 0 }} />}
               </div>
             </div>
           ) : (
@@ -866,9 +885,9 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
 
       {d.advies.length > 0 && (
         <Section id="advies" num={num()} title="Advies voor mij" intro="Uit de totaalanalyse van Energiek Ondernemen: hier zit voor mij nu de meeste winst.">
-          {d.inzichten.length > 0 && (
-            <div className={s.grid2} style={{ alignItems: "start", marginBottom: 36 }}>
-              {d.inzichten.map((x) => (
+          {inzichten.length > 0 && (
+            <div className={s.grid2} style={{ alignItems: "start", marginBottom: d.ai?.inzichten.length ? 12 : 36 }}>
+              {inzichten.map((x) => (
                 <div key={x.title} className={s.insight}>
                   <p className={s.disp} style={{ fontSize: 16, margin: 0 }}>{x.title}</p>
                   <p style={{ margin: "6px 0 0" }}>{x.text}</p>
@@ -876,6 +895,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
               ))}
             </div>
           )}
+          {d.ai && d.ai.inzichten.length > 0 && <AiNoot naam={d.ai.naam} style={{ marginBottom: 28 }} />}
           <div className={s.grid3}>
             {d.advies.map((a, i) => (
               <div key={a.title} className={s.card}>

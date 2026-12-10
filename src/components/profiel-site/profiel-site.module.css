@@ -177,3 +177,6 @@
 .pdf .pdfPage > * { width: 100%; }
 .pdf .pdfHide { display: none; }
 .pdf .pdfKeep { break-inside: avoid; }
+
+.portret { display: grid; gap: 12px; max-width: 46rem; margin: 0 0 36px; padding-left: 18px; border-left: 6px solid var(--abrikoos); }
+.aiNoot { font-size: 13px; font-weight: 600; opacity: 0.65; margin: 0; }

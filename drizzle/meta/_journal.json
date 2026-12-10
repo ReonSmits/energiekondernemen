@@ -57,6 +57,13 @@
       "when": 1796920388114,
       "tag": "0007_coach_inzage_opt_out",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796922845215,
+      "tag": "0008_profiel_ai",
+      "breakpoints": true
     }
   ]
 }

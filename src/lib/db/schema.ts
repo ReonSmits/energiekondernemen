@@ -13,6 +13,7 @@ export const moduleEnum = pgEnum("module", [
   "drieluik",
   "doelen",
   "verhaal",
+  "profiel-ai",
 ]);
 export const statusEnum = pgEnum("status", ["bezig", "afgerond"]);
 export const actionStatusEnum = pgEnum("action_status", ["open", "bezig", "klaar"]);

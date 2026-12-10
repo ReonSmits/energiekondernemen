@@ -21,6 +21,10 @@ De kern blijft de persoonlijke 1-op-1 coaching bij de ondernemer thuis. De onlin
     <td><img src="public/images/portal/coach-deelnemer.webp" alt="Coachomgeving"><br><sub><b>Coachomgeving.</b> Fasen openzetten, advies schrijven, traject afronden.</sub></td>
     <td><img src="public/images/portal/digitale-coach.webp" alt="Digitale coach"><br><sub><b>Digitale Norman.</b> Denkt mee tussen de gesprekken door.</sub></td>
   </tr>
+  <tr>
+    <td><img src="public/images/portal/schrijfhulp.webp" alt="Schrijfhulp bij een tekstveld"><br><sub><b>Schrijfhulp.</b> Steekwoorden erin, een voorstel eruit; voor ondernemer en coach.</sub></td>
+    <td><img src="public/images/portal/profiel-ai.webp" alt="Persoonlijk portret op de profielpagina"><br><sub><b>Persoonlijk profiel.</b> Een portret en eigen kracht, geschreven op het hele profiel.</sub></td>
+  </tr>
 </table>
 
 <sub>Alle screenshots tonen verzonnen demogegevens.</sub>
@@ -191,6 +195,17 @@ Bij bijna elk tekstveld dat de ondernemer of de coach zelf schrijft, staat een k
 - **Ondernemer:** intake, kernwaarden (betekenis, gedrag, kompas), ikigai, drieluik, levenswiel, doelen, ondernemersplan en reflectie. Alleen met toestemming voor de digitale coach; zonder toestemming verwijst de knop daarnaar.
 - **Coach:** boodschap, kracht, adviezen, notities, berichten en acties op de pagina van een ondernemer. Het profiel van de ondernemer gaat alleen mee als die zelf toestemming voor AI gaf; anders schrijft de hulp alleen op basis van de steekwoorden van de coach.
 - Maximaal 60 voorstellen per gebruiker per uur. Zonder API-sleutel geeft de demo een voorbeeldtekst.
+
+**Persoonlijk profiel** (`src/lib/ai/profiel.ts`, `src/app/mijn-profiel/ai-balk.tsx`)
+
+Op de eigen profielpagina staat een balk: ✨ *Maak mijn profiel persoonlijk*. De digitale coach leest dan het hele profiel en schrijft teksten die de onderdelen met elkaar verbinden:
+
+- een **portret** van de ondernemer (de analyse over jezelf) bovenaan de ondernemersstijl;
+- eigen punten bij **Mijn kracht** en **Waar ik op let**, in plaats van de algemene kenmerken van de stijl;
+- **inzichten** bij Advies voor mij, en de **spiegel** bij de 360°;
+- de **kernzin**, de **tegelwijsheid** op het kompas en het **citaat** onderaan, alleen waar de ondernemer in Mijn verhaal zelf niets schreef. Eigen woorden gaan altijd voor.
+
+De teksten staan versleuteld in de module `profiel-ai`, met een vingerafdruk van het profiel. Verandert het profiel, dan biedt de balk *Bijwerken* aan. De ondernemer kan de teksten uitzetten; intrekken van de AI-toestemming wist ze. Bij teksten van de AI staat een klein label. In een gedeelde versie zonder welzijn vallen het portret en de inzichten weg, omdat die het levenswiel en de QuickScan kunnen noemen. Hooguit tien keer per dag schrijven; het schrijven draait op de achtergrond.
 
 **Prompt aanpassen:** log in als beheerder en ga naar Coachomgeving, Beheer, kaart Digitale coach. Gebruik `{{naam}}` voor de naam van de coach. "Standaard herstellen" zet de prompt uit `prompt.ts` terug.
 

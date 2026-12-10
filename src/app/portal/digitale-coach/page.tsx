@@ -39,7 +39,7 @@ export default async function DigitaleCoachPage() {
               <strong className="text-ink">Het is AI, geen mens.</strong> {naam} werkt met het taalmodel Claude van Anthropic. Antwoorden kunnen onvolledig of onjuist zijn. Het is geen medisch, psychologisch, juridisch of financieel advies.
             </li>
             <li>
-              <strong className="text-ink">Wat er wordt gedeeld.</strong> Om je persoonlijk te helpen krijgt {naam} je voornaam, je antwoorden en uitkomsten uit de analyse, je doelen, je actieplan en je reflecties (om je een persoonlijke terugkoppeling te geven en mee te schrijven aan je teksten). Ook de schrijfhulp van je coach mag ze dan gebruiken. Niet: je e-mailadres, gezondheidsgegevens, het privédeel van je drieluik en berichten van je coach.
+              <strong className="text-ink">Wat er wordt gedeeld.</strong> Om je persoonlijk te helpen krijgt {naam} je voornaam, je antwoorden en uitkomsten uit de analyse, je doelen, je actieplan en je reflecties (om je een persoonlijke terugkoppeling te geven, mee te schrijven aan je teksten en op verzoek je profielpagina persoonlijker te maken). Ook de schrijfhulp van je coach mag ze dan gebruiken. Niet: je e-mailadres, gezondheidsgegevens, het privédeel van je drieluik en berichten van je coach.
             </li>
             <li>
               <strong className="text-ink">Hoe het wordt verwerkt.</strong> Je berichten gaan naar Anthropic om een antwoord te maken. Anthropic gebruikt ze niet om modellen te trainen. Je gesprek wordt versleuteld bij ons opgeslagen. Je coach leest het niet mee.

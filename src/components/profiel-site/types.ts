@@ -53,6 +53,17 @@ export type ProfielSiteData = {
   /** De route bij Energiek Ondernemen: fasen en stappen met hun status. */
   route: { title: string; text: string; steps: { title: string; done: boolean }[] }[];
   completeness: number;
+  /**
+   * Persoonlijke teksten van de digitale coach. Ze vullen aan waar de ondernemer zelf niets schreef.
+   * Portret en inzichten ontbreken in een gedeelde versie zonder welzijn.
+   */
+  ai: {
+    naam: string;
+    portret: string;
+    kracht: string[];
+    letOp: string[];
+    inzichten: { title: string; text: string }[];
+  } | null;
 };
 
 export type { LevenswielData };
