@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return new Response("Niet ingelogd", { status: 401 });
+  if (!user.consentAt) return new Response("Eerst akkoord met de privacyverklaring", { status: 403 });
   if (!aiEnabled(user)) return new Response("De digitale coach staat uit", { status: 503 });
   if (!user.aiConsentAt) return new Response("Geen toestemming", { status: 403 });
 

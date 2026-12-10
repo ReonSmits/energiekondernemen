@@ -201,8 +201,8 @@ export async function saveCoachAdvice(clientId: string, formData: FormData) {
 
 /**
  * Traject afronden of weer openen. Dit mag de eigen coach (of beheer) ook als hij of zij na de afronding
- * niet meer meekijkt: de ondernemer houdt de omgeving, alle fasen gaan open en de coach verliest de inzage,
- * tenzij de ondernemer die zelf weer aanzet.
+ * niet meer meekijkt: de ondernemer houdt de omgeving en alle fasen gaan open. De coach houdt inzage,
+ * tenzij de ondernemer die zelf uitzet.
  */
 export async function setTrajectEnded(clientId: string, formData: FormData) {
   const coach = await requireCoach();
@@ -213,7 +213,7 @@ export async function setTrajectEnded(clientId: string, formData: FormData) {
   if (end) {
     await db
       .update(schema.users)
-      .set({ trajectEndedAt: new Date(), openPhases: phaseKeys, coachAfterTraject: false })
+      .set({ trajectEndedAt: new Date(), openPhases: phaseKeys })
       .where(eq(schema.users.id, clientId));
     await audit(coach.id, clientId, "traject-afgerond");
     await sendMail({
@@ -223,7 +223,7 @@ export async function setTrajectEnded(clientId: string, formData: FormData) {
       paragraphs: [
         `${coach.name} heeft je traject bij Energiek Ondernemen afgerond. Je persoonlijke omgeving blijft gewoon van jou: je profiel, je doelen, je actieplan en je plan.`,
         "Daarvoor staat nu fase 4 voor je open: Na het traject. Daar houd je je doelen bij en sta je elke maand even stil bij hoe het gaat. Met die korte reflectie zie je hoe je groeit. Als je wilt, krijg je daar elke maand een herinnering voor.",
-        "Je coach kijkt vanaf nu niet meer mee, tenzij je dat zelf aanzet bij Reflectie.",
+        "Je coach kan blijven meekijken, zodat jullie makkelijk contact houden. Wil je dat niet, dan zet je het uit bij Reflectie, onder Instellingen.",
       ],
       button: { label: "Naar mijn omgeving", url: `${appUrl()}/portal/reflectie` },
     });

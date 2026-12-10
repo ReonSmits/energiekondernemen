@@ -68,7 +68,7 @@ export default async function CoachHome() {
                     {c.trajectEndedAt && (
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                         <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
-                          Traject afgerond{inzage(c) ? "" : " · geen inzage"}
+                          Traject afgerond{inzage(c) ? "" : " · inzage uitgezet door ondernemer"}
                         </span>
                         {!inzage(c) && (
                           <form action={setTrajectEnded.bind(null, c.id)}>

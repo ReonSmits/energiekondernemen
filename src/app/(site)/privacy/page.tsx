@@ -99,7 +99,7 @@ const verwerkingen: { titel: string; voor: string; rows: Row[] }[] = [
         doel: "Je helpen terug en vooruit te kijken en je groei zichtbaar te maken.",
         grondslag: "De overeenkomst met jou over het gebruik van je omgeving.",
         bewaren:
-          "Zolang je account bestaat; je kunt elke reflectie zelf verwijderen. Na afronding van je traject kijkt je coach alleen nog mee als je dat zelf aanzet, en je kunt dat altijd weer uitzetten.",
+          "Zolang je account bestaat; je kunt elke reflectie zelf verwijderen. Na afronding van je traject kan je coach blijven meekijken, zodat jullie contact kunnen houden. Dat kun je altijd zelf uitzetten, en weer aanzetten.",
       },
     ],
   },

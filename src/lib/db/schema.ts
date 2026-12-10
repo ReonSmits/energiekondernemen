@@ -32,8 +32,8 @@ export const users = pgTable(
     openPhases: text("open_phases").array().notNull().default(sql`ARRAY['analyse']::text[]`),
     /** Gezet door de coach als het traject klaar is. De ondernemer houdt toegang tot de eigen omgeving. */
     trajectEndedAt: timestamp("traject_ended_at", { withTimezone: true }),
-    /** Na het traject: mag de coach nog meekijken? Alleen als de ondernemer dat zelf aanzet. */
-    coachAfterTraject: boolean("coach_after_traject").notNull().default(false),
+    /** Na het traject: mag de coach nog meekijken? Standaard wel; de ondernemer kan het uitzetten. */
+    coachAfterTraject: boolean("coach_after_traject").notNull().default(true),
     /** Maandelijkse herinnering voor een reflectie (zelf aan te zetten). */
     reflectReminder: boolean("reflect_reminder").notNull().default(false),
     reflectRemindedAt: timestamp("reflect_reminded_at", { withTimezone: true }),

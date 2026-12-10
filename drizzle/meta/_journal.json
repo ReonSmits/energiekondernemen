@@ -50,6 +50,13 @@
       "when": 1796919277977,
       "tag": "0006_na_traject",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796920388114,
+      "tag": "0007_coach_inzage_opt_out",
+      "breakpoints": true
     }
   ]
 }

@@ -31,7 +31,7 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/portal/p
           <dl className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-semibold">Toestemming privacyverklaring</dt>
-              <dd className="text-ink-soft">{user.consentAt ? `${user.consentAt.toLocaleDateString("nl-NL")} (versie ${user.consentVersion})` : "Via uitnodiging"}</dd>
+              <dd className="text-ink-soft">{user.consentAt ? `${user.consentAt.toLocaleDateString("nl-NL")} (versie ${user.consentVersion})` : "Nog niet gegeven"}</dd>
             </div>
             <div>
               <dt className="font-semibold">Toestemming gezondheidsgegevens</dt>

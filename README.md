@@ -74,7 +74,7 @@ Het idee in het kort:
 4. **De profielpagina zet alles op één persoonlijke pagina** met verhaal, stijl, levenswiel, kernwaarden, ikigai, drieluik, actieplan en advies.
 5. **Het actieplan verbindt alles.** Acties komen uit het advies, de doelen, het ondernemersplan, van de coach, van de digitale coach of van de ondernemer zelf. Ze zijn af te vinken op de profielpagina en in het actieplan.
 6. **De digitale coach helpt tussen de gesprekken door.** Hij kent het profiel, stelt vragen en kan op verzoek acties toevoegen. De eigen coach blijft het aanspreekpunt voor de grote gesprekken.
-7. **Na het traject blijft de omgeving van de ondernemer.** In fase 4 houdt de ondernemer met een maandelijkse reflectie de doelen levend. De coach kijkt dan alleen nog mee als de ondernemer dat zelf aanzet.
+7. **Na het traject blijft de omgeving van de ondernemer.** In fase 4 houdt de ondernemer met een maandelijkse reflectie de doelen levend. De coach blijft meekijken, tenzij de ondernemer dat zelf uitzet.
 
 ## De route van de ondernemer
 
@@ -202,13 +202,14 @@ Een AI-coach die in de geest van de coaches van Energiek Ondernemen met de onder
 - **Coach** (`/coach`): rondt het traject af (en kan het weer openen; zie [Na het traject](#na-het-traject-fase-4)), nodigt ondernemers uit (die worden automatisch aan de coach gekoppeld, met de gekozen fasen open), zet per ondernemer fasen van de route open, ziet de eigen ondernemers met hun voortgang, opent hun advies en profielpagina, schrijft een persoonlijk advies (boodschap, kracht en drie adviezen) dat op de profielpagina en bij Mijn coach verschijnt, stuurt berichten (met e-mailmelding) en zet acties klaar.
 - **Beheerder** (`/coach/beheer`): nodigt ondernemers, coaches en beheerders uit, kent rollen toe, koppelt ondernemers aan een coach en beheert de prompt van de digitale coach.
 - De eerste beheerder wordt bij het opstarten aangemaakt met `ADMIN_EMAIL` en `ADMIN_NAME`.
-- Zelf aanmelden bestaat niet: een account ontstaat alleen door een uitnodiging. Het oude adres `/registreren` verwijst naar het contactformulier.
+- Zelf aanmelden bestaat niet: een account ontstaat alleen door een uitnodiging. Het oude adres `/registreren` verwijst naar het contactformulier. Bij de eerste keer inloggen gaat iedereen eerst akkoord met de privacyverklaring.
 
 ## Privacy en beveiliging (AVG)
 
 - **Versleuteling:** antwoorden, teksten, notities, gesprekken met de digitale coach en e-mailadressen van feedbackgevers staan versleuteld in de database (AES-256-GCM, sleutel `APP_ENCRYPTION_KEY`).
 - **Inloggen zonder wachtwoord:** met een eenmalige link per e-mail, 30 minuten geldig, maximaal drie per kwartier. Tokens en sessies worden alleen gehasht opgeslagen. De sessie is een httpOnly-cookie.
-- **Toegang:** een coach ziet alleen de eigen ondernemers. Elke inzage en wijziging door een coach komt in `audit_log`. Na het traject kijkt de coach alleen mee als de ondernemer dat zelf aanzet.
+- **Toegang:** een coach ziet alleen de eigen ondernemers. Elke inzage en wijziging door een coach komt in `audit_log`. Na het traject kijkt de coach mee, tenzij de ondernemer dat uitzet (opt-out).
+- **Privacyverklaring:** wie via een uitnodiging binnenkomt, gaat bij de eerste keer inloggen akkoord met de privacyverklaring (`/akkoord`, `users.consent_at` en `consent_version`). Tot dan is er geen toegang tot de omgeving, de PDF of de digitale coach. Niet akkoord: uitloggen en contact opnemen.
 - **Bijzondere gegevens:** de aanleiding "arbeidsongeschiktheid" is alleen te kiezen na aparte, uitdrukkelijke toestemming. Die aanleiding gaat nooit naar de digitale coach.
 - **Rechten van de ondernemer:** de eigen gegevens downloaden (JSON) en het account met alle gegevens verwijderen, via Privacy en gegevens.
 - **Geen tracking:** de lettertypes worden zelf gehost en er zijn geen externe scripts.
@@ -225,14 +226,14 @@ sequenceDiagram
     participant A as App
     actor O as Ondernemer
     C->>A: Traject afronden
-    A->>A: alle fasen open, inzage coach uit, logboek
+    A->>A: alle fasen open, logboek
     A-->>O: mail: je omgeving blijft van jou
     loop elke maand
         O->>A: reflectie: energie, balans, doelen, focus
         A-->>O: herinnering (alleen als aangezet)
     end
-    O->>A: optioneel: coach mag meekijken
-    A-->>C: inzage weer zichtbaar in de coachomgeving
+    O->>A: optioneel: inzage coach uitzetten (opt-out)
+    A-->>C: alleen nog naam en status in de coachomgeving
 ```
 
 - **Toegang blijft.** Profiel, doelen, actieplan, plan en profielpagina blijven bewaard en aan te passen. Het dashboard toont een banner *Je omgeving blijft van jou*.
@@ -240,7 +241,7 @@ sequenceDiagram
 - **De reflectie** vraagt om twee cijfers (energie, balans werk-privé), per doel uit stap 9 *op koers*, *bijsturen* of *bereikt*, en drie korte vragen: wat ging goed, wat heb je geleerd, waar richt je je op. Een grafiek toont de trend, de vorige focus staat ernaast.
 - **Begeleiding.** Net als de andere stappen met uitleg, aanpak en tip. Bij de eerste keer een uitleg in vier stappen, elke maand een andere denkvraag, na het opslaan concrete vervolgstappen (actieplan, doelen, verhaal, coach), en bij twee keer achter elkaar een lage energie een rustige verwijzing naar de coach, de partner of de huisarts.
 - **Herinnering.** Maandelijks per mail, alleen als de ondernemer dat aanzet (`src/lib/reflectie.ts`, elk uur gecontroleerd samen met de 360°-herinneringen).
-- **Inzage coach.** Na het afronden ziet de coach de ondernemer nog in de lijst, maar zonder voortgang of links, tenzij de ondernemer *Mijn coach mag blijven meekijken* aanzet. Beheerders houden toegang. Het traject is weer te openen.
+- **Inzage coach.** De coach blijft standaard meekijken, zodat er contact kan blijven. De ondernemer kan dat uitzetten met *Mijn coach mag blijven meekijken* (opt-out, ook weer aan te zetten). Staat het uit, dan ziet de coach de ondernemer nog in de lijst, maar zonder voortgang of links. Beheerders houden toegang. Het traject is weer te openen.
 - **Opslag.** Reflecties staan versleuteld in de tabel `reflections`, zitten in de gegevensexport en zijn per stuk te verwijderen.
 
 ## Installeren met Docker Compose

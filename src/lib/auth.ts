@@ -83,9 +83,20 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   return row?.user ?? null;
 });
 
-export async function requireUser() {
+/** Ingelogd, maar misschien nog niet akkoord met de privacyverklaring. Alleen voor de akkoordpagina zelf. */
+export async function requireLogin() {
   const user = await getCurrentUser();
   if (!user) redirect("/inloggen");
+  return user;
+}
+
+/**
+ * Ingelogd en akkoord met de privacyverklaring. Wie via een uitnodiging binnenkomt, gaat bij de eerste keer
+ * eerst langs /akkoord.
+ */
+export async function requireUser() {
+  const user = await requireLogin();
+  if (!user.consentAt) redirect("/akkoord");
   return user;
 }
 
@@ -114,7 +125,7 @@ export async function canAccessClient(viewer: User, subjectId: string) {
   if (viewer.role !== "coach") return false;
   const [client] = await db.select().from(schema.users).where(eq(schema.users.id, subjectId));
   if (client?.coachId !== viewer.id) return false;
-  // Na het traject kijkt de coach alleen mee als de ondernemer dat zelf heeft aangezet.
+  // Na het traject kijkt de coach mee, tenzij de ondernemer dat zelf heeft uitgezet.
   return !client.trajectEndedAt || client.coachAfterTraject;
 }
 

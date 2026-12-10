@@ -121,7 +121,7 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
             {client.trajectEndedAt ? (
               <>
                 <p className="mt-1 text-sm text-ink-soft">
-                  Afgerond op {client.trajectEndedAt.toLocaleDateString("nl-NL")}. {first} houdt de omgeving en heeft je inzage zelf aangezet.
+                  Afgerond op {client.trajectEndedAt.toLocaleDateString("nl-NL")}. {first} houdt de omgeving. Jij kijkt mee, tot {first} dat zelf uitzet.
                 </p>
                 <form action={setTrajectEnded.bind(null, id)} className="mt-3">
                   <input type="hidden" name="einde" value="0" />
@@ -131,8 +131,8 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
             ) : (
               <>
                 <p className="mt-1 text-xs text-ink-soft">
-                  Na afronden houdt {first} de omgeving, met alle fasen open, ook fase 4 · Na het traject voor doelen en reflectie. Jij kijkt daarna alleen nog mee als {first} dat
-                  zelf aanzet.
+                  Na afronden houdt {first} de omgeving, met alle fasen open, ook fase 4 · Na het traject voor doelen en reflectie. Jij blijft meekijken, tenzij {first} dat
+                  zelf uitzet.
                 </p>
                 <form action={setTrajectEnded.bind(null, id)} className="mt-3">
                   <input type="hidden" name="einde" value="1" />

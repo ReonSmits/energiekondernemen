@@ -57,7 +57,7 @@ export default async function ReflectiePage({ searchParams }: PageProps<"/portal
         <div className="mb-6">
           <Notice tone="success">
             <strong>Je omgeving blijft van jou.</strong> Je traject is afgerond op {datum(user.trajectEndedAt)}. Je profiel, doelen, actieplan en plan
-            blijven bewaard en je kunt alles blijven aanpassen. Je coach kijkt alleen mee als je dat hieronder aanzet.
+            blijven bewaard en je kunt alles blijven aanpassen. Je coach kan blijven meekijken; wil je dat niet, zet het dan hieronder uit.
           </Notice>
         </div>
       )}
@@ -209,7 +209,7 @@ export default async function ReflectiePage({ searchParams }: PageProps<"/portal
                   <input type="checkbox" name="coach" defaultChecked={user.coachAfterTraject} className="mt-1 accent-brand-600" />
                   <span>
                     <strong>Mijn coach mag blijven meekijken</strong>
-                    <span className="block text-ink-soft">Handig als je af en toe nog contact hebt. Je kunt dit altijd weer uitzetten.</span>
+                    <span className="block text-ink-soft">Staat standaard aan, zodat jullie contact kunnen houden. Zet je het uit, dan ziet je coach je gegevens niet meer. Je kunt het altijd weer aanzetten.</span>
                   </span>
                 </label>
               )}

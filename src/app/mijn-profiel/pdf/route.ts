@@ -11,6 +11,7 @@ export const maxDuration = 60;
 export async function GET(request: NextRequest) {
   const viewer = await getCurrentUser();
   if (!viewer) return new NextResponse("Niet ingelogd", { status: 401 });
+  if (!viewer.consentAt) return NextResponse.redirect(new URL("/akkoord", request.url));
   const sp = request.nextUrl.searchParams;
   const ondernemer = sp.get("ondernemer");
   const subjectId = ondernemer && /^[0-9a-f-]{36}$/.test(ondernemer) ? ondernemer : viewer.id;
