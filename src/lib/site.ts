@@ -20,6 +20,7 @@ export const nav = [
   { href: "/themas", label: "Thema's" },
   { href: "/instrumenten", label: "Instrumenten" },
   { href: "/werkwijze-en-resultaten", label: "Werkwijze en resultaten" },
+  { href: "/kernteam", label: "Kernteam" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -32,6 +33,7 @@ export const stats = [
 export const testimonials = [
   "Coaching heeft mij een aantal eye-openers opgeleverd. Ik zie nu in dat managen echt iets anders is dan ondernemen en dat ik dat aan anderen moet overlaten. Zonder frustraties en met meer energie kijk ik weer positief naar de toekomst.",
   "Met een ervaren ondernemer als sparringpartner heb ik heldere keuzes en doelstellingen kunnen maken. Ik weet eindelijk wat ik wil met mijn kantoor en wat ikzelf belangrijk vind. Na mijn herstel pak ik mijn zaken nu anders aan.",
+  "Mijn financiële stress is afgenomen nu ik grip op mijn cijfers heb. Ik weet wat ik moet omzetten om in mijn inkomen te voorzien. Dit geeft een gevoel van vrijheid. In plaats van moeten, doe ik nu wat ik wil.",
   "Heel waardevol om erachter te komen dat ik veel dingen vooral deed om niet afgewezen te worden. Met veel stress en werkdruk als gevolg. Met vallen en opstaan weet ik nu waar mijn toegevoegde waarde ligt en hoe ik die inzet.",
 ];
 

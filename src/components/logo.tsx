@@ -1,5 +1,9 @@
-// Benadering van het Energiek Ondernemen-beeldmerk (oranje-rode ring).
-// TODO: vervang door het officiële logobestand (SVG).
+import Image from "next/image";
+
+/** Is het originele logo (public/images/logo.png) aanwezig? Zie next.config.ts en scripts/brand.mjs. */
+const hasLogo = process.env.NEXT_PUBLIC_LOGO === "1";
+
+// Benadering van het beeldmerk, voor als het originele logo ontbreekt.
 export function LogoMark({ className = "size-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
@@ -20,9 +24,13 @@ export function LogoMark({ className = "size-9" }: { className?: string }) {
 }
 
 export function Logo({ light = false }: { light?: boolean }) {
+  // Op een lichte achtergrond het complete originele logo.
+  if (hasLogo && !light) {
+    return <Image src="/images/logo.png" alt="Energiek Ondernemen" width={2000} height={485} priority className="h-10 w-auto" />;
+  }
   return (
     <span className="flex items-center gap-2.5">
-      <LogoMark />
+      {hasLogo ? <Image src="/images/logo-mark.png" alt="" width={512} height={512} className="size-9" /> : <LogoMark />}
       <span className="flex flex-col leading-none">
         <span className="font-display text-[15px] font-bold text-sun-500">Energiek</span>
         <span className={`text-[17px] font-medium ${light ? "text-white" : "text-brand-700"}`}>ondernemen</span>

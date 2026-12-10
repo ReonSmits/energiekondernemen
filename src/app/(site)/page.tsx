@@ -2,9 +2,11 @@ import Link from "next/link";
 import { CtaBand } from "@/components/cta";
 import { ThemeIcon } from "@/components/icons";
 import { Process } from "@/components/process";
+import { Photo } from "@/components/photo";
 import { Quote } from "@/components/quote";
 import { ArrowRight, Button, Check, Container, Eyebrow, SectionHeading } from "@/components/ui";
 import { instruments, stats, testimonials, themes } from "@/lib/site";
+import { team } from "@/lib/team";
 
 export default function Home() {
   return (
@@ -16,6 +18,7 @@ export default function Home() {
       <Instruments />
       <Process />
       <Insurers />
+      <Team />
       <CtaBand />
     </>
   );
@@ -59,7 +62,7 @@ function Hero() {
   );
 }
 
-/** Illustratie van de vier ondernemersdenkstijlen; geen echte uitslag. */
+/** Foto van een ondernemer, met een voorbeeld van het ondernemersprofiel erover (geen echte uitslag). */
 function HeroVisual() {
   const styles = [
     { name: "Pionier", value: 82, color: "bg-brand-600" },
@@ -68,28 +71,32 @@ function HeroVisual() {
     { name: "Vakspecialist", value: 67, color: "bg-sun-400" },
   ];
   return (
-    <div className="relative" aria-hidden>
-      <div className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-sun-300/50 to-brand-200/60 blur-2xl" />
-      <div className="rounded-3xl border border-line bg-white p-7 shadow-xl shadow-brand-900/5">
+    <div className="relative">
+      <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-sun-300/50 to-brand-200/60 blur-2xl" />
+      <Photo
+        src="/images/ondernemer1.jpg"
+        alt="Ondernemer kijkt vastberaden in de camera"
+        width={950}
+        height={559}
+        priority
+        sizes="(min-width: 1024px) 40vw, 100vw"
+        className="aspect-[4/5] w-full rounded-3xl object-[30%_center] shadow-xl shadow-brand-900/10 sm:aspect-[4/3] lg:aspect-[4/5]"
+      />
+      <div aria-hidden className="absolute -bottom-6 -left-4 w-64 rounded-2xl bg-white p-5 shadow-xl shadow-brand-900/10 sm:-left-8">
         <p className="text-xs font-medium uppercase tracking-wider text-ink-soft">Voorbeeld</p>
-        <p className="font-display text-2xl font-bold">Jouw ondernemersprofiel</p>
-        <div className="mt-7 space-y-5">
+        <p className="font-display text-lg font-bold">Jouw ondernemersprofiel</p>
+        <div className="mt-3 space-y-2.5">
           {styles.map((s) => (
             <div key={s.name}>
-              <div className="mb-1.5 flex justify-between text-sm">
-                <span className="font-semibold">{s.name}</span>
-              </div>
-              <div className="h-3 rounded-full bg-paper">
-                <div className={`h-3 rounded-full ${s.color}`} style={{ width: `${s.value}%` }} />
+              <p className="mb-1 text-xs font-semibold">{s.name}</p>
+              <div className="h-2 rounded-full bg-paper">
+                <div className={`h-2 rounded-full ${s.color}`} style={{ width: `${s.value}%` }} />
               </div>
             </div>
           ))}
         </div>
-        <div className="mt-7 rounded-2xl bg-brand-50 p-4 text-sm text-brand-800">
-          Je krijgt energie van nieuwe initiatieven. Ruimte voor structuur? Daar helpt een goede rolverdeling.
-        </div>
       </div>
-      <div className="absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-lg sm:flex">
+      <div aria-hidden className="absolute -right-3 top-6 hidden items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-lg sm:flex">
         <span className="grid size-9 place-items-center rounded-xl bg-sun-400 text-ink">🧭</span>
         <div className="text-sm">
           <p className="font-semibold">Volg jouw innerlijke kompas</p>
@@ -124,13 +131,22 @@ function Intro() {
           <h2 className="text-3xl font-bold sm:text-4xl">Jouw vraag en jouw kwaliteiten staan centraal</h2>
           <div className="mt-5 space-y-4 text-lg text-ink-soft">
             <p>
+              Natuurlijk, je bent ondernemer geworden omdat je gelooft in je kwaliteiten, kansen ziet en je eigen plan
+              wilt trekken. En het geeft enorm veel voldoening als de zaken goed gaan. Maar de realiteit bestaat niet
+              alleen uit ups. Als ondernemer los je het liefst je eigen problemen op. Wat doe je als de signalen op oranje
+              blijven staan, of als je helemaal vastzit? Stug doorgaan, of net als andere slimme ondernemers tijdig aan de
+              bel trekken?
+            </p>
+            <p>
               Wij zijn een landelijk netwerk van ervaren ondernemerscoaches, gespecialiseerd in het begeleiden van
-              ondernemers die in een dip zitten of (gedeeltelijk) arbeidsongeschikt zijn.
+              ondernemers die in een dip zitten of (gedeeltelijk) arbeidsongeschikt zijn. We werken volgens een beproefde
+              aanpak, waarbij jouw vraag en jouw kwaliteiten als ondernemer centraal staan.
             </p>
             <p>
               Of het nu gaat om het terugvinden van je energie en werkplezier, groei in goede banen leiden, privé en
               werk beter in balans brengen, weer de baas worden over je eigen agenda of het aanscherpen van je focus en
-              strategie: wij helpen je verder.
+              strategie: wij helpen je verder. We zijn er trots op dat we inmiddels meer dan 5.000 ondernemers weer op de
+              rit hebben geholpen.
             </p>
           </div>
         </div>
@@ -238,8 +254,44 @@ function Insurers() {
             arbeidsongeschiktheid weer aan de slag gaat.
           </p>
           <p className="mt-4 text-lg text-ink-soft">
-            Om erger te voorkomen zijn zij vaak bereid onze coaching al in een vroeg stadium in te schakelen.
+            Om erger te voorkomen zijn zij vaak bereid onze coaching al in een vroeg stadium in te schakelen. Dat maar
+            liefst 86% van alle ondernemers met onze coaching de eigen doelen realiseert, spreekt ook hen erg aan.
           </p>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+function Team() {
+  return (
+    <section className="bg-white py-20 sm:py-28">
+      <Container>
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeading
+            eyebrow="Kernteam"
+            title="Coaches die zelf ondernemer zijn"
+            intro="Ervaren ondernemers die de pieken en dalen van dichtbij kennen, met specialisten in financiën en bedrijfsoverdracht."
+          />
+          <Link href="/kernteam" className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:text-brand-900">
+            Maak kennis met het team <ArrowRight />
+          </Link>
+        </div>
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {team.map((m) => (
+            <Link key={m.slug} href={`/kernteam#${m.slug}`} className="group">
+              <Photo
+                src={m.photo}
+                alt={`Portret van ${m.name}`}
+                width={600}
+                height={600}
+                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                className="w-full rounded-3xl transition group-hover:-translate-y-1 group-hover:shadow-lg group-hover:shadow-brand-900/10"
+              />
+              <p className="mt-4 text-lg font-bold">{m.name}</p>
+              <p className="text-sm text-ink-soft">{m.role}</p>
+            </Link>
+          ))}
         </div>
       </Container>
     </section>
