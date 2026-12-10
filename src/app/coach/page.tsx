@@ -7,6 +7,7 @@ import { db, schema } from "@/lib/db";
 import { allSteps, phases, stepStates } from "@/lib/steps";
 import { Card } from "@/components/portal-ui";
 import { InviteUserForm } from "./beheer/invite-form";
+import { setTrajectEnded } from "./actions";
 
 export default async function CoachHome() {
   const coach = await requireCoach();
@@ -16,7 +17,11 @@ export default async function CoachHome() {
     .where(coach.role === "admin" ? eq(schema.users.role, "ondernemer") : and(eq(schema.users.role, "ondernemer"), eq(schema.users.coachId, coach.id)))
     .orderBy(schema.users.name);
   // Voortgang over alle stappen van de route (zelfde telling als het dashboard van de ondernemer).
-  const progress = new Map(await Promise.all(clients.map(async (c) => [c.id, stepStates(await getProgress(c.id))] as const)));
+  // Na het traject alleen inzage als de ondernemer dat zelf heeft aangezet (beheer ziet alles).
+  const inzage = (c: (typeof clients)[number]) => coach.role === "admin" || !c.trajectEndedAt || c.coachAfterTraject;
+  const progress = new Map(
+    await Promise.all(clients.filter(inzage).map(async (c) => [c.id, stepStates(await getProgress(c.id))] as const)),
+  );
 
   return (
     <>
@@ -52,10 +57,27 @@ export default async function CoachHome() {
               {clients.map((c) => (
                 <tr key={c.id} className="hover:bg-paper/60">
                   <td className="px-5 py-4">
-                    <Link href={`/coach/${c.id}`} className="font-semibold text-brand-700 hover:underline">
-                      {c.name}
-                    </Link>
+                    {inzage(c) ? (
+                      <Link href={`/coach/${c.id}`} className="font-semibold text-brand-700 hover:underline">
+                        {c.name}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold">{c.name}</span>
+                    )}
                     <p className="text-xs text-ink-soft">{c.email}</p>
+                    {c.trajectEndedAt && (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
+                          Traject afgerond{inzage(c) ? "" : " · geen inzage"}
+                        </span>
+                        {!inzage(c) && (
+                          <form action={setTrajectEnded.bind(null, c.id)}>
+                            <input type="hidden" name="einde" value="0" />
+                            <button className="font-semibold text-brand-700 hover:underline">Weer openen</button>
+                          </form>
+                        )}
+                      </div>
+                    )}
                   </td>
                   <td className="hidden px-5 py-4 text-ink-soft sm:table-cell">
                     {c.lastLoginAt ? c.lastLoginAt.toLocaleDateString("nl-NL") : "Nog niet"}
@@ -74,6 +96,9 @@ export default async function CoachHome() {
                     </div>
                   </td>
                   <td className="px-5 py-4">
+                    {!progress.has(c.id) ? (
+                      <span className="text-xs text-ink-soft">–</span>
+                    ) : (
                     <div className="flex items-center gap-3">
                       <div className="h-2 w-24 rounded-full bg-line">
                         <div className="h-2 rounded-full bg-brand-500" style={{ width: `${progress.get(c.id)?.percent ?? 0}%` }} />
@@ -82,6 +107,7 @@ export default async function CoachHome() {
                         {progress.get(c.id)?.done ?? 0}/{allSteps.length}
                       </span>
                     </div>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -37,9 +37,14 @@ export async function bootstrap() {
   await runCleanUp();
   setInterval(runCleanUp, 86_400_000).unref();
 
-  // Automatische herinneringen voor 360° feedback (na een en na twee weken), elk uur bekeken.
+  // Automatische herinneringen: 360° feedback (na een en na twee weken) en de maandelijkse reflectie, elk uur bekeken.
   const { sendDueFeedbackReminders } = await import("../feedback-mail");
-  const runReminders = () => sendDueFeedbackReminders().catch((e) => console.error("[feedback] herinneringen mislukt", e));
+  const { sendDueReflectReminders } = await import("../reflectie");
+  const runReminders = () =>
+    Promise.all([
+      sendDueFeedbackReminders().catch((e) => console.error("[feedback] herinneringen mislukt", e)),
+      sendDueReflectReminders().catch((e) => console.error("[reflectie] herinneringen mislukt", e)),
+    ]);
   await runReminders();
   setInterval(runReminders, 3_600_000).unref();
 

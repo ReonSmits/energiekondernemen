@@ -6,7 +6,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { buildReport } from "@/lib/advice";
 import { appUrl, audit, destroySession, requireStep, requireUser } from "@/lib/auth";
-import { decrypt, encrypt, newToken, sha256 } from "@/lib/crypto";
+import { decrypt, encrypt, encryptJson, newToken, sha256 } from "@/lib/crypto";
+import { perspectieven } from "@/lib/instruments/verdieping";
+import { doelStatussen, type DoelStatus, type Reflectie } from "@/lib/reflectie";
 import { getAssessment, loadAnalysis, saveAssessment } from "@/lib/data";
 import { db, schema } from "@/lib/db";
 import { aanleidingen, emptyIntake, type IntakeData } from "@/lib/instruments/intake";
@@ -258,4 +260,47 @@ export async function revokeHealthConsent() {
 export async function logout() {
   await destroySession();
   redirect("/inloggen?uitgelogd=1");
+}
+
+const reflectieSchema = z.object({
+  energie: z.coerce.number().int().min(1).max(10),
+  balans: z.coerce.number().int().min(1).max(10),
+  goed: z.string().trim().max(2000),
+  geleerd: z.string().trim().max(2000),
+  focus: z.string().trim().max(2000),
+});
+
+/** Een nieuwe reflectie, in fase 4 (na het traject, of eerder als de coach die fase openzet). */
+export async function saveReflectie(formData: FormData) {
+  const user = await requireStep("reflectie");
+  const parsed = reflectieSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect("/portal/reflectie?fout=1");
+  const doelen: Reflectie["doelen"] = {};
+  for (const p of perspectieven) {
+    const v = String(formData.get(`doel.${p.key}`) ?? "");
+    if (doelStatussen.some((d) => d.key === v)) doelen[p.key] = v as DoelStatus;
+  }
+  const data: Reflectie = { ...parsed.data, doelen };
+  await db.insert(schema.reflections).values({ userId: user.id, body: encryptJson(data) });
+  revalidatePath("/portal/reflectie");
+  redirect("/portal/reflectie?opgeslagen=1");
+}
+
+export async function deleteReflectie(id: string) {
+  const user = await requireUser();
+  await db.delete(schema.reflections).where(and(eq(schema.reflections.id, id), eq(schema.reflections.userId, user.id)));
+  revalidatePath("/portal/reflectie");
+}
+
+/** Herinnering aan/uit, en na het traject: mag de coach nog meekijken? */
+export async function saveReflectieInstellingen(formData: FormData) {
+  const user = await requireStep("reflectie");
+  const coachAfterTraject = formData.get("coach") === "on";
+  await db
+    .update(schema.users)
+    .set({ reflectReminder: formData.get("herinnering") === "on", ...(user.trajectEndedAt ? { coachAfterTraject } : {}) })
+    .where(eq(schema.users.id, user.id));
+  if (user.trajectEndedAt && coachAfterTraject !== user.coachAfterTraject)
+    await audit(user.id, user.id, coachAfterTraject ? "coach-inzage-na-traject-aan" : "coach-inzage-na-traject-uit");
+  revalidatePath("/portal/reflectie");
 }

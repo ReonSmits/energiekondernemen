@@ -198,3 +198,46 @@ export async function saveCoachAdvice(clientId: string, formData: FormData) {
   revalidatePath(`/coach/${clientId}`);
   return;
 }
+
+/**
+ * Traject afronden of weer openen. Dit mag de eigen coach (of beheer) ook als hij of zij na de afronding
+ * niet meer meekijkt: de ondernemer houdt de omgeving, alle fasen gaan open en de coach verliest de inzage,
+ * tenzij de ondernemer die zelf weer aanzet.
+ */
+export async function setTrajectEnded(clientId: string, formData: FormData) {
+  const coach = await requireCoach();
+  const [client] = await db.select().from(schema.users).where(eq(schema.users.id, clientId));
+  if (!client || client.role !== "ondernemer") return;
+  if (coach.role !== "admin" && client.coachId !== coach.id) throw new Error("Geen toegang");
+  const end = formData.get("einde") === "1";
+  if (end) {
+    await db
+      .update(schema.users)
+      .set({ trajectEndedAt: new Date(), openPhases: phaseKeys, coachAfterTraject: false })
+      .where(eq(schema.users.id, clientId));
+    await audit(coach.id, clientId, "traject-afgerond");
+    await sendMail({
+      to: client.email,
+      subject: "Je traject is afgerond, je omgeving blijft van jou",
+      heading: `Hoi ${client.name.split(" ")[0]}, gefeliciteerd`,
+      paragraphs: [
+        `${coach.name} heeft je traject bij Energiek Ondernemen afgerond. Je persoonlijke omgeving blijft gewoon van jou: je profiel, je doelen, je actieplan en je plan.`,
+        "Daarvoor staat nu fase 4 voor je open: Na het traject. Daar houd je je doelen bij en sta je elke maand even stil bij hoe het gaat. Met die korte reflectie zie je hoe je groeit. Als je wilt, krijg je daar elke maand een herinnering voor.",
+        "Je coach kijkt vanaf nu niet meer mee, tenzij je dat zelf aanzet bij Reflectie.",
+      ],
+      button: { label: "Naar mijn omgeving", url: `${appUrl()}/portal/reflectie` },
+    });
+  } else {
+    await db.update(schema.users).set({ trajectEndedAt: null }).where(eq(schema.users.id, clientId));
+    await audit(coach.id, clientId, "traject-heropend");
+    await sendMail({
+      to: client.email,
+      subject: "Je traject is weer geopend",
+      heading: `Hoi ${client.name.split(" ")[0]}`,
+      paragraphs: [`${coach.name} heeft je traject bij Energiek Ondernemen weer geopend. Je coach kijkt daardoor weer mee in je omgeving.`],
+      button: { label: "Naar mijn omgeving", url: `${appUrl()}/portal` },
+    });
+  }
+  revalidatePath(`/coach/${clientId}`);
+  revalidatePath("/coach");
+}

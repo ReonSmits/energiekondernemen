@@ -7,6 +7,15 @@ const hasLogo = process.env.NEXT_PUBLIC_LOGO === "1";
 export function LogoMark({ className = "size-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
+      <LogoMarkPath />
+    </svg>
+  );
+}
+
+/** Het beeldmerk als losse SVG-inhoud (viewBox 0 0 40 40), om in een andere SVG te zetten. */
+export function LogoMarkPath() {
+  return (
+    <>
       <defs>
         <linearGradient id="eo-ring" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fbbf3c" />
@@ -19,7 +28,7 @@ export function LogoMark({ className = "size-9" }: { className?: string }) {
         fill="url(#eo-ring)"
         fillRule="evenodd"
       />
-    </svg>
+    </>
   );
 }
 

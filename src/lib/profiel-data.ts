@@ -9,7 +9,7 @@ import { phaseGuidance } from "@/lib/guidance";
 import { fases, type IntakeData } from "@/lib/instruments/intake";
 import { dimensionBalance, dimensions, type Dimension } from "@/lib/instruments/kernwaarden";
 import { planSections } from "@/lib/instruments/plan";
-import { phases, stepStates } from "@/lib/steps";
+import { ONGOING_PHASE, phases, stepStates } from "@/lib/steps";
 import { db, schema } from "@/lib/db";
 import type { User } from "@/lib/db/schema";
 import { emptyDrieluik, ikigaiDelen, levensgebieden } from "@/lib/instruments/verdieping";
@@ -131,7 +131,8 @@ export async function buildProfielData(subject: User, { readOnly, shared }: Opti
         : null,
     coachAdvies:
       welzijn && coachAdvice && hasCoachAdvies(coachAdvice.advies) ? { author: coachAdvice.author, ...coachAdvice.advies } : null,
-    route: phases.map((ph) => ({
+    // De route van het traject zelf; de doorlopende fase na het traject hoort niet bij het profiel.
+    route: phases.filter((ph) => ph.key !== ONGOING_PHASE).map((ph) => ({
       title: ph.title,
       text: phaseGuidance[ph.key].uitkomst,
       steps: ph.steps.map((st) => ({ title: st.title, done: state(st.key) === "afgerond" })),

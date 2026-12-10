@@ -8,6 +8,7 @@ import { db, schema } from "@/lib/db";
 import { buildProfielData } from "@/lib/profiel-data";
 import { setActionStatus } from "../portal/actions";
 import { PdfMenu } from "./pdf-menu";
+import { Logo } from "@/components/logo";
 
 export const metadata: Metadata = { title: "Mijn persoonlijke profiel", robots: { index: false } };
 
@@ -25,24 +26,31 @@ export default async function MijnProfielPage({ searchParams }: PageProps<"/mijn
 
   return (
     <>
-      <div className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-white/10 bg-[#26160f]/95 px-4 py-2.5 text-sm text-white backdrop-blur print:hidden">
-        <Link href={readOnly ? `/coach/${subject.id}` : "/portal"} className="font-semibold hover:underline">
-          ← {readOnly ? "Terug naar de ondernemer" : "Terug naar mijn omgeving"}
-        </Link>
-        <span className="flex gap-2">
-          <PdfMenu ondernemer={readOnly ? subject.id : undefined} />
-        {!readOnly && (
-          <span className="flex gap-2">
-            <Link href="/portal/verhaal" className="rounded-full bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20">
-              Teksten aanpassen
+      <header className="sticky top-0 z-40 border-b border-line bg-white/95 text-sm backdrop-blur print:hidden">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          <span className="flex items-center gap-4">
+            <Link href={readOnly ? `/coach/${subject.id}` : "/portal"} aria-label={readOnly ? "Terug naar de ondernemer" : "Terug naar mijn omgeving"}>
+              <Logo />
             </Link>
-            <Link href="/portal/delen" className="rounded-full bg-sun-400 px-3 py-1.5 font-semibold text-ink hover:bg-sun-300">
-              Delen
+            <Link href={readOnly ? `/coach/${subject.id}` : "/portal"} className="hidden font-semibold text-ink-soft hover:text-ink sm:inline">
+              ← {readOnly ? "Terug naar de ondernemer" : "Mijn omgeving"}
             </Link>
           </span>
-        )}
-        </span>
-      </div>
+          <span className="flex gap-2">
+            <PdfMenu ondernemer={readOnly ? subject.id : undefined} />
+            {!readOnly && (
+              <>
+                <Link href="/portal/verhaal" className="rounded-full bg-paper px-3 py-1.5 font-semibold ring-1 ring-line hover:bg-brand-50">
+                  Teksten aanpassen
+                </Link>
+                <Link href="/portal/delen" className="rounded-full bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700">
+                  Delen
+                </Link>
+              </>
+            )}
+          </span>
+        </div>
+      </header>
       <main id="inhoud">
         <ProfielSite d={data} setStatus={setActionStatus} />
       </main>

@@ -7,7 +7,7 @@ import { instruments, routePhases, type Instrument } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Instrumenten",
   description:
-    "De route in drie fasen: ondernemersstijl, QuickScan, 360° feedback, levenswiel, kernwaarden, ikigai, drieluik, doelen, Persoonlijk Ondernemers Plan en je persoonlijke profielpagina.",
+    "De route in vier fasen: ondernemersstijl, QuickScan, 360° feedback, levenswiel, kernwaarden, ikigai, drieluik, doelen, Persoonlijk Ondernemers Plan, maandelijkse reflectie na je traject en je persoonlijke profielpagina.",
 };
 
 const groups = [
@@ -22,10 +22,10 @@ export default function InstrumentenPage() {
       <PageHero
         eyebrow="Instrumenten"
         title="Ontdek waar jouw kracht ligt"
-        intro="Je coach begeleidt je persoonlijk, bij jou thuis. Tussen de gesprekken door doe je in je eigen online omgeving de opdrachten, in drie fasen. Je coach zet elke fase voor je open en bespreekt de uitkomsten met je."
+        intro="Je coach begeleidt je persoonlijk, bij jou thuis. Tussen de gesprekken door doe je in je eigen online omgeving de opdrachten, in drie fasen. Je coach zet elke fase voor je open en bespreekt de uitkomsten met je. Na je traject blijft de omgeving van jou: in de vierde fase houd je met een maandelijkse reflectie je doelen levend."
       />
       <Container className="py-16 sm:py-24">
-        <nav aria-label="Fasen" className="mb-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <nav aria-label="Fasen" className="mb-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {groups.map((g) => (
             <a key={g.key} href={`#fase-${g.key}`} className="rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-brand-200">
               <p className="font-bold text-brand-700">{g.label}</p>

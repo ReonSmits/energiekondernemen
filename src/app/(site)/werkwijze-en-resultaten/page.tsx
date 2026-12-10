@@ -175,10 +175,10 @@ export default function WerkwijzePage() {
               <ul className="mt-5 space-y-2 text-ink-soft">
                 {[
                   "Drie fasen: analyse, verdieping en plan",
+                  "Een vierde fase voor daarna: elke maand reflectie op je doelen",
                   "Je coach schrijft persoonlijk advies voor je",
                   "Een actieplan dat jullie samen bijhouden",
-                  "Ook na het traject houd je toegang tot je eigen omgeving",
-                ].map((t) => (
+                                  ].map((t) => (
                   <li key={t} className="flex gap-3">
                     <Check className="mt-0.5 size-5 shrink-0 text-brand-500" />
                     {t}

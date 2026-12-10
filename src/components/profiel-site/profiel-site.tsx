@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { drieluikKolommen, perspectieven, smarti, type Perspectief } from "@/lib/instruments/verdieping";
-import { Logo } from "@/components/logo";
+import { Logo, LogoMarkPath } from "@/components/logo";
+
+const hasLogo = process.env.NEXT_PUBLIC_LOGO === "1";
 import { site } from "@/lib/site";
 import s from "./profiel-site.module.css";
 import type { ProfielSiteData } from "./types";
@@ -12,6 +14,8 @@ type SetStatus = (id: string, status: "open" | "bezig" | "klaar") => Promise<voi
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 const kleuren = ["var(--geel)", "var(--rood)", "var(--groen)", "var(--paars)"];
+/** Achtergrond uit de huisstijl met een leesbare tekstkleur erbij. */
+const kleur = (i: number) => ({ background: kleuren[i % 4], color: i % 4 === 1 || i % 4 === 2 ? "#fff" : "var(--donker)" });
 
 function Empty({ text, href, cta, readOnly }: { text: string; href: string; cta: string; readOnly: boolean }) {
   return (
@@ -40,20 +44,86 @@ function Section({ id, num, title, className, children, intro }: { id: string; n
 }
 
 // ---------- Hero ----------
-function Badge({ text }: { text: string }) {
-  const words = text.trim().toUpperCase().split(/\s+/).filter(Boolean).slice(0, 3);
-  const ring = (words.length ? words.join(" · ") + " · " : "ENERGIEK · ONDERNEMEN · ").repeat(words.join(" ").length < 14 ? 2 : 1);
+/**
+ * Het kompas van de ondernemer: een kompasroos in de kleuren van Energiek Ondernemen met het beeldmerk
+ * in het midden, de kernwaarden op de windrichtingen en het eigen motto eronder.
+ */
+function KompasKaart({ waarden, motto }: { waarden: string[]; motto: string }) {
+  const C = 150;
+  const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
+  const ster = (r1: number, r2: number) =>
+    Array.from({ length: 8 }, (_, i) => {
+      const a = (Math.PI / 4) * i - Math.PI / 2;
+      const r = i % 2 === 0 ? r1 : r2;
+      return `${C + Math.cos(a) * r},${C + Math.sin(a) * r}`;
+    }).join(" ");
   return (
-    <svg viewBox="0 0 200 200" className={s.badge} aria-hidden>
-      <circle cx="100" cy="100" r="92" fill="var(--geel)" stroke="var(--donker)" strokeWidth="3" />
-      <g className={s.spin} style={{ transformOrigin: "100px 100px" }}>
-        <path id="badgeRing" d="M100,100 m-68,0 a68,68 0 1,1 136,0 a68,68 0 1,1 -136,0" fill="none" />
-        <text fontSize="15" fontWeight="800" letterSpacing="3" fill="var(--donker)" style={{ fontFamily: "var(--font-unbounded)" }}>
-          <textPath href="#badgeRing">{ring}</textPath>
-        </text>
-      </g>
-      <path d="M100 82 L106 96 L120 100 L106 104 L100 118 L94 104 L80 100 L94 96 Z" fill="var(--rood)" />
-    </svg>
+    <figure className={s.kompas}>
+      <p className={s.kompasLabel}>Mijn kompas</p>
+      <svg viewBox="0 0 300 300" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="kompasGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fbbf3c" />
+            <stop offset="0.55" stopColor="#ee7203" />
+            <stop offset="1" stopColor="#bd3418" />
+          </linearGradient>
+          <radialGradient id="kompasGloed">
+            <stop offset="0" stopColor="#fff4ec" />
+            <stop offset="1" stopColor="#ffffff" />
+          </radialGradient>
+        </defs>
+        <circle cx={C} cy={C} r="112" fill="url(#kompasGloed)" stroke="#ece3da" strokeWidth="1.5" />
+        <circle cx={C} cy={C} r="112" fill="none" stroke="url(#kompasGrad)" strokeWidth="5" />
+        {ticks.map((deg) => {
+          const a = (deg * Math.PI) / 180;
+          const lang = deg % 45 === 0;
+          const r1 = lang ? 96 : 102;
+          return (
+            <line
+              key={deg}
+              x1={C + Math.cos(a) * r1}
+              y1={C + Math.sin(a) * r1}
+              x2={C + Math.cos(a) * 108}
+              y2={C + Math.sin(a) * 108}
+              stroke={lang ? "#bd3418" : "#d9c9bb"}
+              strokeWidth={lang ? 2 : 1}
+            />
+          );
+        })}
+        <circle cx={C} cy={C} r="78" fill="none" stroke="#ece3da" strokeDasharray="2 5" />
+        <g className={s.kompasRoos}>
+          <polygon points={ster(86, 22)} fill="url(#kompasGrad)" opacity="0.95" />
+          <polygon points={ster(52, 16)} fill="#fff" opacity="0.55" transform={`rotate(22.5 ${C} ${C})`} />
+        </g>
+        <circle cx={C} cy={C} r="27" fill="#fff" stroke="#ece3da" />
+        {hasLogo ? (
+          <image href="/images/logo-mark.png" x={C - 21} y={C - 21} width="42" height="42" />
+        ) : (
+          <g transform={`translate(${C - 21} ${C - 21}) scale(1.05)`}>
+            <LogoMarkPath />
+          </g>
+        )}
+        {["N", "O", "Z", "W"].map((l, i) => {
+          const hoek = (Math.PI / 2) * i - Math.PI / 2;
+          return (
+            <text key={l} x={C + Math.cos(hoek) * 128} y={C + Math.sin(hoek) * 128 + 4.5} textAnchor="middle" fontSize="13" fontWeight="800" fill="#bd3418" style={{ fontFamily: "var(--display)" }}>
+              {l}
+            </text>
+          );
+        })}
+      </svg>
+      {waarden.length > 0 && (
+        <ul className={s.kompasWaarden} aria-label="Mijn kernwaarden">
+          {waarden.map((w) => (
+            <li key={w}>{kort(w, 16)}</li>
+          ))}
+        </ul>
+      )}
+      <figcaption className={s.kompasMotto}>
+        <span aria-hidden className={s.kompasQuote}>“</span>
+        {motto}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -62,15 +132,17 @@ function Hero({ d, show }: { d: ProfielSiteData; show: (id: string) => boolean }
   const kop1 = v?.kop1 || d.voornaam;
   const kop2 = v?.kop2 || (d.stijl ? `de ${d.stijl.dominant.name.toLowerCase()}` : "ondernemer");
   const kernzin = v?.kernzin || d.stijl?.dominant.tagline || "Mijn persoonlijke profiel, advies en actieplan.";
-  const tegel = v?.tegel || (d.kernwaarden?.core.length ? d.kernwaarden.core.slice(0, 3).join(", ") : "Elke stap telt.");
+  const tegel = v?.tegel || "Elke stap telt.";
+  // Op het kompas: de kernwaarden, anders de woorden van de badge uit Mijn verhaal.
+  const kompasWaarden = (d.kernwaarden?.core.length ? d.kernwaarden.core : (v?.badge ?? "").split(/\s+/)).filter(Boolean).slice(0, 4);
   return (
     <section className={cx(s.band, s.dark, s.pdfCover)} style={{ overflow: "hidden" }}>
       <div className={s.blob} style={{ width: 420, height: 420, right: -80, top: -120, background: "radial-gradient(circle, #ee7203aa, #e2492f55 60%, transparent 70%)" }} />
-      <div className={s.blob} style={{ width: 320, height: 320, left: -120, bottom: -140, background: "radial-gradient(circle, #12a59488, transparent 70%)" }} />
+      <div className={s.blob} style={{ width: 320, height: 320, left: -120, bottom: -140, background: "radial-gradient(circle, #fbbf3c66, transparent 70%)" }} />
       <div className={cx(s.wrap, s.hero)}>
         <div className={s.heroText}>
           {d.pdf && (
-            <div style={{ marginBottom: 36 }}>
+            <div style={{ marginBottom: 32 }}>
               <Logo light />
             </div>
           )}
@@ -87,8 +159,7 @@ function Hero({ d, show }: { d: ProfielSiteData; show: (id: string) => boolean }
           </div>
         </div>
         <div className={s.heroArt}>
-          <Badge text={v?.badge || (d.kernwaarden?.core.slice(0, 3).join(" ") ?? "")} />
-          <div className={cx(s.tegel, s.float)}>{tegel}</div>
+          <KompasKaart waarden={kompasWaarden} motto={tegel} />
           {d.stijl && (
             <div className={s.stijlCard}>
               <p style={{ fontSize: 13, fontWeight: 700, opacity: 0.85, margin: 0 }}>Mijn ondernemersstijl</p>
@@ -183,11 +254,13 @@ function Levenswiel({ d, pdf }: { d: NonNullable<ProfielSiteData["levenswiel"]>;
 }
 
 // ---------- Ikigai ----------
-const ikigaiPos: Record<string, { x: number; y: number; circle?: { cx: number; cy: number; color: string } }> = {
-  waarden: { x: 200, y: 62, circle: { cx: 200, cy: 128, color: "var(--geel)" } },
-  talenten: { x: 66, y: 200, circle: { cx: 128, cy: 200, color: "var(--paars)" } },
-  energie: { x: 334, y: 200, circle: { cx: 272, cy: 200, color: "var(--rood)" } },
-  bijdrage: { x: 200, y: 340, circle: { cx: 200, cy: 272, color: "var(--groen)" } },
+/** Kort een woord in zodat het in het diagram past. */
+const kort = (w: string, n: number) => (w.length > n ? `${w.slice(0, n - 1).trimEnd()}…` : w);
+const ikigaiPos: Record<string, { x: number; y: number; circle?: { cx: number; cy: number; color: string; text: string } }> = {
+  waarden: { x: 200, y: 62, circle: { cx: 200, cy: 128, color: "#fbbf3c", text: "#fbbf3c" } },
+  talenten: { x: 66, y: 200, circle: { cx: 128, cy: 200, color: "#f6913a", text: "#f9a862" } },
+  energie: { x: 334, y: 200, circle: { cx: 272, cy: 200, color: "#dc4d0e", text: "#ff8a6b" } },
+  bijdrage: { x: 200, y: 340, circle: { cx: 200, cy: 272, color: "#ffd98a", text: "#ffd98a" } },
   kracht: { x: 146, y: 146 },
   passie: { x: 254, y: 146 },
   rol: { x: 146, y: 258 },
@@ -209,20 +282,30 @@ function Ikigai({ d, pdf }: { d: NonNullable<ProfielSiteData["ikigai"]>; pdf?: b
           const woorden = d.delen[k as keyof typeof d.delen]?.woorden.split(",").map((w) => w.trim()).filter(Boolean).slice(0, 2) ?? [];
           return (
             <g key={k} onClick={() => setSel(k)} style={{ cursor: "pointer" }}>
-              <text x={p.x} y={p.y} textAnchor="middle" fontSize={p.circle ? 14 : 13} fontWeight="800" fill={sel === k ? "var(--geel)" : p.circle?.color ?? "#fff"} style={{ fontFamily: "var(--font-unbounded)" }}>
+              <text x={p.x} y={p.y} textAnchor="middle" fontSize={p.circle ? 14 : 13} fontWeight="800" fill={sel === k ? "#fff" : p.circle?.text ?? "#fff"} textDecoration={sel === k ? "underline" : undefined} style={{ fontFamily: "var(--display)" }}>
                 {d.labels[k]}
               </text>
               {woorden.map((w, i) => (
-                <text key={w} x={p.x} y={p.y + 15 + i * 13} textAnchor="middle" fontSize="11" fill="#fff" opacity="0.8">{w}</text>
+                <text key={w} x={p.x} y={p.y + 15 + i * 13} textAnchor="middle" fontSize="11" fill="#fff" opacity="0.8">
+                  {kort(w, p.circle ? 15 : 13)}
+                </text>
               ))}
             </g>
           );
         })}
         <g onClick={() => setSel("kern")} style={{ cursor: "pointer" }}>
-          <rect x="140" y="184" width="120" height="34" rx="17" fill="var(--rood)" stroke="#fff" strokeWidth="2" />
-          <text x="200" y="206" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff" style={{ fontFamily: "var(--font-unbounded)" }}>
-            {(d.kern || "Impact").slice(0, 16)}
-          </text>
+          {(() => {
+            const kern = kort(d.kern || "Impact", 22);
+            const w = Math.min(176, kern.length * 6.6 + 30);
+            return (
+              <>
+                <rect x={200 - w / 2} y="184" width={w} height="34" rx="17" fill="var(--rood)" stroke="#fff" strokeWidth="2" />
+                <text x="200" y="205" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#fff" style={{ fontFamily: "var(--display)" }}>
+                  {kern}
+                </text>
+              </>
+            );
+          })()}
         </g>
       </svg>
       {pdf ? (
@@ -275,7 +358,7 @@ function Drieluik({ d, pdf }: { d: NonNullable<ProfielSiteData["drieluik"]>; pdf
             <div className={s.grid3}>
               {drieluikKolommen.map((k, i) => (
                 <div key={k.key} className={s.card}>
-                  <span className={s.tag} style={{ background: kleuren[i], alignSelf: "flex-start" }}>{k.label}</span>
+                  <span className={s.tag} style={{ ...kleur(i), alignSelf: "flex-start" }}>{k.label}</span>
                   {d[m][k.key].beelden && <p style={{ margin: 0, fontSize: 14, fontWeight: 700, opacity: 0.7 }}>{d[m][k.key].beelden}</p>}
                   <p style={{ margin: 0 }}>{d[m][k.key].tekst || "Nog niet ingevuld."}</p>
                 </div>
@@ -299,7 +382,7 @@ function Drieluik({ d, pdf }: { d: NonNullable<ProfielSiteData["drieluik"]>; pdf
           const vak = d[mode][k.key];
           return (
             <div key={k.key} className={s.card}>
-              <span className={s.tag} style={{ background: kleuren[i], alignSelf: "flex-start" }}>{k.label}</span>
+              <span className={s.tag} style={{ ...kleur(i), alignSelf: "flex-start" }}>{k.label}</span>
               {vak.beelden && <p style={{ margin: 0, fontSize: 14, fontWeight: 700, opacity: 0.7 }}>{vak.beelden}</p>}
               <p style={{ margin: 0 }}>{vak.tekst || "Nog niet ingevuld."}</p>
             </div>
@@ -631,7 +714,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
               <div className={s.row} style={{ gap: 16 }}>
                 {d.kernwaarden.core.map((v, i) =>
                   i < 4 ? (
-                    <span key={v} className={s.valueBig} style={{ background: kleuren[i], color: i === 3 ? "var(--donker)" : undefined }}>{v}</span>
+                    <span key={v} className={s.valueBig} style={kleur(i)}>{v}</span>
                   ) : (
                     <span key={v} className={s.tag}>{v}</span>
                   ),
@@ -644,7 +727,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
               {d.kernwaarden.betekenis.length > 0 && (
                 <div className={s.grid3} style={{ marginTop: 36 }}>
                   {d.kernwaarden.betekenis.map((m, i) => (
-                    <div key={m.waarde} className={s.card} style={{ boxShadow: `8px 8px 0 ${kleuren[i % 4]}` }}>
+                    <div key={m.waarde} className={s.card} style={{ "--accent": kleuren[i % 4] } as React.CSSProperties}>
                       <p className={s.disp} style={{ fontSize: 20, margin: 0 }}>{m.waarde}</p>
                       {m.betekenis && <p style={{ margin: 0 }}>{m.betekenis}</p>}
                       {m.gedrag && (
@@ -694,8 +777,8 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
           {d.plan ? (
             <div className={s.grid3}>
               {d.plan.map((p, i) => (
-                <div key={p.key} className={s.card} style={{ boxShadow: `8px 8px 0 ${kleuren[i % 4]}` }}>
-                  <span className={s.tag} style={{ background: kleuren[i % 4], alignSelf: "flex-start" }}>{p.title}</span>
+                <div key={p.key} className={s.card} style={{ "--accent": kleuren[i % 4] } as React.CSSProperties}>
+                  <span className={s.tag} style={{ ...kleur(i % 4), alignSelf: "flex-start" }}>{p.title}</span>
                   <p style={{ margin: 0, fontSize: 14, opacity: 0.7 }}>{p.question}</p>
                   {p.key === "acties" ? (
                     <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>
@@ -751,7 +834,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
                 <div className={s.grid3} style={{ marginTop: 32 }}>
                   {d.coachAdvies.adviezen.map((a, i) => (
                     <div key={i} className={s.card}>
-                      <span className={s.tag} style={{ background: kleuren[i], alignSelf: "flex-start" }}>Advies {i + 1}</span>
+                      <span className={s.tag} style={{ ...kleur(i), alignSelf: "flex-start" }}>Advies {i + 1}</span>
                       <p className={s.disp} style={{ fontSize: 20, margin: 0 }}>{a.titel}</p>
                       {a.tekst && <p style={{ margin: 0, whiteSpace: "pre-line" }}>{a.tekst}</p>}
                     </div>
@@ -785,7 +868,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
           <div className={s.grid3}>
             {d.advies.map((a, i) => (
               <div key={a.title} className={s.card}>
-                <span className={s.tag} style={{ background: kleuren[i], alignSelf: "flex-start" }}>Advies {i + 1}</span>
+                <span className={s.tag} style={{ ...kleur(i), alignSelf: "flex-start" }}>Advies {i + 1}</span>
                 <p className={s.disp} style={{ fontSize: 20, margin: 0 }}>{a.title}</p>
                 <p style={{ margin: 0, fontSize: 15, opacity: 0.8 }}>{a.why}</p>
                 <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc", fontSize: 15 }}>{a.steps.slice(0, 3).map((x) => <li key={x}>{x}</li>)}</ul>
@@ -814,7 +897,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
               return (
                 <div key={ph.title} className={s.card}>
                   <div className={s.row} style={{ justifyContent: "space-between" }}>
-                    <span className={s.tag} style={{ background: kleuren[i] }}>Fase {i + 1}</span>
+                    <span className={s.tag} style={{ ...kleur(i) }}>Fase {i + 1}</span>
                     <span style={{ fontWeight: 700, fontSize: 14 }}>{klaar === ph.steps.length ? "✓ Afgerond" : `${klaar} van ${ph.steps.length}`}</span>
                   </div>
                   <p className={s.disp} style={{ fontSize: 22, margin: 0 }}>{ph.title}</p>

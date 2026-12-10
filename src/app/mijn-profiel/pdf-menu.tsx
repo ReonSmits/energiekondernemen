@@ -2,7 +2,7 @@
 export function PdfMenu({ ondernemer }: { ondernemer?: string }) {
   return (
     <details className="relative">
-      <summary className="cursor-pointer list-none rounded-full bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20">PDF</summary>
+      <summary className="cursor-pointer list-none rounded-full bg-paper px-3 py-1.5 font-semibold ring-1 ring-line hover:bg-brand-50">PDF</summary>
       <form
         action="/mijn-profiel/pdf"
         method="get"

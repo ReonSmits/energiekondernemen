@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { phaseGuidance, stepGuidance } from "@/lib/guidance";
-import type { StepKey } from "@/lib/steps";
+import type { PhaseKey, StepKey } from "@/lib/steps";
 import { ArrowRight } from "./ui";
 
 export type RouteStep = {
@@ -12,7 +12,7 @@ export type RouteStep = {
   href: string;
   title: string;
   phase: string;
-  phaseKey: "analyse" | "verdieping" | "plan";
+  phaseKey: PhaseKey;
   minutes: number;
   state?: "afgerond" | "bezig";
   locked?: boolean;

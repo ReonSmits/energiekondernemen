@@ -82,7 +82,7 @@ function HeroVisual() {
         height={559}
         priority
         sizes="(min-width: 1024px) 40vw, 100vw"
-        className="aspect-[4/5] w-full rounded-3xl object-[30%_center] shadow-xl shadow-brand-900/10 sm:aspect-[4/3] lg:aspect-[4/5]"
+        className="aspect-[4/5] w-full rounded-3xl object-[4%_center] shadow-xl shadow-brand-900/10 sm:aspect-[4/3] lg:aspect-[4/5]"
       />
       <div aria-hidden className="absolute -bottom-6 -left-4 w-64 rounded-2xl bg-white p-5 shadow-xl shadow-brand-900/10 sm:-left-8">
         <p className="text-xs font-medium uppercase tracking-wider text-ink-soft">Voorbeeld</p>
@@ -284,10 +284,11 @@ function OnlineOmgeving() {
               ))}
             </ol>
             <p className="mt-6 rounded-2xl bg-paper p-4 text-sm text-ink-soft">
-              Je coach zet elke volgende fase voor je open zodra jullie de vorige hebben besproken. Zo loop je nooit vooruit op het gesprek.
+              Je coach zet elke volgende fase voor je open zodra jullie de vorige hebben besproken. Zo loop je nooit vooruit op het gesprek. Na je
+              traject blijft de omgeving van jou, voor je doelen en een maandelijkse reflectie.
             </p>
           </div>
-          <Screenshot src="/images/portal/dashboard.webp" alt="Voorbeeld van het overzicht in de online omgeving, met de drie fasen en de stappen" />
+          <Screenshot src="/images/portal/dashboard.webp" alt="Voorbeeld van het overzicht in de online omgeving, met de fasen en de stappen" />
         </div>
         <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {extra.map((e) => (
@@ -302,7 +303,7 @@ function OnlineOmgeving() {
         </div>
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-white p-6">
           <p className="text-ink-soft">
-            {instruments.length} instrumenten, gebaseerd op wetenschappelijk onderzoek, in drie fasen. <span className="text-xs">Screenshots met verzonnen voorbeeldgegevens.</span>
+            {instruments.length} instrumenten, gebaseerd op wetenschappelijk onderzoek, in vier fasen. <span className="text-xs">Screenshots met verzonnen voorbeeldgegevens.</span>
           </p>
           <Link href="/instrumenten" className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:text-brand-900">
             Bekijk alle instrumenten <ArrowRight />

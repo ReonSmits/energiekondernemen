@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull } from "drizzle-orm";
 import { averageScores, buildReport, MIN_FEEDBACK, type AnalysisInput } from "./advice";
 import { decrypt, decryptJson, encryptJson } from "./crypto";
 import { db, schema } from "./db";
@@ -46,7 +46,8 @@ export async function getProgress(userId: string) {
     .select({ completedAt: schema.feedbackRequests.completedAt })
     .from(schema.feedbackRequests)
     .where(eq(schema.feedbackRequests.userId, userId));
-  return { status, feedbackInvited: fb.length, feedbackDone: fb.filter((f) => f.completedAt).length };
+  const [refl] = await db.select({ n: count() }).from(schema.reflections).where(eq(schema.reflections.userId, userId));
+  return { status, feedbackInvited: fb.length, feedbackDone: fb.filter((f) => f.completedAt).length, reflecties: refl?.n ?? 0 };
 }
 
 export async function getFeedbackScores(userId: string) {

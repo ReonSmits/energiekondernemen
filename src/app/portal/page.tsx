@@ -3,7 +3,7 @@ import { getContact } from "@/lib/contacts";
 import { Card, Notice, PageTitle, ProgressRing } from "@/components/portal-ui";
 import { ArrowRight } from "@/components/ui";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
-import { allSteps, openPhaseKeys, phaseOfStep, phases, stepStates, type StepKey } from "@/lib/steps";
+import { allSteps, ONGOING_PHASE, openPhaseKeys, phaseOfStep, phases, stepStates, type StepKey } from "@/lib/steps";
 import { phaseGuidance, stepGuidance } from "@/lib/guidance";
 import { requireUser } from "@/lib/auth";
 import { getActions, getNotes, getProgress, getReport } from "@/lib/data";
@@ -31,7 +31,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
   const open = openPhaseKeys(user);
   const allDone = allSteps.every((s) => stepState(s.key) === "afgerond");
   const next = allSteps.find((s) => stepState(s.key) !== "afgerond" && open.includes(phaseOfStep(s.key)));
-  const nextLocked = phases.find((p) => !open.includes(p.key));
+  const nextLocked = phases.find((p) => p.key !== ONGOING_PHASE && !open.includes(p.key));
   const openActions = actions.filter((a) => a.status !== "klaar");
   const firstName = user.name.split(" ")[0];
 
@@ -46,6 +46,24 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
             : "Fijn dat je er bent. Hieronder lees je hoe de route werkt. Je kunt op elk moment stoppen: alles wordt bewaard."
         }
       />
+      {user.trajectEndedAt && (
+        <Card className="mb-6 bg-gradient-to-br from-sun-300/50 to-brand-100">
+          <p className="text-sm font-semibold text-brand-700">Je traject is afgerond</p>
+          <h2 className="mt-1 text-2xl font-bold">Je omgeving blijft van jou</h2>
+          <p className="mt-2 max-w-3xl text-ink-soft">
+            Je profiel, doelen, plan en actieplan blijven bewaard. Gebruik ze om je doelen bij te houden en kijk elke maand even terug en vooruit
+            met een korte reflectie.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/portal/reflectie" className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+              Reflectie doen <ArrowRight />
+            </Link>
+            <Link href="/portal/doelen" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-line hover:bg-paper">
+              Mijn doelen bijwerken
+            </Link>
+          </div>
+        </Card>
+      )}
       {sp.fase === "dicht" && (
         <div className="mb-6">
           <Notice tone="info">
@@ -68,9 +86,10 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
           <p className="mt-2 max-w-3xl text-ink-soft">
             Je doorloopt {allSteps.length} stappen, samen ongeveer {Math.round(totalMinutes / 60)} uur. Je hoeft dat niet in één keer te doen:
             veel ondernemers doen een of twee stappen per week. Bij elke stap lees je waarom hij belangrijk is en hoe je hem aanpakt. Na
-            elke stap groeit je persoonlijke profielpagina.
+            elke stap groeit je persoonlijke profielpagina. Na je traject komt er een vierde fase bij: daarin houd je met een korte maandelijkse
+            reflectie je doelen levend.
           </p>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
+          <ol className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {phases.map((p, n) => (
               <li key={p.key} className="rounded-2xl bg-paper p-5">
                 <span className="grid size-8 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white">{n + 1}</span>
@@ -190,7 +209,11 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
                 <p className="mt-1 text-sm text-ink-soft">{phaseGuidance[phase.key].intro}</p>
               </div>
               {locked ? (
-                <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink-soft ring-1 ring-line">🔒 Je coach zet deze fase open</span>
+                <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink-soft ring-1 ring-line">
+                  🔒 {phase.key === ONGOING_PHASE ? "Gaat open als je traject is afgerond" : "Je coach zet deze fase open"}
+                </span>
+              ) : phase.key === ONGOING_PHASE ? (
+                <span className="rounded-full bg-sun-300/40 px-3 py-1 text-xs font-semibold text-ink">Doorlopend · elke maand</span>
               ) : (() => {
                 const klaar = phase.steps.filter((s) => stepState(s.key) === "afgerond").length;
                 return (

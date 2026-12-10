@@ -91,6 +91,19 @@ const verwerkingen: { titel: string; voor: string; rows: Row[] }[] = [
     ],
   },
   {
+    titel: "Reflecties en gebruik na je traject",
+    voor: "Ondernemers die hun omgeving gebruiken voor reflectie, ook na hun traject.",
+    rows: [
+      {
+        wat: "Je reflecties: cijfers voor energie en balans, hoe je doelen ervoor staan en wat je erbij schrijft. Of je een maandelijkse herinnering wilt.",
+        doel: "Je helpen terug en vooruit te kijken en je groei zichtbaar te maken.",
+        grondslag: "De overeenkomst met jou over het gebruik van je omgeving.",
+        bewaren:
+          "Zolang je account bestaat; je kunt elke reflectie zelf verwijderen. Na afronding van je traject kijkt je coach alleen nog mee als je dat zelf aanzet, en je kunt dat altijd weer uitzetten.",
+      },
+    ],
+  },
+  {
     titel: "De digitale coach",
     voor: "Ondernemers die de digitale coach gebruiken.",
     rows: [

@@ -1,7 +1,10 @@
 import { MIN_FEEDBACK } from "./advice";
 import type { Module } from "./db/schema";
 
-/** De route door de online omgeving, in drie fasen. Menu en dashboard lezen allebei deze lijst. */
+/**
+ * De route door de online omgeving: drie fasen tijdens het traject en een vierde fase voor daarna.
+ * Menu, dashboard en coachomgeving lezen allemaal deze lijst.
+ */
 export const phases = [
   {
     key: "analyse",
@@ -35,7 +38,16 @@ export const phases = [
       { key: "verhaal", href: "/portal/verhaal", title: "Mijn verhaal", text: "De woorden voor je profielpagina", minutes: 15 },
     ],
   },
+  {
+    key: "reflectie",
+    title: "Na het traject",
+    text: "Blijven groeien met je doelen en een vaste reflectie.",
+    steps: [{ key: "reflectie", href: "/portal/reflectie", title: "Reflectie", text: "Elke maand je energie, balans en doelen bijhouden", minutes: 10 }],
+  },
 ] as const;
+
+/** De fase na het traject heeft geen eindpunt: je komt er steeds op terug. Hij telt niet mee in de voortgang. */
+export const ONGOING_PHASE = "reflectie";
 
 export type PhaseKey = (typeof phases)[number]["key"];
 export const phaseKeys = phases.map((p) => p.key) as PhaseKey[];
@@ -51,11 +63,21 @@ export function phaseOfStep(key: StepKey): PhaseKey {
 }
 
 export type StepKey = (typeof phases)[number]["steps"][number]["key"];
-export const allSteps = phases.flatMap((p) => p.steps.map((s) => ({ ...s, phase: p.title })));
+/** De stappen van het traject zelf (fase 1 tot en met 3): daarop telt de voortgang. */
+export const allSteps = phases.filter((p) => p.key !== ONGOING_PHASE).flatMap((p) => p.steps.map((s) => ({ ...s, phase: p.title })));
 
-export function stepStates(progress: { status: Partial<Record<Module, "bezig" | "afgerond">>; feedbackDone: number; feedbackInvited: number }) {
+export function stepStates(progress: {
+  status: Partial<Record<Module, "bezig" | "afgerond">>;
+  feedbackDone: number;
+  feedbackInvited: number;
+  reflecties?: number;
+}) {
   const state = (key: StepKey): "afgerond" | "bezig" | undefined =>
-    key === "feedback"
+    key === "reflectie"
+      ? progress.reflecties
+        ? "bezig"
+        : undefined
+      : key === "feedback"
       ? progress.feedbackDone >= MIN_FEEDBACK
         ? "afgerond"
         : progress.feedbackInvited

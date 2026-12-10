@@ -30,6 +30,13 @@ export const users = pgTable(
     coachId: uuid("coach_id"),
     /** Fasen van de route die de coach heeft opengezet (analyse, verdieping, plan). */
     openPhases: text("open_phases").array().notNull().default(sql`ARRAY['analyse']::text[]`),
+    /** Gezet door de coach als het traject klaar is. De ondernemer houdt toegang tot de eigen omgeving. */
+    trajectEndedAt: timestamp("traject_ended_at", { withTimezone: true }),
+    /** Na het traject: mag de coach nog meekijken? Alleen als de ondernemer dat zelf aanzet. */
+    coachAfterTraject: boolean("coach_after_traject").notNull().default(false),
+    /** Maandelijkse herinnering voor een reflectie (zelf aan te zetten). */
+    reflectReminder: boolean("reflect_reminder").notNull().default(false),
+    reflectRemindedAt: timestamp("reflect_reminded_at", { withTimezone: true }),
     consentVersion: text("consent_version"),
     consentAt: timestamp("consent_at", { withTimezone: true }),
     healthConsentAt: timestamp("health_consent_at", { withTimezone: true }),
@@ -193,6 +200,20 @@ export const coachAdvice = pgTable("coach_advice", {
   body: text("body").notNull(), // versleutelde JSON (CoachAdvies)
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Persoonlijke reflecties (check-ins), tijdens en na het traject. */
+export const reflections = pgTable(
+  "reflections",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(), // versleutelde JSON (Reflectie)
+    createdAt: createdAt(),
+  },
+  (t) => [index("reflections_user_idx").on(t.userId, t.createdAt)],
+);
 
 /** Instellingen die beheer kan aanpassen, zoals de prompt van de digitale coach. */
 export const settings = pgTable("settings", {

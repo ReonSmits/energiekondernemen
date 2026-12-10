@@ -113,7 +113,9 @@ export async function canAccessClient(viewer: User, subjectId: string) {
   if (viewer.id === subjectId || viewer.role === "admin") return true;
   if (viewer.role !== "coach") return false;
   const [client] = await db.select().from(schema.users).where(eq(schema.users.id, subjectId));
-  return client?.coachId === viewer.id;
+  if (client?.coachId !== viewer.id) return false;
+  // Na het traject kijkt de coach alleen mee als de ondernemer dat zelf heeft aangezet.
+  return !client.trajectEndedAt || client.coachAfterTraject;
 }
 
 export async function audit(actorId: string | null, subjectId: string | null, action: string) {

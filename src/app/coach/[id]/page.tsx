@@ -11,7 +11,7 @@ import { getActions, getAssessment, getNotes, getProgress, getReport } from "@/l
 import { db, schema } from "@/lib/db";
 import type { IntakeData } from "@/lib/instruments/intake";
 import { aanleidingen } from "@/lib/instruments/intake";
-import { addCoachAction, addNote, saveCoachAdvice, setOpenPhases } from "../actions";
+import { addCoachAction, addNote, saveCoachAdvice, setOpenPhases, setTrajectEnded } from "../actions";
 import { phases, stepStates } from "@/lib/steps";
 import { emptyCoachAdvies, getCoachAdvice, hasCoachAdvies } from "@/lib/coach-advice";
 
@@ -113,6 +113,33 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
               </label>
               <SubmitButton className="w-full py-2! text-sm">Opslaan</SubmitButton>
             </form>
+          </Card>
+        )}
+        {client.role === "ondernemer" && (
+          <Card className="p-5!">
+            <h2 className="font-bold">Traject</h2>
+            {client.trajectEndedAt ? (
+              <>
+                <p className="mt-1 text-sm text-ink-soft">
+                  Afgerond op {client.trajectEndedAt.toLocaleDateString("nl-NL")}. {first} houdt de omgeving en heeft je inzage zelf aangezet.
+                </p>
+                <form action={setTrajectEnded.bind(null, id)} className="mt-3">
+                  <input type="hidden" name="einde" value="0" />
+                  <SubmitButton className="w-full py-2! text-sm">Traject weer openen</SubmitButton>
+                </form>
+              </>
+            ) : (
+              <>
+                <p className="mt-1 text-xs text-ink-soft">
+                  Na afronden houdt {first} de omgeving, met alle fasen open, ook fase 4 · Na het traject voor doelen en reflectie. Jij kijkt daarna alleen nog mee als {first} dat
+                  zelf aanzet.
+                </p>
+                <form action={setTrajectEnded.bind(null, id)} className="mt-3">
+                  <input type="hidden" name="einde" value="1" />
+                  <SubmitButton className="w-full py-2! text-sm">Traject afronden</SubmitButton>
+                </form>
+              </>
+            )}
           </Card>
         )}
         {intake && (

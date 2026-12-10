@@ -43,6 +43,13 @@
       "when": 1796918589976,
       "tag": "0005_fasen_open",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796919277977,
+      "tag": "0006_na_traject",
+      "breakpoints": true
     }
   ]
 }

@@ -376,7 +376,7 @@ export async function resetDemo({ demosite }: { demosite: boolean }) {
   const [sanne, mark, fatima] = await db
     .insert(schema.users)
     .values([
-      { email: `sanne@${DEMO_DOMAIN}`, name: "Sanne de Vries", coachId: coach.id, aiConsentAt: ago(6), ...consent, createdAt: ago(40), openPhases: ["analyse", "verdieping", "plan"] },
+      { email: `sanne@${DEMO_DOMAIN}`, name: "Sanne de Vries", coachId: coach.id, aiConsentAt: ago(6), ...consent, createdAt: ago(40), openPhases: ["analyse", "verdieping", "plan", "reflectie"] },
       { email: `mark@${DEMO_DOMAIN}`, name: "Mark Jansen", coachId: coach.id, ...consent, createdAt: ago(14), openPhases: ["analyse", "verdieping"] },
       { email: `fatima@${DEMO_DOMAIN}`, name: "Fatima El Amrani", coachId: coach.id, ...consent, createdAt: ago(2), openPhases: ["analyse"] },
     ])
@@ -420,7 +420,7 @@ export async function resetDemo({ demosite }: { demosite: boolean }) {
       answers: styleAnswers({ p: 4, v: 5, o: 3, s: 4 }, 3),
       open: { waardering: "Vakmanschap en eerlijkheid. Wat ze belooft, doet ze ook.", groei: "" },
     },
-    { name: "Joke", relation: "familie", answers: styleAnswers({ p: 4, v: 4, o: 2, s: 3 }, 4) },
+    { name: "Joke", relation: "vriend", answers: styleAnswers({ p: 4, v: 4, o: 2, s: 3 }, 4) },
     { name: "Marieke", relation: "medewerker", sentDaysAgo: 9, reminders: 1 },
   ]);
   await db.insert(schema.coachAdvice).values({
@@ -439,6 +439,14 @@ export async function resetDemo({ demosite }: { demosite: boolean }) {
     }),
     updatedAt: ago(6),
   });
+  // Drie maandelijkse reflecties, zodat de pagina Reflectie en de grafiek iets laten zien.
+  await db.insert(schema.reflections).values(
+    [
+      { days: 62, energie: 4, balans: 3, goed: "Eindelijk hulp gevraagd. Het eerste gesprek met Eva gaf meteen lucht.", geleerd: "Dat ik alles zelf wil doen, ook als dat niet hoeft.", focus: "Elke vrijdagavond werkvrij.", doelen: {} },
+      { days: 32, energie: 6, balans: 5, goed: "Vier van de vijf vrijdagavonden vrij gehouden. Tim draait mee in de werkvoorbereiding.", geleerd: "Loslaten voelt eng, maar het team pakt het goed op.", focus: "Kantoordag op maandag vastzetten.", doelen: { persoon: "op-koers", ondernemer: "bijsturen", onderneming: "op-koers" } },
+      { days: 3, energie: 7, balans: 6, goed: "Kantoordag staat. Twee keer per week gesport.", geleerd: "Met een vaste dag voor de cijfers zie ik eerder waar het misgaat.", focus: "Vacature werkvoorbereider plaatsen en prijzen voor standaardwerk herzien.", doelen: { persoon: "op-koers", ondernemer: "op-koers", onderneming: "bijsturen" } },
+    ].map(({ days, ...data }) => ({ userId: sanne.id, body: encryptJson(data), createdAt: ago(days) })),
+  );
   await adoptAdvice(sanne.id, sanne.name, 2, 1);
   const doelActies = (Object.entries(sanneDoelen) as [string, DoelenData[keyof DoelenData]][]).flatMap(([p, d]) =>
     d.acties.map((titel, i) => ({ key: `doel:${p}:${i}`, title: titel, source: "doel", status: (p === "persoon" && i === 0) || (p === "ondernemer" && i === 0) ? ("klaar" as const) : ("open" as const) })),

@@ -8,6 +8,8 @@ De website en de omgeving zijn gebouwd volgens privacy by design. Een deel van d
 |---|---|
 | Versleuteling | Antwoorden, teksten, notities, coachadvies, gesprekken, e-mailadressen van feedbackgevers en hun links (voor de herinneringen) met AES-256-GCM in de database |
 | Toegang | Inloggen met eenmalige inloglinks; een coach ziet alleen eigen ondernemers; elke inzage door een coach in het logboek |
+| Na het traject | De coach rondt het traject af; daarna houdt de ondernemer toegang tot de eigen omgeving, maar kijkt de coach niet meer mee, tenzij de ondernemer dat zelf aanzet (en weer uit kan zetten). Elke wijziging in het logboek |
+| Reflecties | Versleuteld; de ondernemer verwijdert elke reflectie zelf; een maandelijkse herinnering alleen als de ondernemer die aanzet |
 | Gezondheidsgegevens (art. 9) | Alleen na uitdrukkelijke toestemming; intrekken in Privacy en gegevens wist het gegeven direct |
 | Digitale coach | Alleen na aparte toestemming; geen e-mailadres, gezondheidsgegevens of privédrieluik naar de AI |
 | Profiel delen | Uit tot de ondernemer het aanzet; zelfgekozen wachtwoord (scrypt); blokkade na 5 foute pogingen; zelf te kiezen wat zichtbaar is; logboek van bekijken |

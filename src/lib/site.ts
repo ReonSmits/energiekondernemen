@@ -169,7 +169,7 @@ export type Instrument = {
   slug: string;
   title: string;
   /** Fase van de route waarin het instrument zit. */
-  phase: "analyse" | "verdieping" | "plan" | "resultaat";
+  phase: "analyse" | "verdieping" | "plan" | "reflectie" | "resultaat";
   short: string;
   body: string[];
   benefits: string[];
@@ -193,6 +193,11 @@ export const routePhases = [
     key: "plan",
     title: "Plan",
     text: "Van inzicht naar actie: drie doelen, je Persoonlijk Ondernemers Plan en je eigen verhaal.",
+  },
+  {
+    key: "reflectie",
+    title: "Na het traject",
+    text: "Je omgeving blijft van jou. Elke maand sta je even stil bij je energie, je balans en je doelen, zodat je koers houdt.",
   },
 ] as const;
 
@@ -313,6 +318,18 @@ export const instruments: Instrument[] = [
     ],
     benefits: ["Structuur en duidelijkheid in een kort, praktisch plan", "Je ambities vertaald naar concrete stappen"],
     image: shot("profiel-plan", "Voorbeeld van het ondernemersplan in zes kaarten"),
+  },
+  {
+    slug: "reflectie",
+    phase: "reflectie",
+    title: "Maandelijkse reflectie",
+    short: "Blijf groeien na je traject: tien minuten per maand voor je energie, balans en doelen.",
+    body: [
+      "Een traject is een begin, geen eindpunt. Na de afronding blijft je online omgeving van jou. In de vierde fase sta je elke maand even stil: hoe energiek voel je je, hoe is je balans, en hoe staan je drie doelen ervoor? Op koers, bijsturen of bereikt.",
+      "Je schrijft op wat goed ging, wat je hebt geleerd en waar je de komende maand op let. Een grafiek laat zien hoe je energie en balans zich ontwikkelen. Als je wilt, krijg je elke maand een herinnering, en je bepaalt zelf of je coach nog meekijkt.",
+    ],
+    benefits: ["Je doelen blijven levend, ook zonder vaste gesprekken", "Je ziet je groei maand na maand", "Jij bepaalt of je coach meekijkt"],
+    image: shot("reflectie", "Voorbeeld van de maandelijkse reflectie met cijfers, doelen en een grafiek"),
   },
   {
     slug: "profiel-en-advies",

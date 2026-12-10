@@ -1,4 +1,4 @@
-import type { StepKey } from "./steps";
+import type { PhaseKey, StepKey } from "./steps";
 
 /**
  * Begeleiding in de online omgeving: per fase en per stap uitleg over het waarom, wat het oplevert,
@@ -19,7 +19,7 @@ export type StepGuidance = {
   klaar: string;
 };
 
-export const phaseGuidance: Record<"analyse" | "verdieping" | "plan", { intro: string; uitkomst: string; klaar: string }> = {
+export const phaseGuidance: Record<PhaseKey, { intro: string; uitkomst: string; klaar: string }> = {
   analyse: {
     intro:
       "Je begint met een eerlijke foto van nu. Hoe gaat het met je bedrijf, met je energie en met je financiën? Wat voor ondernemer ben je, en hoe zien anderen jou? Zonder oordeel: het is een vertrekpunt.",
@@ -37,6 +37,12 @@ export const phaseGuidance: Record<"analyse" | "verdieping" | "plan", { intro: s
       "Van inzicht naar actie. Je kiest drie doelen: voor jezelf als persoon, als ondernemer en voor je onderneming. Die maak je concreet tot wat je dit kwartaal doet. Tot slot schrijf je je eigen verhaal.",
     uitkomst: "Een actieplan voor dit kwartaal, je ondernemersplan en je persoonlijke profielpagina.",
     klaar: "Je profiel is compleet. Bespreek het met je coach en houd je actieplan bij: elke afgevinkte actie telt.",
+  },
+  reflectie: {
+    intro:
+      "Je traject is een begin, geen eindpunt. In deze fase houd je je doelen levend: elke maand sta je even stil bij je energie, je balans en hoe je doelen ervoor staan. Je omgeving blijft van jou, ook als de begeleiding stopt.",
+    uitkomst: "Een groeiend logboek van je reflecties, een trend in je energie en balans, en je focus voor de komende maand.",
+    klaar: "Mooi dat je even stilstond. Kom volgende maand terug en kijk wat er veranderd is.",
   },
 };
 
@@ -172,6 +178,19 @@ export const stepGuidance: Record<StepKey, StepGuidance> = {
     ],
     tip: "Laat het een paar dagen liggen en lees het dan opnieuw. Wat je dan nog steeds klopt, is jouw verhaal.",
     klaar: "Je profielpagina is compleet. Bekijk hem, deel hem als je wilt en bespreek hem met je coach.",
+  },
+  reflectie: {
+    waarom:
+      "Na een traject zakt de aandacht voor je doelen snel weg. Een korte vaste reflectie houdt je koers vast: je ziet wat werkt, wat bijsturing vraagt en hoe je energie zich ontwikkelt.",
+    oplevert: ["Een cijfer voor je energie en je balans, maand na maand", "Per doel: op koers, bijsturen of bereikt", "Je focus voor de komende maand"],
+    aanpak: [
+      "Plan elke maand een vast moment, bijvoorbeeld de eerste maandagochtend.",
+      "Geef eerst je cijfers, zonder lang na te denken.",
+      "Kijk dan per doel hoe het ervoor staat en schrijf op wat je hebt geleerd.",
+      "Sluit af met één ding waar je de komende maand op let.",
+    ],
+    tip: "Zet de maandelijkse herinnering aan. Tien minuten per maand is genoeg om je doelen levend te houden.",
+    klaar: "Je reflectie staat erin. Volgende maand zie je in de trend hoe het gaat.",
   },
 };
 

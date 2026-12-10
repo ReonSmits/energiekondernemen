@@ -1,3 +1,4 @@
+import { getReflections } from "@/lib/reflectie";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { audit, getCurrentUser } from "@/lib/auth";
@@ -29,6 +30,9 @@ export async function GET() {
       consentVersion: user.consentVersion,
       healthConsentAt: user.healthConsentAt,
       aiConsentAt: user.aiConsentAt,
+      trajectAfgerondOp: user.trajectEndedAt,
+      coachMagMeekijkenNaTraject: user.coachAfterTraject,
+      maandelijkseHerinnering: user.reflectReminder,
     },
     modules: assessments.map((a) => ({
       module: a.module,
@@ -41,6 +45,7 @@ export async function GET() {
     actions: await getActions(user.id),
     notes: await getNotes(user.id),
     adviesVanCoach: await getCoachAdvice(user.id),
+    reflecties: await getReflections(user.id, 1000),
     digitaleCoach: (await getConversation(user.id)).map(({ role, text, actions }) => ({ role, text, actions })),
     profielDelen: share
       ? {

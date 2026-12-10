@@ -4,6 +4,27 @@ Website en persoonlijke online omgeving voor [energiekondernemen.nl](https://ene
 
 Deze applicatie vervangt het oude OndernemenPlus-portaal. Alles draait in één Next.js-app met een PostgreSQL-database en is met Docker Compose op te bouwen.
 
+![De publieke website van Energiek Ondernemen](docs/images/site-home.webp)
+
+De kern blijft de persoonlijke 1-op-1 coaching bij de ondernemer thuis. De online omgeving ondersteunt die gesprekken: de ondernemer doet tussendoor de opdrachten, de coach ziet de voortgang en alles komt samen op een persoonlijke profielpagina. Na het traject blijft de omgeving van de ondernemer, voor doelen en een maandelijkse reflectie.
+
+<table>
+  <tr>
+    <td width="50%"><img src="public/images/portal/dashboard.webp" alt="Dashboard met de vier fasen"><br><sub><b>Dashboard.</b> De route in vier fasen; de coach zet elke fase open.</sub></td>
+    <td width="50%"><img src="public/images/portal/stap.webp" alt="Een stap met uitleg"><br><sub><b>Een stap.</b> Met routebalk, uitleg, aanpak en een tip van de coaches.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="public/images/portal/profiel-hero.webp" alt="Persoonlijke profielpagina met het kompas"><br><sub><b>Profielpagina.</b> Alles op één pagina, met het persoonlijke kompas.</sub></td>
+    <td><img src="public/images/portal/reflectie.webp" alt="Maandelijkse reflectie"><br><sub><b>Fase 4 · Na het traject.</b> Maandelijkse reflectie op energie, balans en doelen.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="public/images/portal/coach-deelnemer.webp" alt="Coachomgeving"><br><sub><b>Coachomgeving.</b> Fasen openzetten, advies schrijven, traject afronden.</sub></td>
+    <td><img src="public/images/portal/digitale-coach.webp" alt="Digitale coach"><br><sub><b>Digitale Norman.</b> Denkt mee tussen de gesprekken door.</sub></td>
+  </tr>
+</table>
+
+<sub>Alle screenshots tonen verzonnen demogegevens.</sub>
+
 ## Inhoud
 
 1. [Hoe het geheel werkt](#hoe-het-geheel-werkt)
@@ -14,44 +35,50 @@ Deze applicatie vervangt het oude OndernemenPlus-portaal. Alles draait in één 
 6. [360° feedback per e-mail](#360-feedback-per-e-mail)
 7. [Coaches en beheer](#coaches-en-beheer)
 8. [Privacy en beveiliging (AVG)](#privacy-en-beveiliging-avg)
-9. [Installeren met Docker Compose](#installeren-met-docker-compose) (en [op Unraid](docs/unraid.md))
-10. [Demoversie](#demoversie)
-11. [Lokaal ontwikkelen](#lokaal-ontwikkelen)
-12. [Techniek en mappenstructuur](#techniek-en-mappenstructuur)
-13. [Nog te doen](#nog-te-doen)
+9. [Na het traject: fase 4](#na-het-traject-fase-4)
+10. [Installeren met Docker Compose](#installeren-met-docker-compose) (en [op Unraid](docs/unraid.md))
+11. [Demoversie](#demoversie)
+12. [Lokaal ontwikkelen](#lokaal-ontwikkelen)
+13. [Techniek en mappenstructuur](#techniek-en-mappenstructuur)
+14. [Nog te doen](#nog-te-doen)
 
 ---
 
 ## Hoe het geheel werkt
 
-```
- Bezoeker ──► Publieke website ──► Kennismaken ──► Coach nodigt uit
-                                         │
-                                         ▼  inloglink per e-mail (geen wachtwoord)
- ┌──────────────────────────── Persoonlijke omgeving (/portal) ───────────────────────────┐
- │  Analyse        Verdieping        Plan              Resultaat                          │
- │  1 Over jou     5 Levenswiel      9 Doelen          • Persoonlijke profielpagina       │
- │  2 Stijl        6 Kernwaarden    10 Ondernemers-    • Advies en rapport (PDF)          │
- │  3 QuickScan    7 Ikigai            plan            • Actieplan                        │
- │  4 360° ──┐     8 Drieluik       11 Mijn verhaal    • Digitale coach  • Mijn coach     │
- └───────────┼────────────────────────────────────────────────────────────────────────────┘
-             │ e-mail met persoonlijke link              ▲
-             ▼                                           │ inzage, berichten, acties
-   Feedbackgevers (zonder account)              Coach- en beheeromgeving (/coach)
+```mermaid
+flowchart LR
+    B([Bezoeker]) --> S[Publieke website] --> K[Kennismaken<br/>bij de ondernemer thuis]
+    K --> U[Coach nodigt uit<br/>inloglink per e-mail]
+    subgraph P [Persoonlijke omgeving /portal]
+        direction LR
+        F1[Fase 1<br/>Analyse] --> F2[Fase 2<br/>Verdieping] --> F3[Fase 3<br/>Plan]
+        F3 --> PR[[Profielpagina<br/>advies · actieplan · PDF]]
+        F3 -. traject afgerond .-> F4[Fase 4<br/>Na het traject<br/>maandelijkse reflectie]
+    end
+    U --> F1
+    F1 -- e-mail met persoonlijke link --> FB([360° feedbackgevers<br/>zonder account])
+    C{{Coach /coach}} -. zet fasen open,<br/>schrijft advies, berichten .-> P
+    D{{Digitale Norman}} -. denkt mee .-> P
+    classDef fase fill:#fff4ec,stroke:#ee7203,color:#241914;
+    classDef na fill:#fde68a,stroke:#bd3418,color:#241914;
+    class F1,F2,F3 fase;
+    class F4 na;
 ```
 
 Het idee in het kort:
 
-1. **Een coach nodigt de ondernemer uit.** Zelf aanmelden kan niet: wie geïnteresseerd is, maakt via het contactformulier kennis. Na de uitnodiging staat de eerste fase (Analyse) open; de coach zet Verdieping en Plan open als de vorige fase is besproken.
+1. **Een coach nodigt de ondernemer uit.** Zelf aanmelden kan niet: wie geïnteresseerd is, maakt via het contactformulier kennis. Na de uitnodiging staat de eerste fase (Analyse) open; de coach zet Verdieping en Plan open als de vorige fase is besproken. Fase 4 (Na het traject) gaat open als de coach het traject afrondt.
 2. **De ondernemer doorloopt stappen** in eigen tempo. Elke stap wordt meteen bewaard, dus stoppen en later verdergaan kan altijd.
 3. **De adviesmotor combineert alle uitkomsten** tot een persoonlijk advies met concrete actiepunten. Het advies volgt vaste regels, zodat altijd te zien is waarom iets wordt voorgesteld.
 4. **De profielpagina zet alles op één persoonlijke pagina** met verhaal, stijl, levenswiel, kernwaarden, ikigai, drieluik, actieplan en advies.
 5. **Het actieplan verbindt alles.** Acties komen uit het advies, de doelen, het ondernemersplan, van de coach, van de digitale coach of van de ondernemer zelf. Ze zijn af te vinken op de profielpagina en in het actieplan.
 6. **De digitale coach helpt tussen de gesprekken door.** Hij kent het profiel, stelt vragen en kan op verzoek acties toevoegen. De eigen coach blijft het aanspreekpunt voor de grote gesprekken.
+7. **Na het traject blijft de omgeving van de ondernemer.** In fase 4 houdt de ondernemer met een maandelijkse reflectie de doelen levend. De coach kijkt dan alleen nog mee als de ondernemer dat zelf aanzet.
 
 ## De route van de ondernemer
 
-De stappen staan op één plek: `src/lib/steps.ts`. Het menu, het dashboard en de voortgangsring lezen allemaal deze lijst.
+De stappen staan op één plek: `src/lib/steps.ts`. Het menu, het dashboard, de coachomgeving en de voortgangsring lezen allemaal deze lijst. De voortgang telt de elf stappen van fase 1 tot en met 3; fase 4 is doorlopend en telt niet mee.
 
 | Fase | Stap | Wat de ondernemer doet | Bestand |
 |---|---|---|---|
@@ -65,11 +92,22 @@ De stappen staan op één plek: `src/lib/steps.ts`. Het menu, het dashboard en d
 | | 8. Drieluik | Verleden, heden en toekomst in beelden en betekenis, zakelijk en privé | `verdieping.ts` |
 | Plan | 9. Doelen | Eén doel per perspectief (persoon, ondernemer, onderneming), getoetst met SMARTI, en drie acties voor dit kwartaal | `verdieping.ts` |
 | | 10. Ondernemersplan | Persoonlijk Ondernemers Plan in zes onderdelen | `src/lib/instruments/plan.ts` |
-| | 11. Mijn verhaal | Kop, kernzin, tegelwijsheid en drie alinea's; de digitale coach kan een eerste versie schrijven | `verdieping.ts` |
+| | 11. Mijn verhaal | Kop, kernzin, motto en drie alinea's; de digitale coach kan een eerste versie schrijven | `verdieping.ts` |
+| Na het traject | 12. Reflectie | Elke maand: cijfers voor energie en balans, per doel op koers, bijsturen of bereikt, en terug- en vooruitkijken | `src/lib/reflectie.ts` |
+
+```mermaid
+flowchart LR
+    I([Uitnodiging]) --> A[1 · Analyse<br/>open bij start]
+    A -- coach zet open --> V[2 · Verdieping]
+    V -- coach zet open --> P[3 · Plan]
+    P -- coach rondt traject af --> R[4 · Na het traject<br/>doorlopend]
+    classDef f fill:#fff4ec,stroke:#ee7203,color:#241914;
+    class A,V,P,R f;
+```
 
 **Fasen openzetten.** Per ondernemer bepaalt de coach welke fasen openstaan (`users.open_phases`). Stappen in een dichte fase staan met een slotje in het menu en op het dashboard; de pagina's en het opslaan zijn ook op de server afgeschermd (`requireStep` in `src/lib/auth.ts`). Na de laatste open stap legt het dashboard uit dat de coach de volgende fase openzet. Bij het openzetten krijgt de ondernemer desgewenst een mail. Coaches en beheerders zien altijd alle fasen.
 
-**Begeleiding onderweg.** Elke stap begint met een routebalk (stap x van 11) en uitklapbare uitleg: waarom de stap in de aanpak zit, hoe je hem aanpakt, wat hij oplevert en een tip van de coaches. Na afronden volgt een ‘goed gedaan’ met wat het resultaat betekent en de volgende stap. Bij veel vragen staat een i-knopje met uitleg en een voorbeeld. Het dashboard legt de drie fasen uit. Alle teksten staan in `src/lib/guidance.ts`; de onderdelen in `src/components/step-guide.tsx` en `InfoTip` in `src/components/forms.tsx`.
+**Begeleiding onderweg.** Elke stap begint met een routebalk (stap x van 12) en uitklapbare uitleg: waarom de stap in de aanpak zit, hoe je hem aanpakt, wat hij oplevert en een tip van de coaches. Na afronden volgt een ‘goed gedaan’ met wat het resultaat betekent en de volgende stap. Bij veel vragen staat een i-knopje met uitleg en een voorbeeld. Het dashboard legt de fasen uit. Alle teksten staan in `src/lib/guidance.ts`; de onderdelen in `src/components/step-guide.tsx` en `InfoTip` in `src/components/forms.tsx`.
 
 De vragenlijsten zijn eigen instrumenten, gebaseerd op wetenschappelijke literatuur. Er is dus geen licentie nodig. Ze zijn nog niet psychometrisch gevalideerd. De onderbouwing, de bronnen en een validatieplan staan in [`docs/instrumenten.md`](docs/instrumenten.md).
 
@@ -77,11 +115,11 @@ De vragenlijsten zijn eigen instrumenten, gebaseerd op wetenschappelijke literat
 
 Adres: `/mijn-profiel` (achter de login). Componenten: `src/components/profiel-site/`.
 
-De pagina is opgebouwd als een persoonlijke website in een speelse, gedurfde stijl, met gekleurde banden en kaarten met harde schaduwen. Hij vult zich vanzelf naarmate de ondernemer meer stappen doet. Bij een onderdeel dat nog leeg is, staat een knop naar de juiste stap.
+De pagina is opgebouwd als een persoonlijke website in de huisstijl van Energiek Ondernemen: warm oranje en rood op donker en crème, met het logo in de kop. De opening toont het persoonlijke *kompas*: een kompasroos met het beeldmerk in het midden, de kernwaarden eronder en het eigen motto, naast een kaart met de ondernemersstijl. Hij vult zich vanzelf naarmate de ondernemer meer stappen doet. Bij een onderdeel dat nog leeg is, staat een knop naar de juiste stap.
 
 | Onderdeel | Bron |
 |---|---|
-| Kop, kernzin, tegelwijsheid en draaiende badge | Mijn verhaal (zonder verhaal: ondernemersstijl en kernwaarden) |
+| Kop, kernzin, kompas en stijlkaart | Mijn verhaal en kernwaarden (zonder verhaal: ondernemersstijl en kernwaarden) |
 | Mijn verhaal | Mijn verhaal |
 | Mijn bedrijf en mijn ambitie | Intake: bedrijf, branche, jaren, medewerkers, fase en ambitie |
 | Mijn ondernemersstijl | Stijlscores, met een streepje voor het gemiddelde uit de 360° feedback |
@@ -95,7 +133,7 @@ De pagina is opgebouwd als een persoonlijke website in een speelse, gedurfde sti
 | Actieplan | Doelen met de doelenpiramide, de SMARTI-check en een afvinklijst die direct het actieplan bijwerkt |
 | Advies van mijn coach | Het persoonlijke advies dat de coach schrijft in de coachomgeving |
 | Advies voor mij | Inzichten en de drie belangrijkste adviezen uit de adviesmotor |
-| Mijn route | De drie fasen van Energiek Ondernemen met de afgeronde stappen |
+| Mijn route | De drie fasen van het traject met de afgeronde stappen |
 | Citaat en afsluiting | Belangrijkste inzicht, en knoppen naar de digitale coach, de eigen coach en opslaan als PDF |
 
 **PDF.** Bovenaan de pagina staat de knop *PDF*. De server maakt dan een opgemaakte PDF in brochurestijl, met elke sectie op een eigen pagina, een voorblad met het logo en een afsluitende pagina met een uitnodiging (`src/lib/pdf.ts`, route `/mijn-profiel/pdf`). Daarvoor draait Chromium in de container (`apk add chromium` in de `Dockerfile`; een ander pad kies je met `CHROMIUM_PATH`). De ondernemer kiest of welzijn (QuickScan, levenswiel, advies) en het privédeel van het drieluik meegaan.
@@ -161,7 +199,7 @@ Een AI-coach die in de geest van de coaches van Energiek Ondernemen met de onder
 
 ## Coaches en beheer
 
-- **Coach** (`/coach`): nodigt ondernemers uit (die worden automatisch aan de coach gekoppeld, met de gekozen fasen open), zet per ondernemer fasen van de route open, ziet de eigen ondernemers met hun voortgang, opent hun advies en profielpagina, schrijft een persoonlijk advies (boodschap, kracht en drie adviezen) dat op de profielpagina en bij Mijn coach verschijnt, stuurt berichten (met e-mailmelding) en zet acties klaar.
+- **Coach** (`/coach`): rondt het traject af (en kan het weer openen; zie [Na het traject](#na-het-traject-fase-4)), nodigt ondernemers uit (die worden automatisch aan de coach gekoppeld, met de gekozen fasen open), zet per ondernemer fasen van de route open, ziet de eigen ondernemers met hun voortgang, opent hun advies en profielpagina, schrijft een persoonlijk advies (boodschap, kracht en drie adviezen) dat op de profielpagina en bij Mijn coach verschijnt, stuurt berichten (met e-mailmelding) en zet acties klaar.
 - **Beheerder** (`/coach/beheer`): nodigt ondernemers, coaches en beheerders uit, kent rollen toe, koppelt ondernemers aan een coach en beheert de prompt van de digitale coach.
 - De eerste beheerder wordt bij het opstarten aangemaakt met `ADMIN_EMAIL` en `ADMIN_NAME`.
 - Zelf aanmelden bestaat niet: een account ontstaat alleen door een uitnodiging. Het oude adres `/registreren` verwijst naar het contactformulier.
@@ -170,12 +208,40 @@ Een AI-coach die in de geest van de coaches van Energiek Ondernemen met de onder
 
 - **Versleuteling:** antwoorden, teksten, notities, gesprekken met de digitale coach en e-mailadressen van feedbackgevers staan versleuteld in de database (AES-256-GCM, sleutel `APP_ENCRYPTION_KEY`).
 - **Inloggen zonder wachtwoord:** met een eenmalige link per e-mail, 30 minuten geldig, maximaal drie per kwartier. Tokens en sessies worden alleen gehasht opgeslagen. De sessie is een httpOnly-cookie.
-- **Toegang:** een coach ziet alleen de eigen ondernemers. Elke inzage en wijziging door een coach komt in `audit_log`.
+- **Toegang:** een coach ziet alleen de eigen ondernemers. Elke inzage en wijziging door een coach komt in `audit_log`. Na het traject kijkt de coach alleen mee als de ondernemer dat zelf aanzet.
 - **Bijzondere gegevens:** de aanleiding "arbeidsongeschiktheid" is alleen te kiezen na aparte, uitdrukkelijke toestemming. Die aanleiding gaat nooit naar de digitale coach.
 - **Rechten van de ondernemer:** de eigen gegevens downloaden (JSON) en het account met alle gegevens verwijderen, via Privacy en gegevens.
 - **Geen tracking:** de lettertypes worden zelf gehost en er zijn geen externe scripts.
 - **Contact zonder spam:** e-mailadressen en telefoonnummers staan niet in de HTML of JavaScript van de site (`src/lib/contacts.ts`). Ze verschijnen na een klik, als de browser een kleine rekenopgave heeft opgelost (ALTCHA, proof-of-work op de eigen server, zonder cookies of externe dienst). Het contactformulier op `/contact` gebruikt dezelfde controle, plus een honingpot en een limiet per IP-adres. Het bericht gaat per mail naar de infobox (`CONTACT_FORM_TO`), met de bezoeker als antwoordadres, en wordt niet in de database bewaard.
 - **Nog te regelen door de organisatie:** de privacyverklaring juridisch laten toetsen. Verwerkersovereenkomsten afsluiten met de hosting-, mail- en AI-provider (Anthropic). Een register van verwerkingen en een bewaartermijnbeleid opstellen.
+
+## Na het traject: fase 4
+
+Een traject is een begin, geen eindpunt. Als de coach het traject afrondt (kaart *Traject* bij de ondernemer in de coachomgeving), gebeurt dit:
+
+```mermaid
+sequenceDiagram
+    actor C as Coach
+    participant A as App
+    actor O as Ondernemer
+    C->>A: Traject afronden
+    A->>A: alle fasen open, inzage coach uit, logboek
+    A-->>O: mail: je omgeving blijft van jou
+    loop elke maand
+        O->>A: reflectie: energie, balans, doelen, focus
+        A-->>O: herinnering (alleen als aangezet)
+    end
+    O->>A: optioneel: coach mag meekijken
+    A-->>C: inzage weer zichtbaar in de coachomgeving
+```
+
+- **Toegang blijft.** Profiel, doelen, actieplan, plan en profielpagina blijven bewaard en aan te passen. Het dashboard toont een banner *Je omgeving blijft van jou*.
+- **Fase 4 · Na het traject** gaat open met de stap *Reflectie* (`/portal/reflectie`). Een coach kan deze fase ook eerder openzetten, bijvoorbeeld om tijdens het traject al te reflecteren.
+- **De reflectie** vraagt om twee cijfers (energie, balans werk-privé), per doel uit stap 9 *op koers*, *bijsturen* of *bereikt*, en drie korte vragen: wat ging goed, wat heb je geleerd, waar richt je je op. Een grafiek toont de trend, de vorige focus staat ernaast.
+- **Begeleiding.** Net als de andere stappen met uitleg, aanpak en tip. Bij de eerste keer een uitleg in vier stappen, elke maand een andere denkvraag, na het opslaan concrete vervolgstappen (actieplan, doelen, verhaal, coach), en bij twee keer achter elkaar een lage energie een rustige verwijzing naar de coach, de partner of de huisarts.
+- **Herinnering.** Maandelijks per mail, alleen als de ondernemer dat aanzet (`src/lib/reflectie.ts`, elk uur gecontroleerd samen met de 360°-herinneringen).
+- **Inzage coach.** Na het afronden ziet de coach de ondernemer nog in de lijst, maar zonder voortgang of links, tenzij de ondernemer *Mijn coach mag blijven meekijken* aanzet. Beheerders houden toegang. Het traject is weer te openen.
+- **Opslag.** Reflecties staan versleuteld in de tabel `reflections`, zitten in de gegevensexport en zijn per stuk te verwijderen.
 
 ## Installeren met Docker Compose
 
@@ -306,6 +372,8 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL met Dr
 | `src/lib/instruments` | Vragenlijsten en invulonderdelen |
 | `src/lib/advice.ts` | Adviesmotor |
 | `src/lib/steps.ts` | De route: fasen en stappen |
+| `src/lib/guidance.ts` | Uitleg per fase en per stap |
+| `src/lib/reflectie.ts` | Reflecties en de maandelijkse herinnering |
 | `src/lib/demo.ts`, `src/lib/demo-seed.ts` | Demomodus en de verzonnen demogegevens |
 | `src/lib/ai` | Digitale coach: prompt, context, gesprekslus, demo-antwoorden |
 | `src/lib/db` | Databaseschema, verbinding en migraties bij het opstarten |
@@ -313,6 +381,8 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL met Dr
 | `drizzle/` | SQL-migraties |
 | `docs/instrumenten.md` | Onderbouwing, bronnen en validatieplan van de instrumenten |
 | `docs/unraid.md` | Handleiding voor hosten op Unraid |
+| `docs/avg.md` | Wat de software voor de AVG regelt en wat de organisatie nog moet doen |
+| `public/images/portal/` | Screenshots van de omgeving, voor de website en deze README |
 | `unraid/compose/` | Compose-bestanden en instellingen voor Compose Manager op Unraid |
 | `unraid/*.xml` | Sjablonen voor Add Container op Unraid |
 | `.github/workflows/docker-image.yml` | Bouwt en publiceert de Docker-images |
