@@ -48,8 +48,8 @@ function Hero() {
             <Button href="/contact">
               Maak vrijblijvend kennis <ArrowRight />
             </Button>
-            <Button href="/themas" variant="ghost">
-              Herken je dit?
+            <Button href="/registreren" variant="ghost">
+              Start je analyse
             </Button>
           </div>
         </div>
@@ -63,9 +63,9 @@ function Hero() {
 function HeroVisual() {
   const styles = [
     { name: "Pionier", value: 82, color: "bg-brand-600" },
-    { name: "Verkoper", value: 58, color: "bg-brand-500" },
-    { name: "Manager", value: 41, color: "bg-sun-500" },
-    { name: "Vakman", value: 67, color: "bg-sun-400" },
+    { name: "Verbinder", value: 58, color: "bg-brand-500" },
+    { name: "Organisator", value: 41, color: "bg-sun-500" },
+    { name: "Vakspecialist", value: 67, color: "bg-sun-400" },
   ];
   return (
     <div className="relative" aria-hidden>
@@ -186,7 +186,7 @@ function Instruments() {
         <SectionHeading
           eyebrow="Instrumenten"
           title="Inzicht in jezelf als ondernemer"
-          intro="Met wetenschappelijk onderbouwde instrumenten en je eigen online omgeving werk je samen met je coach aan je doelen."
+          intro="Met instrumenten gebaseerd op wetenschappelijk onderzoek en je eigen online omgeving werk je samen met je coach aan je doelen."
         />
         <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {instruments.map((ins, i) => (

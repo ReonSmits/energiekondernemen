@@ -1,12 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
+import localFont from "next/font/local";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
+// Lettertypes worden zelf gehost (geen verzoeken naar Google, AVG-vriendelijk). Licentie: SIL OFL.
+const inter = localFont({
+  variable: "--font-inter",
+  display: "swap",
+  src: [
+    { path: "../fonts/inter-latin-wght-normal.woff2", weight: "100 900" },
+    { path: "../fonts/inter-latin-ext-wght-normal.woff2", weight: "100 900" },
+  ],
+});
+const jakarta = localFont({
+  variable: "--font-jakarta",
+  display: "swap",
+  src: [
+    { path: "../fonts/plus-jakarta-sans-latin-wght-normal.woff2", weight: "200 800" },
+    { path: "../fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2", weight: "200 800" },
+  ],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -34,11 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Naar de inhoud
         </a>
-        <Header />
-        <main id="inhoud" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        {children}
       </body>
     </html>
   );

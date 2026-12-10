@@ -38,7 +38,7 @@ export function Header() {
 
         <div className="hidden items-center gap-2 lg:flex">
           <a href={site.portalUrl} className="px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink">
-            Portal
+            Inloggen
           </a>
           <Link
             href="/contact"
@@ -80,7 +80,7 @@ export function Header() {
               </Link>
             ))}
             <a href={site.portalUrl} className="rounded-lg px-2 py-3 text-base font-medium hover:bg-brand-50">
-              Portal
+              Inloggen
             </a>
             <Link
               href="/contact"

@@ -1,0 +1,46 @@
+import { eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+import { audit, getCurrentUser } from "@/lib/auth";
+import { decryptJson } from "@/lib/crypto";
+import { getActions, getNotes } from "@/lib/data";
+import { db, schema } from "@/lib/db";
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return new NextResponse("Niet ingelogd", { status: 401 });
+
+  const assessments = await db.select().from(schema.assessments).where(eq(schema.assessments.userId, user.id));
+  const feedback = await db
+    .select({ name: schema.feedbackRequests.name, relation: schema.feedbackRequests.relation, completedAt: schema.feedbackRequests.completedAt })
+    .from(schema.feedbackRequests)
+    .where(eq(schema.feedbackRequests.userId, user.id));
+
+  const body = {
+    exportedAt: new Date().toISOString(),
+    account: {
+      name: user.name,
+      email: user.email,
+      createdAt: user.createdAt,
+      consentAt: user.consentAt,
+      consentVersion: user.consentVersion,
+      healthConsentAt: user.healthConsentAt,
+    },
+    modules: assessments.map((a) => ({
+      module: a.module,
+      status: a.status,
+      instrumentVersion: a.instrumentVersion,
+      completedAt: a.completedAt,
+      data: decryptJson(a.data),
+    })),
+    feedbackInvitations: feedback, // individuele antwoorden van anderen worden niet gedeeld (anonimiteit)
+    actions: await getActions(user.id),
+    notes: await getNotes(user.id),
+  };
+  await audit(user.id, user.id, "gegevens-geexporteerd");
+  return new NextResponse(JSON.stringify(body, null, 2), {
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": `attachment; filename="energiek-ondernemen-gegevens.json"`,
+    },
+  });
+}

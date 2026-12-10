@@ -8,7 +8,7 @@ export const site = {
   tagline: "Weer op de rit, met energie en plezier in ondernemen.",
   description:
     "Energiek Ondernemen is een landelijk netwerk van ervaren ondernemerscoaches, gespecialiseerd in het begeleiden van ondernemers die in een dip zitten of (gedeeltelijk) arbeidsongeschikt zijn.",
-  portalUrl: "https://portal.energiekondernemen.nl/",
+  portalUrl: "/portal",
   contact: {
     email: "info@energiekondernemen.nl",
     phone: "06 - 295 066 57",
@@ -168,18 +168,16 @@ export type Instrument = {
 
 export const instruments: Instrument[] = [
   {
-    slug: "ondernemersprofiel",
-    title: "OndernemersProfiel",
+    slug: "ondernemersstijl",
+    title: "Ondernemersstijl",
     short: "Ontdek wat voor type ondernemer je bent en waar jouw kracht ligt.",
     body: [
-      "Het OndernemersProfiel is gebaseerd op wetenschappelijk onderzoek en ontwikkeld door Dr. Martijn Driessen van Entrepreneur Consultancy. Martijn Driessen is gepromoveerd bij Prof. P.S. Zwart, hoogleraar Economie van het MKB van de Rijksuniversiteit Groningen.",
-      "Je denkstijl beïnvloedt je gedrag en dus ook de wijze waarop je onderneemt. Op basis van het model van Ned Herrmann (1996) zijn vier ondernemersdenkstijlen gedefinieerd: Pionier, Verkoper, Manager en Vakman. Iedereen heeft alle denkstijlen in zich, maar één voert meestal de boventoon.",
-      "Een uitgebreide, wetenschappelijk onderbouwde vragenlijst (ca. 130 vragen, 15 tot 20 minuten) brengt jouw sterke en minder sterke eigenschappen en denkstijlen in kaart. Je ontvangt een uitgebreid rapport, dat in een persoonlijk gesprek wordt toegelicht door een gecertificeerde coach.",
+      "Je denkstijl beïnvloedt je gedrag, en dus ook de manier waarop je onderneemt. Met 32 stellingen (ongeveer 8 minuten) brengen we in kaart in hoeverre jij een Pionier, Verbinder, Organisator of Vakspecialist bent.",
+      "Iedereen heeft alle vier de stijlen in zich, maar één voert meestal de boventoon. Die bepaalt hoe je denkt, beslist, problemen oplost en met anderen omgaat. De stellingen zijn gebaseerd op wetenschappelijk onderzoek naar ondernemerschap en persoonlijkheid.",
     ],
     benefits: [
-      "Inzicht in je sterke en minder sterke ondernemerskwaliteiten en hun invloed op je bedrijfsvoering",
-      "Een beeld van hoe je vanuit je natuurlijke ondernemerschap het meest van waarde bent voor je bedrijf",
-      "Welke taak- en rolverdeling het beste bij jou past, gezien je ambities en de fase van je bedrijf",
+      "Inzicht in je sterke kanten en valkuilen als ondernemer",
+      "Welke rol en taakverdeling het beste bij je past",
       "Beter in je ondernemersvel, door je te richten op waar je goed in bent",
     ],
   },
@@ -188,13 +186,22 @@ export const instruments: Instrument[] = [
     title: "360° feedback",
     short: "Een spiegelbeeld van jouw ondernemerschap, door de ogen van anderen.",
     body: [
-      "Je nodigt drie mensen uit je zakelijke en/of privénetwerk uit. Zij vullen het OndernemersProfiel over jou in. Zo ontstaat een spiegelbeeld van jouw ondernemerschap en zie je hoe anderen het beleven.",
+      "Je nodigt minimaal drie mensen uit je zakelijke en/of privénetwerk uit. Zij ontvangen een persoonlijke link per e-mail en vullen dezelfde stellingen over jou in. Je ziet het gemiddelde naast je eigen beeld: anoniem en overzichtelijk.",
     ],
     benefits: [
-      "Inzicht in wat je omgeving als je sterke en minder sterke ondernemerskwaliteiten ziet",
-      "Een beeld van de meerwaarde die anderen in jou zien, als ondernemer of in je partnerrol",
+      "Inzicht in hoe je omgeving je ondernemerskwaliteiten ziet",
+      "Blinde vlekken en onderschatte talenten worden zichtbaar",
       "Extra waardevol als samenwerkende partners dit over elkaar invullen",
     ],
+  },
+  {
+    slug: "quickscan",
+    title: "QuickScan",
+    short: "Hoe gaat het nu met je balans, financiën, energie en grip?",
+    body: [
+      "In 24 stellingen (ongeveer 5 minuten) zie je hoe je er de afgelopen drie maanden voor staat op vier thema's. Per thema zie je direct of het goed gaat, een aandachtspunt is of actie vraagt.",
+    ],
+    benefits: ["Snel zicht op waar het knelt", "Een helder startpunt voor het gesprek met je coach"],
   },
   {
     slug: "kernwaarden",
@@ -211,27 +218,23 @@ export const instruments: Instrument[] = [
     ],
   },
   {
-    slug: "werkdocument",
-    title: "Werkdocument",
-    short: "Van inzicht naar praktijk, samen met je coach.",
-    body: [
-      "De uitkomsten van je OndernemersProfiel worden vastgelegd in een interactief werkdocument. Jij en je coach werken er allebei online in, via jouw digitale werkomgeving. Zo ontstaat een praktisch overzicht met tips en adviezen waarmee je direct aan de slag kunt.",
-    ],
-    benefits: [
-      "Uitkomsten vertaald naar jouw dagelijkse praktijk",
-      "Samen met je coach online werken",
-      "Concrete tips en adviezen",
-    ],
-  },
-  {
     slug: "persoonlijk-ondernemersplan",
     title: "Persoonlijk Ondernemers Plan",
     short: "Kort, bondig en praktisch: de koers voor nu, straks en de komende jaren.",
     body: [
-      "Het begint bij wat je motiveert, waarom je kansen ziet, wat je wilt bereiken en hoe je dat gaat realiseren. Met aandacht voor de zes wezenlijke aspecten van ondernemen ontstaat structuur voor de juiste koers van je bedrijf.",
-      "De coach ondersteunt je bij het bepalen van je motivatie, visie en missie en de vertaling daarvan naar heldere doelen, strategieën en actieplannen.",
+      "Het begint bij wat je motiveert, waarom je kansen ziet, wat je wilt bereiken en hoe je dat gaat realiseren. In zes onderdelen (motivatie, visie, missie, doelen, strategie en actieplan) ontstaat structuur voor de juiste koers van je bedrijf.",
+      "De coach ondersteunt je bij de vertaling naar heldere doelen en concrete acties.",
     ],
     benefits: ["Structuur en duidelijkheid in een kort, praktisch plan", "Je ambities vertaald naar concrete stappen"],
+  },
+  {
+    slug: "profiel-en-advies",
+    title: "Persoonlijk profiel en advies",
+    short: "Alle uitkomsten samen, met concrete actiepunten.",
+    body: [
+      "Na de analyse krijg je in je persoonlijke omgeving een overzichtelijk profiel: je ondernemersstijl, de spiegel van je omgeving, je QuickScan, je kompas en je plan. Daaruit volgt een persoonlijk advies met concrete actiepunten, die je direct in je actieplan zet en samen met je coach oppakt.",
+    ],
+    benefits: ["Eén overzicht van wie je bent als ondernemer", "Concrete actiepunten in plaats van een dik rapport", "Samen met je coach werken aan je actieplan"],
   },
 ];
 
@@ -250,6 +253,6 @@ export const steps = [
   },
   {
     title: "Specialisten",
-    text: "Voor specifieke vragen schakelen we een specialist uit ons netwerk in. Via de online portal heb je snel antwoord.",
+    text: "Voor specifieke vragen schakelen we een specialist uit ons netwerk in. In je online omgeving werk je samen met je coach.",
   },
 ];

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { CtaBand } from "@/components/cta";
-import { Check, Container, PageHero } from "@/components/ui";
+import { ArrowRight, Button, Check, Container, PageHero } from "@/components/ui";
 import { instruments } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Instrumenten",
-  description: "OndernemersProfiel, 360° feedback, kernwaarden, werkdocument en Persoonlijk Ondernemers Plan.",
+  description: "Ondernemersstijl, 360° feedback, QuickScan, kernwaarden, Persoonlijk Ondernemers Plan en persoonlijk advies.",
 };
 
 export default function InstrumentenPage() {
@@ -14,7 +14,7 @@ export default function InstrumentenPage() {
       <PageHero
         eyebrow="Instrumenten"
         title="Ontdek waar jouw kracht ligt"
-        intro="Onderbouwde instrumenten, toegelicht door je coach en uitgewerkt in je eigen online omgeving."
+        intro="Je doorloopt de analyse in je eigen online omgeving. Je coach bespreekt de uitkomsten met je."
       />
       <Container className="space-y-6 py-16 sm:py-24">
         {instruments.map((ins, i) => (
@@ -46,6 +46,11 @@ export default function InstrumentenPage() {
             </div>
           </article>
         ))}
+        <div className="flex justify-center pt-6">
+          <Button href="/registreren">
+            Start je analyse <ArrowRight />
+          </Button>
+        </div>
       </Container>
       <CtaBand />
     </>

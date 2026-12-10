@@ -1,0 +1,41 @@
+# Energiek Ondernemen: website + portal.
+# Start: cp .env.example .env  (vul in)  &&  docker compose up -d --build
+# Ontwikkeling met testmail: docker compose --profile dev up -d --build  (mails zichtbaar op http://localhost:8025)
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-eo}:${POSTGRES_PASSWORD:?zet POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-eo}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?zet POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-eo}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Vangt alle uitgaande mail op (alleen voor testen). Zet SMTP_URL=smtp://mailpit:1025 in .env.
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: ["dev"]
+    ports:
+      - "8025:8025"
+
+volumes:
+  db-data:

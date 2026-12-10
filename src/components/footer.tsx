@@ -28,7 +28,7 @@ export function Footer() {
           ))}
           <li>
             <a href={site.portalUrl} className="hover:text-white">
-              Portal
+              Inloggen
             </a>
           </li>
         </FooterCol>

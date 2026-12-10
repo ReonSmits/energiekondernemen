@@ -38,11 +38,11 @@ export default function WerkwijzePage() {
           <div className="mt-14 rounded-3xl bg-brand-50 p-8 sm:p-10">
             <h2 className="text-2xl font-bold">Je eigen online werkomgeving</h2>
             <p className="mt-3 max-w-3xl text-ink-soft">
-              Via de portal sta je direct in contact met jouw ondernemerscoach en onze specialisten, zodat je snel
-              antwoord krijgt op je vragen. Ook vind je er je profiel, kernwaarden, werkdocument en plan.
+              In je persoonlijke omgeving doorloop je de analyse, zie je je persoonlijke profiel met advies en
+              actiepunten, en sta je in contact met je ondernemerscoach.
             </p>
             <a href={site.portalUrl} className="mt-5 inline-flex font-semibold text-brand-700 hover:text-brand-900">
-              Naar de portal →
+              Naar je omgeving →
             </a>
           </div>
         </Container>

@@ -49,3 +49,18 @@
     scroll-behavior: auto;
   }
 }
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  aside,
+  nav[aria-label="Portal"] {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

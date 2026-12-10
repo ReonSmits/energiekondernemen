@@ -1,7 +1,11 @@
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
 import { Button, Container } from "@/components/ui";
 
 export default function NotFound() {
   return (
+    <>
+    <Header />
     <Container className="grid min-h-[60vh] place-items-center py-24 text-center">
       <div>
         <p className="font-display text-7xl font-extrabold text-brand-600">404</p>
@@ -12,5 +16,7 @@ export default function NotFound() {
         </Button>
       </div>
     </Container>
+    <Footer />
+    </>
   );
 }
