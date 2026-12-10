@@ -138,8 +138,8 @@ export default function WerkwijzePage() {
             <Photo
               src="/images/resultaten.png"
               alt="Resultaten van 181 ondernemers: 80% volledig gere-integreerd, 7% gere-integreerd in loondienst, 5% deels met de rest arbeidsongeschikt, 7% traject gestaakt, 1% bedrijf verkocht."
-              width={850}
-              height={487}
+              width={859}
+              height={498}
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="w-full !object-contain"
             />

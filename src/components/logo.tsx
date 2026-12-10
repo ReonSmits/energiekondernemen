@@ -26,7 +26,7 @@ export function LogoMark({ className = "size-9" }: { className?: string }) {
 export function Logo({ light = false }: { light?: boolean }) {
   // Op een lichte achtergrond het complete originele logo.
   if (hasLogo && !light) {
-    return <Image src="/images/logo.png" alt="Energiek Ondernemen" width={2000} height={485} priority className="h-10 w-auto" />;
+    return <Image src="/images/logo.png" alt="Energiek Ondernemen" width={2215} height={546} priority className="h-10 w-auto" />;
   }
   return (
     <span className="flex items-center gap-2.5">

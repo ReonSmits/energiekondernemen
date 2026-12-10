@@ -28,8 +28,12 @@ export default function KernteamPage() {
           </nav>
           <div className="space-y-20">
             {team.map((m, i) => (
-              <article key={m.slug} id={m.slug} className="grid scroll-mt-28 gap-8 md:grid-cols-[18rem_1fr] md:gap-12">
-                <div className={i % 2 ? "md:order-2" : ""}>
+              <article
+                key={m.slug}
+                id={m.slug}
+                className={`grid scroll-mt-28 gap-8 md:gap-12 ${i % 2 ? "md:grid-cols-[1fr_18rem]" : "md:grid-cols-[18rem_1fr]"}`}
+              >
+                <div className={`max-w-xs md:max-w-none ${i % 2 ? "md:order-2" : ""}`}>
                   <Photo src={m.photo} alt={`Portret van ${m.name}`} width={600} height={600} sizes="(min-width: 768px) 18rem, 100vw" className="w-full rounded-3xl" priority={i === 0} />
                 </div>
                 <div className={i % 2 ? "md:order-1" : ""}>
