@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>energiekondernemen-demo</Name>
+  <Repository>ghcr.io/reonsmits/energiekondernemen:demo</Repository>
+  <Registry>https://github.com/reonsmits/energiekondernemen/pkgs/container/energiekondernemen</Registry>
+  <Network>eo</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support/>
+  <Project>https://energiekondernemen.nl</Project>
+  <Overview>Demoversie van Energiek Ondernemen met verzonnen gegevens. Inloggen met één klik, geen uitgaande e-mail, elke 24 uur teruggezet. Heeft de container eo-demo-db nodig. Gebruik nooit de database van de echte site.</Overview>
+  <Category>Productivity:</Category>
+  <WebUI>http://[IP]:[PORT:3001]/</WebUI>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>De container eo-demo-db (PostgreSQL) in het netwerk eo.</Requires>
+  <Config Name="Webpoort" Target="3000" Default="3001" Mode="tcp" Description="Poort op de Unraid-server, anders dan die van de echte site." Type="Port" Display="always" Required="true" Mask="false">3001</Config>
+  <Config Name="DATABASE_URL" Target="DATABASE_URL" Default="postgres://eo:WACHTWOORD@eo-demo-db:5432/eo" Mode="" Description="Vervang WACHTWOORD door het POSTGRES_PASSWORD van eo-demo-db." Type="Variable" Display="always" Required="true" Mask="true">postgres://eo:WACHTWOORD@eo-demo-db:5432/eo</Config>
+  <Config Name="APP_URL" Target="APP_URL" Default="https://demo.energiekondernemen.nl" Mode="" Description="Het publieke adres van de demo, met https." Type="Variable" Display="always" Required="true" Mask="false">https://demo.energiekondernemen.nl</Config>
+  <Config Name="APP_ENCRYPTION_KEY" Target="APP_ENCRYPTION_KEY" Default="" Mode="" Description="Maak met: openssl rand -base64 32. Een andere sleutel dan die van de echte site." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="DEMO_MODE" Target="DEMO_MODE" Default="true" Mode="" Description="Altijd true voor de demo." Type="Variable" Display="advanced" Required="true" Mask="false">true</Config>
+  <Config Name="DEMO_RESET_HOURS" Target="DEMO_RESET_HOURS" Default="24" Mode="" Description="Elke zoveel uur de demo terugzetten (0 = alleen bij een herstart)." Type="Variable" Display="always" Required="false" Mask="false">24</Config>
+  <Config Name="ANTHROPIC_API_KEY" Target="ANTHROPIC_API_KEY" Default="" Mode="" Description="Leeg laten: de digitale coach antwoordt met vooraf geschreven voorbeelden. Met een sleutel gebruikt de demo echte AI en betaal je voor elk bericht van bezoekers." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+</Container>

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>eo-db</Name>
+  <Repository>postgres:17-alpine</Repository>
+  <Registry>https://hub.docker.com/_/postgres</Registry>
+  <Network>eo</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support/>
+  <Project>https://www.postgresql.org</Project>
+  <Overview>Database van Energiek Ondernemen (PostgreSQL 17). Draait alleen in het netwerk eo; er staat geen poort open naar buiten. Start deze container voor de app.</Overview>
+  <Category>Productivity:</Category>
+  <WebUI/>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Databasemap" Target="/var/lib/postgresql/data" Default="/mnt/cache/appdata/energiekondernemen/db" Mode="rw" Description="Hier staat de database. Gebruik een pad op de cache-pool (/mnt/cache/...), niet /mnt/user/..." Type="Path" Display="always" Required="true" Mask="false">/mnt/cache/appdata/energiekondernemen/db</Config>
+  <Config Name="POSTGRES_USER" Target="POSTGRES_USER" Default="eo" Mode="" Description="Gebruikersnaam van de database." Type="Variable" Display="always" Required="true" Mask="false">eo</Config>
+  <Config Name="POSTGRES_PASSWORD" Target="POSTGRES_PASSWORD" Default="" Mode="" Description="Kies een lang wachtwoord, alleen letters en cijfers. Hetzelfde wachtwoord komt in DATABASE_URL van de app." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="POSTGRES_DB" Target="POSTGRES_DB" Default="eo" Mode="" Description="Naam van de database." Type="Variable" Display="always" Required="true" Mask="false">eo</Config>
+</Container>

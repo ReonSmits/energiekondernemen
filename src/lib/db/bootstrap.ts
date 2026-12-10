@@ -5,7 +5,19 @@ import { db, schema } from "./index";
 
 export async function bootstrap() {
   const migrationsFolder = process.env.MIGRATIONS_DIR ?? path.join(process.cwd(), "drizzle");
-  await migrate(db, { migrationsFolder });
+  // Wacht op de database: bij een herstart van de server kan de app eerder klaar zijn dan Postgres.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await migrate(db, { migrationsFolder });
+      break;
+    } catch (err) {
+      const code = (err as { code?: string; cause?: { code?: string } }).code ?? (err as { cause?: { code?: string } }).cause?.code;
+      const notReady = ["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "57P03", "CONNECTION_CLOSED"].includes(code ?? "");
+      if (!notReady || attempt >= 150) throw err; // maximaal 5 minuten
+      console.info(`[db] database nog niet bereikbaar (${code}), opnieuw over 2 seconden`);
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
   console.info("[db] migraties uitgevoerd");
 
   // Eerste beheerder op basis van ADMIN_EMAIL / ADMIN_NAME.
@@ -24,5 +36,15 @@ export async function bootstrap() {
     await resetDemo();
     const hours = Number(process.env.DEMO_RESET_HOURS || 24);
     if (hours > 0) setInterval(() => resetDemo().catch((e) => console.error("[demo] herstellen mislukt", e)), hours * 3_600_000).unref();
+  }
+}
+
+/** Zonder database kan de app niet werken: dan stoppen, zodat Docker de container opnieuw start. */
+export async function bootstrapOrExit() {
+  try {
+    await bootstrap();
+  } catch (err) {
+    console.error("[db] opstarten mislukt", err);
+    process.exit(1);
   }
 }

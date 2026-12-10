@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>energiekondernemen</Name>
+  <Repository>ghcr.io/reonsmits/energiekondernemen:latest</Repository>
+  <Registry>https://github.com/reonsmits/energiekondernemen/pkgs/container/energiekondernemen</Registry>
+  <Network>eo</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support/>
+  <Project>https://energiekondernemen.nl</Project>
+  <Overview>Website en persoonlijke omgeving van Energiek Ondernemen. Heeft de container eo-db nodig in hetzelfde netwerk eo. Bij het starten worden de databasemigraties uitgevoerd en wordt de eerste beheerder aangemaakt.</Overview>
+  <Category>Productivity:</Category>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>De container eo-db (PostgreSQL) in het netwerk eo.</Requires>
+  <Config Name="Webpoort" Target="3000" Default="3000" Mode="tcp" Description="Poort op de Unraid-server. Je reverse proxy (Nginx Proxy Manager of Cloudflare Tunnel) wijst hierheen." Type="Port" Display="always" Required="true" Mask="false">3000</Config>
+  <Config Name="DATABASE_URL" Target="DATABASE_URL" Default="postgres://eo:WACHTWOORD@eo-db:5432/eo" Mode="" Description="Vervang WACHTWOORD door het POSTGRES_PASSWORD van eo-db." Type="Variable" Display="always" Required="true" Mask="true">postgres://eo:WACHTWOORD@eo-db:5432/eo</Config>
+  <Config Name="APP_URL" Target="APP_URL" Default="https://portaal.energiekondernemen.nl" Mode="" Description="Het publieke adres van de site, met https. Wordt gebruikt in de links in e-mails." Type="Variable" Display="always" Required="true" Mask="false">https://portaal.energiekondernemen.nl</Config>
+  <Config Name="APP_ENCRYPTION_KEY" Target="APP_ENCRYPTION_KEY" Default="" Mode="" Description="Maak met: openssl rand -base64 32. Bewaar deze sleutel ook buiten de server; zonder sleutel zijn de gegevens niet meer te lezen." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="SMTP_URL" Target="SMTP_URL" Default="" Mode="" Description="Mailserver, bijvoorbeeld smtps://gebruiker:wachtwoord@smtp.provider.nl:465. Leeg: mails komen alleen in het logboek." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="MAIL_FROM" Target="MAIL_FROM" Default="Energiek Ondernemen &lt;noreply@energiekondernemen.nl&gt;" Mode="" Description="Afzender van de e-mails." Type="Variable" Display="always" Required="false" Mask="false">Energiek Ondernemen &lt;noreply@energiekondernemen.nl&gt;</Config>
+  <Config Name="ADMIN_EMAIL" Target="ADMIN_EMAIL" Default="" Mode="" Description="E-mailadres van de eerste beheerder. Wordt bij de eerste start aangemaakt." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="ADMIN_NAME" Target="ADMIN_NAME" Default="" Mode="" Description="Naam van de eerste beheerder." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="ALLOW_SIGNUP" Target="ALLOW_SIGNUP" Default="true" Mode="" Description="false: alleen uitgenodigde mensen krijgen een account." Type="Variable" Display="always" Required="false" Mask="false">true</Config>
+  <Config Name="ANTHROPIC_API_KEY" Target="ANTHROPIC_API_KEY" Default="" Mode="" Description="Optioneel: zet de digitale coach aan. Maak een sleutel in de Claude Console (platform.claude.com)." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="ANTHROPIC_MODEL" Target="ANTHROPIC_MODEL" Default="claude-opus-5-5" Mode="" Description="Model van de digitale coach." Type="Variable" Display="advanced" Required="false" Mask="false">claude-opus-5-5</Config>
+  <Config Name="AI_DAILY_LIMIT" Target="AI_DAILY_LIMIT" Default="40" Mode="" Description="Maximaal aantal berichten per ondernemer per 24 uur." Type="Variable" Display="advanced" Required="false" Mask="false">40</Config>
+  <Config Name="AI_FALLBACKS" Target="AI_FALLBACKS" Default="default" Mode="" Description="default of off: automatisch een ander model bij een weigering door de veiligheidsfilters." Type="Variable" Display="advanced" Required="false" Mask="false">default</Config>
+</Container>
