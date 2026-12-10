@@ -5,21 +5,22 @@ export function CtaBand() {
   return (
     <section className="py-20">
       <Container>
-        <div className="relative overflow-hidden rounded-3xl bg-brand-700 px-8 py-14 text-white sm:px-14">
-          <div aria-hidden className="absolute -bottom-24 -right-16 size-80 rounded-full bg-volt-400/25 blur-3xl" />
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 px-8 py-14 text-white sm:px-14">
+          <div aria-hidden className="absolute -right-16 -top-24 size-80 rounded-full bg-sun-400/30 blur-3xl" />
           <div className="relative flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
-              <h2 className="text-3xl font-bold sm:text-4xl">Benieuwd wat u kunt besparen?</h2>
+              <h2 className="text-3xl font-bold sm:text-4xl">Trek tijdig aan de bel</h2>
               <p className="mt-3 text-lg text-brand-100">
-                Plan een vrijblijvend kennismakingsgesprek. Binnen 30 minuten weet u waar de grootste kansen liggen.
+                Blijven de signalen op oranje staan, of zit je helemaal vast? Maak vrijblijvend kennis met een van onze
+                ondernemerscoaches.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button href="/contact">
-                Plan een gesprek <ArrowRight />
+                Maak kennis <ArrowRight />
               </Button>
-              <Button href={`mailto:${site.contact.email}`} variant="ghost" className="text-white">
-                Mail ons
+              <Button href={`tel:${site.contact.phoneHref}`} variant="ghost" className="text-white">
+                Bel {site.contact.phone}
               </Button>
             </div>
           </div>

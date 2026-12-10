@@ -4,24 +4,24 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
 
-  --color-ink: #0b1f1a;
-  --color-ink-soft: #3d524c;
-  --color-paper: #f7f6f1;
-  --color-line: #e3e1d8;
+  --color-ink: #241914;
+  --color-ink-soft: #5f4f47;
+  --color-paper: #fbf8f4;
+  --color-line: #ece3da;
 
-  --color-brand-50: #ecf8f1;
-  --color-brand-100: #d0eedd;
-  --color-brand-200: #a3dcbd;
-  --color-brand-400: #3fb27a;
-  --color-brand-500: #1d9660;
-  --color-brand-600: #12794c;
-  --color-brand-700: #0f5f3d;
-  --color-brand-800: #0d4a31;
-  --color-brand-900: #0a3626;
+  --color-brand-50: #fff4ec;
+  --color-brand-100: #ffe3cf;
+  --color-brand-200: #ffc7a1;
+  --color-brand-400: #f6913a;
+  --color-brand-500: #ee7203;
+  --color-brand-600: #dc4d0e;
+  --color-brand-700: #bd3418;
+  --color-brand-800: #922817;
+  --color-brand-900: #4a1810;
 
-  --color-volt-300: #ffe066;
-  --color-volt-400: #ffd43b;
-  --color-volt-500: #f5c211;
+  --color-sun-300: #ffd98a;
+  --color-sun-400: #fbbf3c;
+  --color-sun-500: #f5a400;
 }
 
 @layer base {
@@ -37,7 +37,7 @@
     @apply font-display tracking-tight text-balance;
   }
   ::selection {
-    @apply bg-volt-300 text-ink;
+    @apply bg-sun-300 text-ink;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-500;

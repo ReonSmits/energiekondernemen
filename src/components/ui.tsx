@@ -9,7 +9,7 @@ type ButtonProps = ComponentProps<typeof Link> & { variant?: "primary" | "second
 
 export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
   const styles = {
-    primary: "bg-volt-400 text-ink hover:bg-volt-300 shadow-sm",
+    primary: "bg-sun-400 text-ink hover:bg-sun-300 shadow-sm",
     secondary: "bg-ink text-white hover:bg-brand-900",
     ghost: "border border-current/20 hover:bg-current/5",
   }[variant];
@@ -52,11 +52,11 @@ export function SectionHeading({
 export function PageHero({ eyebrow, title, intro }: { eyebrow: string; title: string; intro: string }) {
   return (
     <section className="relative overflow-hidden bg-brand-900 text-white">
-      <div aria-hidden className="absolute -right-40 -top-40 size-[30rem] rounded-full bg-brand-600/40 blur-3xl" />
+      <div aria-hidden className="absolute -right-40 -top-40 size-[30rem] rounded-full bg-brand-600/50 blur-3xl" />
       <Container className="relative py-20 sm:py-24">
-        <Eyebrow className="text-volt-300">{eyebrow}</Eyebrow>
+        <Eyebrow className="text-sun-300">{eyebrow}</Eyebrow>
         <h1 className="max-w-3xl text-4xl font-bold sm:text-5xl">{title}</h1>
-        <p className="mt-5 max-w-2xl text-lg text-brand-100">{intro}</p>
+        <p className="mt-5 max-w-2xl text-lg text-brand-100/90">{intro}</p>
       </Container>
     </section>
   );

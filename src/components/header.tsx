@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { nav } from "@/lib/site";
+import { nav, site } from "@/lib/site";
 import { Logo } from "./logo";
 import { Container } from "./ui";
 
@@ -18,7 +18,7 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav aria-label="Hoofdmenu" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Hoofdmenu" className="hidden items-center gap-1 lg:flex">
           {nav.map((item) => {
             const active = pathname.startsWith(item.href);
             return (
@@ -36,21 +36,21 @@ export function Header() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Link href="/app" className="px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink">
-            Mijn omgeving
-          </Link>
+        <div className="hidden items-center gap-2 lg:flex">
+          <a href={site.portalUrl} className="px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink">
+            Portal
+          </a>
           <Link
             href="/contact"
             className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
           >
-            Plan een gesprek
+            Kennismaken
           </Link>
         </div>
 
         <button
           type="button"
-          className="-mr-2 rounded-lg p-2 md:hidden"
+          className="-mr-2 rounded-lg p-2 lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Menu sluiten" : "Menu openen"}
@@ -67,9 +67,9 @@ export function Header() {
       </Container>
 
       {open && (
-        <nav id="mobile-menu" aria-label="Mobiel menu" className="border-t border-line bg-paper md:hidden">
+        <nav id="mobile-menu" aria-label="Mobiel menu" className="border-t border-line bg-paper lg:hidden">
           <Container className="flex flex-col py-3">
-            {[...nav, { href: "/app", label: "Mijn omgeving" }].map((item) => (
+            {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -79,12 +79,15 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
+            <a href={site.portalUrl} className="rounded-lg px-2 py-3 text-base font-medium hover:bg-brand-50">
+              Portal
+            </a>
             <Link
               href="/contact"
               onClick={() => setOpen(false)}
-              className="mt-2 rounded-full bg-volt-400 px-4 py-3 text-center font-semibold"
+              className="mt-2 rounded-full bg-sun-400 px-4 py-3 text-center font-semibold"
             >
-              Plan een gesprek
+              Kennismaken
             </Link>
           </Container>
         </nav>

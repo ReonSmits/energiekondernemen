@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { nav, services, site } from "@/lib/site";
+import type { ReactNode } from "react";
+import { nav, site, themes } from "@/lib/site";
 import { Logo } from "./logo";
 import { Container } from "./ui";
 
@@ -10,12 +11,12 @@ export function Footer() {
       <Container className="grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo light />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-brand-200/80">{site.tagline}</p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-brand-100/70">{site.description}</p>
         </div>
-        <FooterCol title="Diensten">
-          {services.slice(0, 5).map((s) => (
-            <FooterLink key={s.slug} href={`/diensten#${s.slug}`}>
-              {s.title}
+        <FooterCol title="Thema's">
+          {themes.map((t) => (
+            <FooterLink key={t.slug} href={`/themas#${t.slug}`}>
+              {t.title}
             </FooterLink>
           ))}
         </FooterCol>
@@ -25,27 +26,27 @@ export function Footer() {
               {n.label}
             </FooterLink>
           ))}
-          <FooterLink href="/app">Mijn omgeving</FooterLink>
+          <li>
+            <a href={site.portalUrl} className="hover:text-white">
+              Portal
+            </a>
+          </li>
         </FooterCol>
         <FooterCol title="Contact">
+          <li>
+            <a href={`tel:${contact.phoneHref}`} className="hover:text-white">
+              {contact.phone}
+            </a>
+          </li>
           <li>
             <a href={`mailto:${contact.email}`} className="hover:text-white">
               {contact.email}
             </a>
           </li>
-          {contact.phone && (
-            <li>
-              <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-white">
-                {contact.phone}
-              </a>
-            </li>
-          )}
-          {contact.address && <li>{contact.address}</li>}
-          {contact.kvk && <li>KvK {contact.kvk}</li>}
         </FooterCol>
       </Container>
       <div className="border-t border-white/10">
-        <Container className="flex flex-col gap-2 py-6 text-xs text-brand-200/60 sm:flex-row sm:justify-between">
+        <Container className="flex flex-col gap-2 py-6 text-xs text-brand-100/50 sm:flex-row sm:justify-between">
           <p>© {site.name}</p>
           <p>{site.domain}</p>
         </Container>
@@ -54,7 +55,7 @@ export function Footer() {
   );
 }
 
-function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
+function FooterCol({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
       <h3 className="mb-4 text-sm font-semibold text-white">{title}</h3>
@@ -63,7 +64,7 @@ function FooterCol({ title, children }: { title: string; children: React.ReactNo
   );
 }
 
-function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+function FooterLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <li>
       <Link href={href} className="hover:text-white">

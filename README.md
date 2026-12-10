@@ -14,14 +14,12 @@ npm run build    # productiebuild
 
 ## Structuur
 
-- `src/lib/site.ts`: alle teksten, diensten, FAQ en contactgegevens op één plek
-- `src/app/`: pagina's (home, diensten, werkwijze, over ons, contact, `/app`)
+- `src/lib/site.ts`: alle teksten (thema's, instrumenten, werkwijze, resultaten, contact) op één plek
+- `src/app/`: pagina's (home, thema's, instrumenten, werkwijze en resultaten, contact)
 - `src/components/`: header, footer, UI-bouwstenen, logo en iconen
-- `/app`: plek voor de toekomstige klantomgeving (webapp)
 
-## Nog te doen voor livegang
+## Nog te doen
 
-- Teksten in `src/lib/site.ts` en `src/app/over-ons` controleren (dit zijn concepten)
-- Echte contactgegevens invullen (telefoon, adres, KvK) en het e-mailadres controleren
-- Logo en huisstijlkleuren afstemmen (kleuren staan in `src/app/globals.css`)
-- Eventueel een contactformulier met verzending (bijv. via een mailservice)
+- Officieel logo (SVG) plaatsen in `src/components/logo.tsx` (nu een benadering)
+- Pagina Kernteam, zodra teksten en foto's beschikbaar zijn
+- Portal met scans en apps (zie plan)
