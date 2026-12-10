@@ -2,7 +2,18 @@ import { relations, sql } from "drizzle-orm";
 import { index, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, integer } from "drizzle-orm/pg-core";
 
 export const roleEnum = pgEnum("role", ["ondernemer", "coach", "admin"]);
-export const moduleEnum = pgEnum("module", ["intake", "profiel", "quickscan", "kernwaarden", "plan"]);
+export const moduleEnum = pgEnum("module", [
+  "intake",
+  "profiel",
+  "quickscan",
+  "kernwaarden",
+  "plan",
+  "levenswiel",
+  "ikigai",
+  "drieluik",
+  "doelen",
+  "verhaal",
+]);
 export const statusEnum = pgEnum("status", ["bezig", "afgerond"]);
 export const actionStatusEnum = pgEnum("action_status", ["open", "bezig", "klaar"]);
 
@@ -20,6 +31,7 @@ export const users = pgTable(
     consentVersion: text("consent_version"),
     consentAt: timestamp("consent_at", { withTimezone: true }),
     healthConsentAt: timestamp("health_consent_at", { withTimezone: true }),
+    aiConsentAt: timestamp("ai_consent_at", { withTimezone: true }),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
@@ -119,6 +131,34 @@ export const notes = pgTable(
   },
   (t) => [index("notes_user_idx").on(t.userId)],
 );
+
+/**
+ * Gesprekken met de digitale coach. Elke rij is één bericht zoals het naar de Claude API gaat
+ * (rol + content-blokken, versleuteld). Rijen worden nooit gewijzigd, alleen toegevoegd of
+ * per gesprek verwijderd: zo blijft de geschiedenis identiek bij elk volgend verzoek.
+ */
+export const coachMessages = pgTable(
+  "coach_messages",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    role: text("role").notNull(), // user | assistant | system
+    kind: text("kind").notNull().default("chat"), // chat | tool | context
+    content: text("content").notNull(), // versleutelde JSON
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("coach_messages_user_seq_idx").on(t.userId, t.seq)],
+);
+
+/** Instellingen die beheer kan aanpassen, zoals de prompt van de digitale coach. */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 /** Wie heeft welke gegevens van wie bekeken of gewijzigd (AVG-verantwoording). */
 export const auditLog = pgTable(

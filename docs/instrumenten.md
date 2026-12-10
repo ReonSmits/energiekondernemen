@@ -38,6 +38,18 @@ Een kaartsortering in vier stappen: kiezen (8 tot 20), aanscherpen (4 tot 8 kern
 
 `src/lib/advice.ts` is regelgebaseerd en uitlegbaar. Elke actie heeft een "waarom" dat verwijst naar de uitkomst waar ze uit voortkomt. Rode thema's gaan voor (prioriteit 1), daarna volgen rol, stijl en aandachtspunten. Coaches kunnen de teksten en regels hier aanpassen.
 
+## 5. Verdieping en plan (reflectie-instrumenten)
+
+Deze onderdelen zijn reflectie- en planningsinstrumenten uit de coachingspraktijk. Ze meten niets en hebben geen normscores. Ze hoeven dus niet psychometrisch gevalideerd te worden, maar het is wel goed om te weten waar ze vandaan komen.
+
+| Onderdeel | Herkomst |
+|---|---|
+| Levenswiel (8 gebieden, toen, nu en straks, 0 tot 10) | Wheel of Life, een veelgebruikt instrument in de coachingspraktijk |
+| Leiderschap-ikigai (4 cirkels, 4 overlappingen, kern) | Vrij naar het ikigai-model: waarden, talenten, energie en bijdrage |
+| Drieluik (verleden, heden, toekomst; zakelijk en privé) | Narratieve en visuele coachingsmethode (beelden en betekenis) |
+| Doelen met SMARTI-planningspiramide | SMART-doelen (Doran, 1981), aangevuld met Inspirerend; doelen per horizon (3 jaar, 1 jaar, kwartaal) |
+| Mijn verhaal | Narratieve zelfbeschrijving in de ik-vorm |
+
 ## Validatieplan (aanbevolen)
 
 1. **Pilot** met minimaal 150 tot 200 ondernemers. Tegelijk een korte gevalideerde referentievragenlijst afnemen, bijvoorbeeld de IPIP Big Five (vrij te gebruiken).
@@ -50,6 +62,8 @@ Een kaartsortering in vier stappen: kiezen (8 tot 20), aanscherpen (4 tot 8 kern
 Het versienummer van het instrument wordt per afname opgeslagen (`instrument_version`), zodat uitkomsten van verschillende versies uit elkaar te houden zijn.
 
 ## Literatuur
+
+- Doran, G. T. (1981). There's a S.M.A.R.T. way to write management's goals and objectives. *Management Review, 70*(11), 35–36.
 
 - Baron, R. A., & Markman, G. D. (2003). Beyond social capital: The role of entrepreneurs' social competence in their financial success. *Journal of Business Venturing, 18*(1), 41–60.
 - Bolton, D. L., & Lane, M. D. (2012). Individual entrepreneurial orientation: Development of a measurement instrument. *Education + Training, 54*(2/3), 219–233.

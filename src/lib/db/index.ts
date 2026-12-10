@@ -10,7 +10,7 @@ function instance(): DB {
   if (globalForDb.db) return globalForDb.db;
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL ontbreekt");
-  globalForDb.db = drizzle(postgres(url, { max: 10 }), { schema });
+  globalForDb.db = drizzle(postgres(url, { max: 10, onnotice: () => {} }), { schema });
   return globalForDb.db;
 }
 

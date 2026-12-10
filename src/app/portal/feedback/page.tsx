@@ -34,7 +34,7 @@ export default async function FeedbackPage() {
   return (
     <>
       <PageTitle
-        eyebrow="Stap 5"
+        eyebrow="Stap 4"
         title="360° feedback"
         intro="Nodig minimaal drie mensen uit je zakelijke of privénetwerk uit. Zij vullen de stellingen van je Ondernemersstijl over jou in. Zo ontstaat een spiegelbeeld van je ondernemerschap."
       />

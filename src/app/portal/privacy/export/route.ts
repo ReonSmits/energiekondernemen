@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { audit, getCurrentUser } from "@/lib/auth";
 import { decryptJson } from "@/lib/crypto";
+import { getConversation } from "@/lib/ai/chat";
 import { getActions, getNotes } from "@/lib/data";
 import { db, schema } from "@/lib/db";
 
@@ -24,6 +25,7 @@ export async function GET() {
       consentAt: user.consentAt,
       consentVersion: user.consentVersion,
       healthConsentAt: user.healthConsentAt,
+      aiConsentAt: user.aiConsentAt,
     },
     modules: assessments.map((a) => ({
       module: a.module,
@@ -35,6 +37,7 @@ export async function GET() {
     feedbackInvitations: feedback, // individuele antwoorden van anderen worden niet gedeeld (anonimiteit)
     actions: await getActions(user.id),
     notes: await getNotes(user.id),
+    digitaleCoach: (await getConversation(user.id)).map(({ role, text, actions }) => ({ role, text, actions })),
   };
   await audit(user.id, user.id, "gegevens-geexporteerd");
   return new NextResponse(JSON.stringify(body, null, 2), {

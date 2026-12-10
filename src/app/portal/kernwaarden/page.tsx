@@ -19,7 +19,7 @@ export default async function KernwaardenPage({ searchParams }: PageProps<"/port
   if (a?.status === "afgerond" && !sp.bewerken) {
     return (
       <>
-        <PageTitle eyebrow="Stap 4 · Afgerond" title="Volg jouw innerlijke kompas">
+        <PageTitle eyebrow="Verdieping · Afgerond" title="Volg jouw innerlijke kompas">
           <Link href="/portal/kernwaarden?bewerken=1" className="text-sm font-semibold text-brand-700">
             Aanpassen
           </Link>
@@ -53,7 +53,7 @@ export default async function KernwaardenPage({ searchParams }: PageProps<"/port
   return (
     <>
       <PageTitle
-        eyebrow="Stap 4"
+        eyebrow="Verdieping"
         title="Jouw kernwaarden"
         intro="Kernwaarden bepalen de kaders van je doen en laten. Hoe meer je je erdoor laat sturen, hoe meer ze een bron van energie worden."
       />

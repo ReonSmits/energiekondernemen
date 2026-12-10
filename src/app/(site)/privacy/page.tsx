@@ -42,6 +42,24 @@ export default function PrivacyStatement() {
             </p>
           </section>
           <section>
+            <h2>Digitale coach (AI)</h2>
+            <p>
+              In de online omgeving kun je een digitale coach gebruiken. Dat is een AI-assistent die werkt met het taalmodel Claude van Anthropic. Je gebruikt
+              hem alleen als je daar zelf toestemming voor geeft, en je kunt die toestemming altijd intrekken.
+            </p>
+            <p>
+              Om je persoonlijk te helpen gaan je berichten, je voornaam en de uitkomsten van je analyse, doelen en actieplan naar Anthropic. Je
+              e-mailadres, gezondheidsgegevens, het privédeel van je drieluik en berichten van je coach gaan er niet naartoe. Anthropic verwerkt de
+              gegevens als verwerker, gebruikt ze niet om modellen te trainen en bewaart ze maar korte tijd. Anthropic kan de gegevens buiten de
+              Europese Unie verwerken; daarvoor gelden passende waarborgen. Je gesprek wordt versleuteld bij ons opgeslagen. Je coach leest het niet
+              mee. Als je je toestemming intrekt of je account verwijdert, wordt het gesprek gewist.
+            </p>
+            <p>
+              De digitale coach kan zich vergissen en geeft geen medisch, psychologisch, juridisch of financieel advies. Belangrijke beslissingen
+              bespreek je met je eigen coach.
+            </p>
+          </section>
+          <section>
             <h2>Beveiliging en bewaartermijn</h2>
             <p>
               Gegevens worden versleuteld opgeslagen op servers binnen de Europese Unie. Alleen jij en je eigen coach hebben toegang;

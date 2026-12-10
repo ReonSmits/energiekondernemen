@@ -8,6 +8,7 @@ import type { IntakeData } from "./instruments/intake";
 import type { KernwaardenData } from "./instruments/kernwaarden";
 import { scoreScales, type Answers } from "./instruments/likert";
 import type { PlanData } from "./instruments/plan";
+import type { DoelenData, DrieluikData, IkigaiData, LevenswielData, VerhaalData } from "./instruments/verdieping";
 import { profielItems, profielResult, type ProfielResult } from "./instruments/profiel";
 import { quickscanItems, type QsTheme } from "./instruments/quickscan";
 
@@ -104,3 +105,22 @@ export async function getNotes(userId: string) {
     .orderBy(desc(schema.notes.createdAt));
   return rows.map((r) => ({ ...r.note, body: decrypt(r.note.body), author: r.author ?? "Onbekend" }));
 }
+
+/** Inhoud van de verdiepingsstappen (ook als ze nog niet zijn afgerond). */
+export async function loadVerdieping(userId: string) {
+  const [levenswiel, ikigai, drieluik, doelen, verhaal] = await Promise.all([
+    getAssessment<LevenswielData>(userId, "levenswiel"),
+    getAssessment<IkigaiData>(userId, "ikigai"),
+    getAssessment<DrieluikData>(userId, "drieluik"),
+    getAssessment<DoelenData>(userId, "doelen"),
+    getAssessment<VerhaalData>(userId, "verhaal"),
+  ]);
+  return {
+    levenswiel: levenswiel?.data ?? null,
+    ikigai: ikigai?.data ?? null,
+    drieluik: drieluik?.data ?? null,
+    doelen: doelen?.data ?? null,
+    verhaal: verhaal?.data ?? null,
+  };
+}
+export type Verdieping = Awaited<ReturnType<typeof loadVerdieping>>;

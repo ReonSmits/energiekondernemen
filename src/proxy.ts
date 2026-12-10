@@ -9,4 +9,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/portal/:path*", "/coach/:path*"] };
+export const config = { matcher: ["/portal/:path*", "/coach/:path*", "/mijn-profiel/:path*"] };

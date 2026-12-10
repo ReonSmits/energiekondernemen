@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionList } from "@/components/action-list";
 import { inputClass, SubmitButton } from "@/components/forms";
@@ -32,6 +33,12 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
         <ReportView input={input} report={report} adopted={new Set(actions.map((a) => a.key ?? ""))} />
       </div>
       <aside className="space-y-5 xl:sticky xl:top-6 xl:self-start">
+        <Link
+          href={`/mijn-profiel?ondernemer=${client.id}`}
+          className="flex items-center justify-between rounded-3xl bg-ink px-5 py-4 text-sm font-semibold text-white hover:bg-black"
+        >
+          Bekijk de persoonlijke profielpagina <span aria-hidden>→</span>
+        </Link>
         {intake && (
           <Card className="p-5! text-sm">
             <h2 className="font-bold">Intake</h2>

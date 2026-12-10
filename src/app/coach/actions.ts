@@ -1,6 +1,7 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { setSetting } from "@/lib/ai/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, canAccessClient, createLoginToken, requireAdmin, requireCoach } from "@/lib/auth";
@@ -103,4 +104,22 @@ export async function updateUser(userId: string, formData: FormData) {
     .where(eq(schema.users.id, userId));
   await audit(admin.id, userId, "gebruiker-gewijzigd");
   revalidatePath("/coach/beheer");
+}
+
+export async function saveCoachSettings(_: unknown, formData: FormData) {
+  const admin = await requireAdmin();
+  if (formData.get("reset") === "1") {
+    await db.delete(schema.settings).where(inArray(schema.settings.key, ["coach_name", "coach_prompt"]));
+    await audit(admin.id, null, "digitale-coach-standaard");
+    revalidatePath("/", "layout");
+    return { ok: "Standaardinstellingen hersteld." };
+  }
+  const name = String(formData.get("name") ?? "").trim().slice(0, 60);
+  const prompt = String(formData.get("prompt") ?? "").trim().slice(0, 20000);
+  if (!name || prompt.length < 50) return { error: "Vul een naam en een prompt van minimaal 50 tekens in." };
+  await setSetting("coach_name", name);
+  await setSetting("coach_prompt", prompt);
+  await audit(admin.id, null, "digitale-coach-gewijzigd");
+  revalidatePath("/", "layout");
+  return { ok: "Opgeslagen. Nieuwe gesprekken gebruiken de nieuwe prompt." };
 }

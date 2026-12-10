@@ -4,27 +4,28 @@ import { Logo } from "@/components/logo";
 import { PortalNav, type NavItem } from "@/components/portal-nav";
 import { requireUser } from "@/lib/auth";
 import { getProgress } from "@/lib/data";
-import { MIN_FEEDBACK } from "@/lib/advice";
+import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
+import { phases, stepStates } from "@/lib/steps";
 import { logout } from "./actions";
 
 export const metadata: Metadata = { title: { default: "Mijn omgeving", template: "%s | Mijn omgeving" }, robots: { index: false } };
 
 export default async function PortalLayout({ children }: LayoutProps<"/portal">) {
   const user = await requireUser();
-  const { status, feedbackDone } = await getProgress(user.id);
-  const done = (m: keyof typeof status) => status[m] === "afgerond";
-
-  const analysis: NavItem[] = [
-    { href: "/portal/intake", label: "Over jou", step: 1, done: done("intake") },
-    { href: "/portal/profiel", label: "Ondernemersstijl", step: 2, done: done("profiel") },
-    { href: "/portal/quickscan", label: "QuickScan", step: 3, done: done("quickscan") },
-    { href: "/portal/kernwaarden", label: "Kernwaarden", step: 4, done: done("kernwaarden") },
-    { href: "/portal/feedback", label: "360° feedback", step: 5, done: feedbackDone >= MIN_FEEDBACK },
-    { href: "/portal/plan", label: "Ondernemersplan", step: 6, done: done("plan") },
-  ];
+  const progress = await getProgress(user.id);
+  const { state } = stepStates(progress);
+  const { naam: coachName } = await getCoachConfig();
+  let n = 0;
+  const groups = phases.map((p) => ({
+    title: p.title,
+    items: p.steps.map((st): NavItem => ({ href: st.href, label: st.title, step: ++n, done: state(st.key) === "afgerond" })),
+  }));
 
   const results: NavItem[] = [
+    { href: "/mijn-profiel", label: "Mijn profielpagina" },
+    { href: "/portal/rapport", label: "Advies en rapport" },
     { href: "/portal/acties", label: "Mijn actieplan" },
+    ...(aiEnabled() ? [{ href: "/portal/digitale-coach", label: coachName }] : []),
     { href: "/portal/coach", label: "Mijn coach" },
   ];
 
@@ -42,17 +43,19 @@ export default async function PortalLayout({ children }: LayoutProps<"/portal">)
           )}
         </div>
         <div className="px-3 pb-3 lg:hidden">
-          <PortalNav items={[{ href: "/portal", label: "Overzicht" }, { href: "/portal/rapport", label: "Mijn profiel" }, ...analysis, ...results]} />
+          <PortalNav items={[{ href: "/portal", label: "Overzicht" }, ...results, ...groups.flatMap((g) => g.items)]} />
         </div>
         <div className="hidden space-y-6 px-4 pb-4 lg:block">
           <PortalNav items={[{ href: "/portal", label: "Overzicht" }]} />
-          <div>
-            <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-ink-soft">Analyse</p>
-            <PortalNav items={analysis} />
-          </div>
+          {groups.map((g) => (
+            <div key={g.title}>
+              <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-ink-soft">{g.title}</p>
+              <PortalNav items={g.items} />
+            </div>
+          ))}
           <div>
             <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-ink-soft">Resultaat</p>
-            <PortalNav items={[{ href: "/portal/rapport", label: "Mijn profiel en advies" }, ...results]} />
+            <PortalNav items={results} />
           </div>
           <div className="border-t border-line pt-4">
             <PortalNav items={[{ href: "/portal/privacy", label: "Privacy en gegevens" }]} />

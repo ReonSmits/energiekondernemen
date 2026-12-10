@@ -21,7 +21,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/portal/plan
   return (
     <>
       <PageTitle
-        eyebrow="Stap 6"
+        eyebrow="Plan"
         title="Persoonlijk Ondernemers Plan"
         intro="Kort, bondig en praktisch. Van wat je motiveert naar concrete acties voor de komende drie maanden."
       />

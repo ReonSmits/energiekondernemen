@@ -1,13 +1,163 @@
 # Energiek Ondernemen
 
-Website en persoonlijke omgeving (portal) voor [energiekondernemen.nl](https://energiekondernemen.nl).
+Website en persoonlijke online omgeving voor [energiekondernemen.nl](https://energiekondernemen.nl). Energiek Ondernemen is het landelijke netwerk van ondernemerscoaches voor ondernemers die in een dip zitten, vastlopen of (deels) arbeidsongeschikt zijn.
 
-- **Website:** thema's, instrumenten, werkwijze en resultaten, contact, privacyverklaring
-- **Portal voor ondernemers:** intake, Ondernemersstijl, QuickScan, kernwaarden en kompas, 360° feedback via e-mail, Persoonlijk Ondernemers Plan, persoonlijk profiel met advies en actiepunten, actieplan, berichten van de coach
-- **Coachomgeving:** overzicht van ondernemers, profiel en advies inzien, berichten en acties toevoegen
-- **Beheer:** gebruikers uitnodigen, rollen toekennen, ondernemers aan een coach koppelen
+Deze applicatie vervangt het oude OndernemenPlus-portaal. Alles draait in één Next.js-app met een PostgreSQL-database en is met Docker Compose op te bouwen.
 
-Techniek: Next.js 16 (App Router), TypeScript, Tailwind CSS 4, PostgreSQL met Drizzle ORM, SMTP via Nodemailer.
+## Inhoud
+
+1. [Hoe het geheel werkt](#hoe-het-geheel-werkt)
+2. [De route van de ondernemer](#de-route-van-de-ondernemer)
+3. [De persoonlijke profielpagina](#de-persoonlijke-profielpagina)
+4. [Het advies: van uitkomsten naar actiepunten](#het-advies-van-uitkomsten-naar-actiepunten)
+5. [Digitale coach (Digitale Norman)](#digitale-coach-digitale-norman)
+6. [360° feedback per e-mail](#360-feedback-per-e-mail)
+7. [Coaches en beheer](#coaches-en-beheer)
+8. [Privacy en beveiliging (AVG)](#privacy-en-beveiliging-avg)
+9. [Installeren met Docker Compose](#installeren-met-docker-compose)
+10. [Lokaal ontwikkelen](#lokaal-ontwikkelen)
+11. [Techniek en mappenstructuur](#techniek-en-mappenstructuur)
+12. [Nog te doen](#nog-te-doen)
+
+---
+
+## Hoe het geheel werkt
+
+```
+ Bezoeker ──► Publieke website ──► Aanmelden of uitnodiging
+                                         │
+                                         ▼  inloglink per e-mail (geen wachtwoord)
+ ┌──────────────────────────── Persoonlijke omgeving (/portal) ───────────────────────────┐
+ │  Analyse        Verdieping        Plan              Resultaat                          │
+ │  1 Over jou     5 Levenswiel      9 Doelen          • Persoonlijke profielpagina       │
+ │  2 Stijl        6 Kernwaarden    10 Ondernemers-    • Advies en rapport (PDF)          │
+ │  3 QuickScan    7 Ikigai            plan            • Actieplan                        │
+ │  4 360° ──┐     8 Drieluik       11 Mijn verhaal    • Digitale coach  • Mijn coach     │
+ └───────────┼────────────────────────────────────────────────────────────────────────────┘
+             │ e-mail met persoonlijke link              ▲
+             ▼                                           │ inzage, berichten, acties
+   Feedbackgevers (zonder account)              Coach- en beheeromgeving (/coach)
+```
+
+Het idee in het kort:
+
+1. **De ondernemer doorloopt stappen** in eigen tempo. Elke stap wordt meteen bewaard, dus stoppen en later verdergaan kan altijd.
+2. **De adviesmotor combineert alle uitkomsten** tot een persoonlijk advies met concrete actiepunten. Het advies volgt vaste regels, zodat altijd te zien is waarom iets wordt voorgesteld.
+3. **De profielpagina zet alles op één persoonlijke pagina** met verhaal, stijl, levenswiel, kernwaarden, ikigai, drieluik, actieplan en advies.
+4. **Het actieplan verbindt alles.** Acties komen uit het advies, de doelen, het ondernemersplan, van de coach, van de digitale coach of van de ondernemer zelf. Ze zijn af te vinken op de profielpagina en in het actieplan.
+5. **De digitale coach helpt tussen de gesprekken door.** Hij kent het profiel, stelt vragen en kan op verzoek acties toevoegen. De eigen coach blijft het aanspreekpunt voor de grote gesprekken.
+
+## De route van de ondernemer
+
+De stappen staan op één plek: `src/lib/steps.ts`. Het menu, het dashboard en de voortgangsring lezen allemaal deze lijst.
+
+| Fase | Stap | Wat de ondernemer doet | Bestand |
+|---|---|---|---|
+| Analyse | 1. Over jou | Intake: bedrijf, fase, uren, aanleiding, uitdaging en ambitie | `src/lib/instruments/intake.ts` |
+| | 2. Ondernemersstijl | 32 stellingen; vier stijlen: Pionier, Verbinder, Organisator, Vakspecialist | `src/lib/instruments/profiel.ts` |
+| | 3. QuickScan | 24 stellingen over balans, financiën, energie en grip, met per thema een signaal (groen, oranje, rood) | `src/lib/instruments/quickscan.ts` |
+| | 4. 360° feedback | Drie tot acht mensen vullen dezelfde stijlvragen over de ondernemer in | zie [360° feedback](#360-feedback-per-e-mail) |
+| Verdieping | 5. Levenswiel | Acht levensgebieden, met een cijfer voor toen, nu en straks | `src/lib/instruments/verdieping.ts` |
+| | 6. Kernwaarden | Kaartsortering in vier stappen: kiezen, aanscherpen, betekenis, kompas | `src/lib/instruments/kernwaarden.ts` |
+| | 7. Ikigai | Waarden, talenten, energie en bijdrage, hun overlappingen en de impact als leider | `verdieping.ts` |
+| | 8. Drieluik | Verleden, heden en toekomst in beelden en betekenis, zakelijk en privé | `verdieping.ts` |
+| Plan | 9. Doelen | Eén doel per perspectief (persoon, ondernemer, onderneming), getoetst met SMARTI, en drie acties voor dit kwartaal | `verdieping.ts` |
+| | 10. Ondernemersplan | Persoonlijk Ondernemers Plan in zes onderdelen | `src/lib/instruments/plan.ts` |
+| | 11. Mijn verhaal | Kop, kernzin, tegelwijsheid en drie alinea's; de digitale coach kan een eerste versie schrijven | `verdieping.ts` |
+
+De vragenlijsten zijn eigen instrumenten, gebaseerd op wetenschappelijke literatuur. Er is dus geen licentie nodig. Ze zijn nog niet psychometrisch gevalideerd. De onderbouwing, de bronnen en een validatieplan staan in [`docs/instrumenten.md`](docs/instrumenten.md).
+
+## De persoonlijke profielpagina
+
+Adres: `/mijn-profiel` (achter de login). Componenten: `src/components/profiel-site/`.
+
+De pagina is opgebouwd als een persoonlijke website in een speelse, gedurfde stijl, met gekleurde banden en kaarten met harde schaduwen. Hij vult zich vanzelf naarmate de ondernemer meer stappen doet. Bij een onderdeel dat nog leeg is, staat een knop naar de juiste stap.
+
+| Onderdeel | Bron |
+|---|---|
+| Kop, kernzin, tegelwijsheid en draaiende badge | Mijn verhaal (zonder verhaal: ondernemersstijl en kernwaarden) |
+| Mijn verhaal | Mijn verhaal |
+| Mijn ondernemersstijl | Stijlscores, met een streepje voor het gemiddelde uit de 360° feedback |
+| Levenswiel in beweging | Levenswiel, met een schuif van toen via nu naar straks |
+| Hoe ik ervoor sta | QuickScan |
+| Kernwaarden | Kernwaarden en kompas |
+| Leiderschap-ikigai | Ikigai, als aanklikbaar diagram |
+| Drieluik | Drieluik, met een knop om te wisselen tussen zakelijk en privé |
+| Actieplan | Doelen met de doelenpiramide, de SMARTI-check en een afvinklijst die direct het actieplan bijwerkt |
+| Advies voor mij | De drie belangrijkste adviezen uit de adviesmotor |
+| Citaat en afsluiting | Belangrijkste inzicht, en knoppen naar de digitale coach, de eigen coach en opslaan als PDF |
+
+Een coach kan de pagina van een eigen ondernemer bekijken via de coachomgeving (`/mijn-profiel?ondernemer=…`), alleen om te lezen. Elke inzage wordt vastgelegd in de audit log.
+
+## Het advies: van uitkomsten naar actiepunten
+
+`src/lib/advice.ts` bevat de adviesmotor. Die krijgt alle uitkomsten (intake, stijl, QuickScan, 360°, kernwaarden en plan) en maakt daaruit:
+
+- een samenvatting en inzichten;
+- **actiepunten** met een titel, het waarom, concrete stappen en een prioriteit. Rode QuickScan-thema's gaan voor. Daarna volgen stijl en valkuilen, een verschil van 15 punten of meer tussen zelfbeeld en 360°, werkdruk (55 uur of meer per week) en spanning tussen waarden en stijl;
+- de volgende stappen en een voortgangspercentage.
+
+De ondernemer zet een advies met één klik in het actieplan. Coaches kunnen de teksten en regels in dit ene bestand aanpassen.
+
+## Digitale coach (Digitale Norman)
+
+Een AI-coach die in de geest van de coaches van Energiek Ondernemen met de ondernemer meedenkt, ook als de eigen coach er even niet is. Hij werkt met Claude van Anthropic.
+
+**Wat hij doet**
+
+- Hij voert een gesprek in eenvoudig Nederlands. Hij stelt één vraag per keer en helpt van inzicht naar een kleine volgende stap.
+- Hij kent het profiel van de ondernemer: stijl, QuickScan, 360°, kernwaarden, levenswiel, ikigai, drieluik (alleen zakelijk), doelen, plan, advies en openstaande acties.
+- Hij kan **acties toevoegen** aan het actieplan (tool `voeg_actie_toe`), alleen als de ondernemer daarmee instemt.
+- Op de pagina Mijn verhaal schrijft hij op verzoek **een eerste versie** van de teksten. Velden die de ondernemer al heeft opgeslagen, blijven staan.
+- Hij kent zijn grenzen. Hij geeft geen medisch, psychologisch, juridisch of fiscaal advies. Bij signalen van een crisis verwijst hij naar 113 en de huisarts, en bij grote beslissingen naar de eigen coach.
+
+**Hoe het technisch werkt** (`src/lib/ai/`)
+
+| Bestand | Rol |
+|---|---|
+| `prompt.ts` | Standaardnaam en standaardprompt; beheer kan beide aanpassen |
+| `client.ts` | Anthropic-client, model, daglimiet, fallback en instellingen |
+| `context.ts` | Stelt het profiel samen dat de coach te zien krijgt, zo beperkt mogelijk |
+| `chat.ts` | De gesprekslus: opslaan, streamen, tool-aanroepen uitvoeren |
+| `verhaal.ts` | Eerste versie van Mijn verhaal, als gestructureerde output (JSON-schema) |
+| `src/app/api/digitale-coach/route.ts` | Endpoint dat het antwoord als stream naar de browser stuurt |
+
+- **Model:** standaard `claude-opus-5-5`, aan te passen met `ANTHROPIC_MODEL`. Kies een model dat systeemberichten midden in een gesprek ondersteunt, zoals Claude Opus 5.5, Sonnet 5.5 of Haiku 5.5.
+- **Profiel als systeembericht:** de vaste prompt staat bovenaan en wordt gecachet. Het actuele profiel gaat als systeembericht mee in het gesprek, maar alleen als het sinds de vorige keer is veranderd. Zo blijft de cache geldig en weet de coach toch wat er nieuw is.
+- **Alleen aanvullen, nooit herschrijven:** elk bericht wordt precies zoals het naar de API ging versleuteld opgeslagen (`coach_messages`), met denkblokken en tool-aanroepen. Bij het volgende bericht gaat exact dezelfde geschiedenis mee. De API vereist dat, en zo blijft de prompt cache werken. "Nieuw gesprek" wist de hele geschiedenis.
+- **Weigeringen:** met `AI_FALLBACKS=default` (standaard) schakelt de API bij een weigering door de veiligheidsfilters automatisch over op een ander model. Blijft het een weigering, dan krijgt de ondernemer een vriendelijke melding en wordt de beurt niet opgeslagen. Met `AI_FALLBACKS=off` staat dit uit.
+- **Kosten in de hand:** maximaal `AI_DAILY_LIMIT` berichten per ondernemer per 24 uur (standaard 40) en hooguit vier tool-rondes per beurt.
+- **Waarom de gesprekslus in de app zelf draait:** de app gebruikt de Messages API en geen gehoste agentdienst (Managed Agents). Daardoor staan de gesprekken alleen versleuteld in de eigen database en niet als sessie bij Anthropic, en is er geen extra dienst nodig.
+
+**Aanzetten:** zet `ANTHROPIC_API_KEY` in `.env` en herstart. Een sleutel maak je in de Claude Console (platform.claude.com). Zonder sleutel is de digitale coach nergens zichtbaar.
+
+**Prompt aanpassen:** log in als beheerder en ga naar Coachomgeving, Beheer, kaart Digitale coach. Gebruik `{{naam}}` voor de naam van de coach. "Standaard herstellen" zet de prompt uit `prompt.ts` terug.
+
+**Privacy:** de ondernemer geeft eerst uitdrukkelijk toestemming en ziet daarbij wat er gedeeld wordt. Niet gedeeld worden het e-mailadres, gezondheidsgegevens, het privédeel van het drieluik en notities van de coach. De coach leest het gesprek niet mee. Wie de toestemming intrekt, wist daarmee ook het gesprek. Het gesprek zit in de gegevensexport.
+
+## 360° feedback per e-mail
+
+1. De ondernemer nodigt drie tot acht mensen uit, met naam, e-mailadres en relatie.
+2. Zij krijgen een e-mail met een persoonlijke link (`/feedback/[token]`, 21 dagen geldig, zonder account) en vullen dezelfde stijlvragen over de ondernemer in.
+3. De ondernemer kan een herinnering sturen. Na het invullen wordt het e-mailadres van de feedbackgever gewist.
+4. De resultaten zijn alleen zichtbaar als gemiddelde van minstens drie mensen, zodat niemand herkenbaar is.
+
+## Coaches en beheer
+
+- **Coach** (`/coach`): ziet de eigen ondernemers met hun voortgang, opent hun advies en profielpagina, stuurt berichten (met e-mailmelding) en zet acties klaar.
+- **Beheerder** (`/coach/beheer`): nodigt ondernemers en coaches uit, kent rollen toe, koppelt ondernemers aan een coach en beheert de prompt van de digitale coach.
+- De eerste beheerder wordt bij het opstarten aangemaakt met `ADMIN_EMAIL` en `ADMIN_NAME`.
+- Met `ALLOW_SIGNUP=false` krijgen alleen uitgenodigde mensen een account.
+
+## Privacy en beveiliging (AVG)
+
+- **Versleuteling:** antwoorden, teksten, notities, gesprekken met de digitale coach en e-mailadressen van feedbackgevers staan versleuteld in de database (AES-256-GCM, sleutel `APP_ENCRYPTION_KEY`).
+- **Inloggen zonder wachtwoord:** met een eenmalige link per e-mail, 30 minuten geldig, maximaal drie per kwartier. Tokens en sessies worden alleen gehasht opgeslagen. De sessie is een httpOnly-cookie.
+- **Toegang:** een coach ziet alleen de eigen ondernemers. Elke inzage en wijziging door een coach komt in `audit_log`.
+- **Bijzondere gegevens:** de aanleiding "arbeidsongeschiktheid" is alleen te kiezen na aparte, uitdrukkelijke toestemming. Die aanleiding gaat nooit naar de digitale coach.
+- **Rechten van de ondernemer:** de eigen gegevens downloaden (JSON) en het account met alle gegevens verwijderen, via Privacy en gegevens.
+- **Geen tracking:** de lettertypes worden zelf gehost en er zijn geen externe scripts.
+- **Nog te regelen door de organisatie:** de privacyverklaring juridisch laten toetsen. Verwerkersovereenkomsten afsluiten met de hosting-, mail- en AI-provider (Anthropic). Een register van verwerkingen en een bewaartermijnbeleid opstellen.
 
 ## Installeren met Docker Compose
 
@@ -16,67 +166,100 @@ cp .env.example .env
 ```
 
 Vul in `.env` minimaal in:
-- `APP_URL`: de publieke URL, bijv. `https://energiekondernemen.nl`
-- `POSTGRES_PASSWORD`
-- `APP_ENCRYPTION_KEY`: genereer met `openssl rand -base64 32` en **bewaar deze veilig**; zonder deze sleutel zijn de gegevens niet meer te lezen
-- `SMTP_URL` en `MAIL_FROM`
-- `ADMIN_EMAIL` en `ADMIN_NAME`: de eerste beheerder
+
+| Variabele | Uitleg |
+|---|---|
+| `APP_URL` | Publieke URL, bijvoorbeeld `https://energiekondernemen.nl` |
+| `POSTGRES_PASSWORD` | Wachtwoord van de database |
+| `APP_ENCRYPTION_KEY` | Maak met `openssl rand -base64 32`. **Bewaar deze sleutel veilig en apart:** zonder deze sleutel zijn de gegevens niet meer te lezen. |
+| `SMTP_URL`, `MAIL_FROM` | Mailserver, bijvoorbeeld `smtps://gebruiker:wachtwoord@smtp.provider.nl:465` |
+| `ADMIN_EMAIL`, `ADMIN_NAME` | De eerste beheerder |
+| `ANTHROPIC_API_KEY` | Optioneel: zet de digitale coach aan |
+| `ANTHROPIC_MODEL`, `AI_DAILY_LIMIT`, `AI_FALLBACKS` | Optioneel: model, daglimiet en fallback van de digitale coach |
 
 ```bash
 docker compose up -d --build
 ```
 
-Bij het opstarten worden de databasemigraties automatisch uitgevoerd en wordt de beheerder aangemaakt. Log daarna in via `/inloggen` met het beheerdersadres; je ontvangt een inloglink per e-mail.
+Bij het opstarten voert de app de databasemigraties uit en maakt de beheerder aan. Log daarna in via `/inloggen` met het e-mailadres van de beheerder. De inloglink komt per e-mail.
 
-Zet er een reverse proxy met HTTPS voor (bijv. Caddy, Traefik of nginx). De app luistert op `APP_PORT` (standaard 3000).
+Zet er een reverse proxy met HTTPS voor, zoals Caddy, Traefik of nginx. De app luistert op `APP_PORT` (standaard 3000). Zorg dat de proxy de stream niet buffert, anders verschijnen antwoorden van de digitale coach pas aan het eind. Bij nginx: `proxy_buffering off` voor `/api/digitale-coach`.
 
-**Testen met nepmail:** zet `SMTP_URL=smtp://mailpit:1025` en start met `docker compose --profile dev up -d --build`. Alle mails zijn dan te zien op http://localhost:8025.
+**Testen met nepmail:** zet `SMTP_URL=smtp://mailpit:1025` en start met:
 
-**Back-ups:** maak regelmatig een dump van de database (`docker compose exec db pg_dump -U eo eo > backup.sql`) en bewaar `APP_ENCRYPTION_KEY` apart en veilig.
+```bash
+docker compose --profile dev up -d --build
+```
+
+Alle mails zijn dan te zien op http://localhost:8025.
+
+**Back-ups:** maak regelmatig een dump van de database. Bewaar `APP_ENCRYPTION_KEY` apart.
+
+```bash
+docker compose exec db pg_dump -U eo eo > backup.sql
+```
+
+**Updaten:** haal de nieuwe code op en draai opnieuw `docker compose up -d --build`. Nieuwe migraties worden bij het opstarten automatisch uitgevoerd.
 
 ## Lokaal ontwikkelen
 
-Vereist: Node 22 en een PostgreSQL-database.
+Nodig: Node 22 en een PostgreSQL-database.
 
 ```bash
 npm install
-cp .env.example .env.local   # vul DATABASE_URL en APP_ENCRYPTION_KEY in
-npm run dev                  # http://localhost:3000
 ```
 
-Zonder `SMTP_URL` verschijnen mails (met inloglinks) in de serverlog.
+```bash
+cp .env.example .env.local
+```
 
-Na een wijziging in `src/lib/db/schema.ts` maak je een nieuwe migratie met `npx drizzle-kit generate`.
+Vul in `.env.local` in: `DATABASE_URL`, `APP_ENCRYPTION_KEY` en `ADMIN_EMAIL`. Start daarna:
 
-## Structuur
+```bash
+npm run dev
+```
+
+De app draait op http://localhost:3000. Zonder `SMTP_URL` verschijnen mails, ook de inloglinks, in de serverlog.
+
+Na een wijziging in `src/lib/db/schema.ts` maak je een nieuwe migratie:
+
+```bash
+npx drizzle-kit generate
+```
+
+Controleren voor een commit:
+
+```bash
+npm run lint && npx tsc --noEmit && npm run build
+```
+
+## Techniek en mappenstructuur
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL met Drizzle ORM, Nodemailer voor e-mail en de Anthropic SDK voor de digitale coach. Het productie-image draait op Node 22 Alpine als standalone build, onder een gebruiker zonder rootrechten.
 
 | Pad | Inhoud |
 |---|---|
-| `src/app/(site)` | Publieke website en inlog-/aanmeldpagina's |
-| `src/app/portal` | Persoonlijke omgeving van de ondernemer |
+| `src/app/(site)` | Publieke website, inloggen en aanmelden, privacyverklaring |
+| `src/app/portal` | Persoonlijke omgeving: alle stappen, rapport, actieplan, digitale coach, privacy |
+| `src/app/mijn-profiel` | Persoonlijke profielpagina |
 | `src/app/coach` | Coachomgeving en beheer |
-| `src/app/feedback/[token]` | Vragenlijst voor 360° feedbackgevers (zonder account) |
-| `src/lib/instruments` | Vragenlijsten, kernwaarden, intake en plan |
-| `src/lib/advice.ts` | Adviesmotor: van uitkomsten naar advies en actiepunten |
-| `src/lib/site.ts` | Teksten van de website |
-| `docs/instrumenten.md` | Onderbouwing, bronnen en validatieplan |
-
-## Privacy en beveiliging (AVG)
-
-- Antwoorden, teksten, notities en e-mailadressen van feedbackgevers worden versleuteld opgeslagen (AES-256-GCM).
-- Inloggen gaat zonder wachtwoord, via een eenmalige link per e-mail (30 minuten geldig). Sessies zijn httpOnly-cookies; tokens worden alleen gehasht opgeslagen.
-- Rollen: ondernemer, coach, beheerder. Een coach ziet alleen de eigen ondernemers. Elke inzage en wijziging door een coach wordt vastgelegd in `audit_log`.
-- Gezondheidsgegevens (arbeidsongeschiktheid) worden alleen opgeslagen na uitdrukkelijke toestemming.
-- 360° feedback: alleen een gemiddelde van minimaal 3 respondenten is zichtbaar, en het e-mailadres van de respondent wordt na het invullen gewist.
-- Ondernemers kunnen hun gegevens downloaden (JSON) en hun account met alle gegevens verwijderen.
-- Lettertypes worden zelf gehost; er worden geen gegevens naar derden gestuurd.
-- Met `ALLOW_SIGNUP=false` kan alleen op uitnodiging een account worden aangemaakt.
-
-Nog te regelen door de organisatie: de privacyverklaring laten toetsen, verwerkersovereenkomsten met de hosting- en mailprovider (EU), een bewaartermijnbeleid en een register van verwerkingen.
+| `src/app/feedback/[token]` | Vragenlijst voor 360° feedbackgevers |
+| `src/app/api/digitale-coach` | Streaming endpoint van de digitale coach |
+| `src/lib/instruments` | Vragenlijsten en invulonderdelen |
+| `src/lib/advice.ts` | Adviesmotor |
+| `src/lib/steps.ts` | De route: fasen en stappen |
+| `src/lib/ai` | Digitale coach: prompt, context, gesprekslus |
+| `src/lib/db` | Databaseschema, verbinding en migraties bij het opstarten |
+| `src/lib/site.ts` | Teksten van de publieke website |
+| `drizzle/` | SQL-migraties |
+| `docs/instrumenten.md` | Onderbouwing, bronnen en validatieplan van de instrumenten |
 
 ## Nog te doen
 
-- Officieel logo (SVG) in `src/components/logo.tsx` (nu een benadering)
+- Officieel logo als SVG in `src/components/logo.tsx` (nu een benadering)
 - Pagina Kernteam
-- Pilot en validatie van de instrumenten (zie `docs/instrumenten.md`)
-- Automatische opschoning na de bewaartermijn
+- Pilot en validatie van de vragenlijsten (zie `docs/instrumenten.md`)
+- Foto's uploaden bij het drieluik (nu tekst en steekwoorden)
+- Gegevens overzetten uit het oude OndernemenPlus-portaal
+- Automatisch opschonen na de bewaartermijn
+- Optioneel: het OndernemersProfiel van Driessen koppelen (licentie aanwezig)

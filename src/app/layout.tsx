@@ -21,6 +21,15 @@ const jakarta = localFont({
   ],
 });
 
+const unbounded = localFont({
+  variable: "--font-unbounded",
+  display: "swap",
+  src: [
+    { path: "../fonts/unbounded-latin-wght-normal.woff2", weight: "200 900" },
+    { path: "../fonts/unbounded-latin-ext-wght-normal.woff2", weight: "200 900" },
+  ],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -39,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="nl" className={`${inter.variable} ${jakarta.variable}`}>
+    <html lang="nl" className={`${inter.variable} ${jakarta.variable} ${unbounded.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#inhoud"

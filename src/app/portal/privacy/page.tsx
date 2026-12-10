@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { inputClass } from "@/components/forms";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
+import { aiEnabled } from "@/lib/ai/client";
+import { revokeAiConsent } from "../digitale-coach/actions";
 import { requireUser } from "@/lib/auth";
 import { deleteAccount } from "../actions";
 
@@ -36,6 +38,22 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/portal/p
             Lees de privacyverklaring →
           </Link>
         </Card>
+
+        {aiEnabled() && (
+          <Card>
+            <h2 className="text-lg font-bold">Digitale coach</h2>
+            <p className="mt-2 text-sm text-ink-soft">
+              {user.aiConsentAt
+                ? `Je hebt op ${user.aiConsentAt.toLocaleDateString("nl-NL")} toestemming gegeven voor de digitale coach. Je gesprek staat versleuteld opgeslagen en je coach leest het niet mee. Trek je je toestemming in, dan wordt je gesprek verwijderd.`
+                : "Je gebruikt de digitale coach niet. Er gaan geen gegevens naar de AI-dienst."}
+            </p>
+            {user.aiConsentAt && (
+              <form action={revokeAiConsent} className="mt-4">
+                <button className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold hover:bg-paper">Toestemming intrekken en gesprek wissen</button>
+              </form>
+            )}
+          </Card>
+        )}
 
         <Card>
           <h2 className="text-lg font-bold">Je gegevens downloaden</h2>
