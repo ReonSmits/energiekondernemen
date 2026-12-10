@@ -8,7 +8,7 @@ import { profielAiAan, verrijkProfielAction } from "./ai-actions";
 export type AiBalkStatus = "toestemming" | "leeg" | "bezig" | "klaar" | "verouderd" | "uit" | "fout";
 
 /** Balk boven de eigen profielpagina: persoonlijke teksten laten schrijven, vernieuwen of uitzetten. */
-export function ProfielAiBalk({ status, naam, at }: { status: AiBalkStatus; naam: string; at: string | null }) {
+export function ProfielAiBalk({ status, at }: { status: AiBalkStatus; at: string | null }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [fout, setFout] = useState<string | null>(null);
@@ -40,15 +40,15 @@ export function ProfielAiBalk({ status, naam, at }: { status: AiBalkStatus; naam
   let acties: React.ReactNode = null;
   switch (status) {
     case "toestemming":
-      tekst = <>Wil je dat {naam} dit profiel persoonlijker maakt, met een portret van jou als ondernemer en eigen inzichten?</>;
+      tekst = <>Wil je dat de AI-coach dit profiel persoonlijker maakt, met een portret van jou als ondernemer en eigen inzichten?</>;
       acties = (
         <Link href="/portal/digitale-coach" className={`${knop} bg-brand-600 text-white hover:bg-brand-700`}>
-          Zet {naam} aan
+          Zet de AI-coach aan
         </Link>
       );
       break;
     case "leeg":
-      tekst = <>Laat {naam} je profiel persoonlijker maken: een portret van jou als ondernemer, je eigen kracht en wat opvalt als je alles naast elkaar legt. Je eigen teksten blijven staan.</>;
+      tekst = <>Laat de AI-coach je profiel persoonlijker maken: een portret van jou als ondernemer, je eigen kracht en wat opvalt als je alles naast elkaar legt. Je eigen teksten blijven staan.</>;
       acties = (
         <button type="button" onClick={schrijf} disabled={pending} className={`${knop} bg-brand-600 text-white hover:bg-brand-700`}>
           ✨ Maak mijn profiel persoonlijk
@@ -60,7 +60,7 @@ export function ProfielAiBalk({ status, naam, at }: { status: AiBalkStatus; naam
         rondes < 40 ? (
           <span className="flex items-center gap-3">
             <span className="size-3 animate-ping rounded-full bg-brand-500" aria-hidden />
-            {naam} leest je profiel en schrijft je persoonlijke teksten. Dat duurt meestal minder dan een minuut.
+            De AI-coach leest je profiel en schrijft je persoonlijke teksten. Dat duurt meestal minder dan een minuut.
           </span>
         ) : (
           <>Het schrijven duurt langer dan normaal. Kom straks nog eens terug.</>
@@ -75,7 +75,7 @@ export function ProfielAiBalk({ status, naam, at }: { status: AiBalkStatus; naam
       );
       break;
     case "uit":
-      tekst = <>De persoonlijke teksten van {naam} staan uit. Je ziet alleen je eigen teksten en de standaardteksten.</>;
+      tekst = <>De persoonlijke teksten van de AI-coach staan uit. Je ziet alleen je eigen teksten en de standaardteksten.</>;
       acties = (
         <button type="button" onClick={() => zet(true)} disabled={pending} className={`${knop} bg-paper ring-1 ring-line hover:bg-brand-50`}>
           Weer aanzetten
@@ -85,10 +85,10 @@ export function ProfielAiBalk({ status, naam, at }: { status: AiBalkStatus; naam
     default:
       tekst =
         status === "verouderd" ? (
-          <>Je hebt sinds {datum} nieuwe dingen ingevuld. Laat {naam} de persoonlijke teksten bijwerken.</>
+          <>Je hebt sinds {datum} nieuwe dingen ingevuld. Laat de AI-coach de persoonlijke teksten bijwerken.</>
         ) : (
           <>
-            ✨ Delen van dit profiel zijn persoonlijk geschreven met {naam}{datum ? ` (${datum})` : ""}. Je eigen teksten in Mijn verhaal gaan altijd voor.
+            ✨ Delen van dit profiel zijn persoonlijk geschreven met de AI-coach{datum ? ` (${datum})` : ""}. Je eigen teksten in Mijn verhaal gaan altijd voor.
           </>
         );
       acties = (

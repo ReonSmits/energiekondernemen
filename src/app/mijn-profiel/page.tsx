@@ -9,7 +9,7 @@ import { buildProfielData } from "@/lib/profiel-data";
 import { setActionStatus } from "../portal/actions";
 import { PdfMenu } from "./pdf-menu";
 import { Logo } from "@/components/logo";
-import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
+import { aiEnabled } from "@/lib/ai/client";
 import { getProfielAi, heeftTeksten, profielBasis } from "@/lib/ai/profiel";
 import { ProfielAiBalk, type AiBalkStatus } from "./ai-balk";
 
@@ -64,16 +64,15 @@ export default async function MijnProfielPage({ searchParams }: PageProps<"/mijn
 }
 
 /** Status van de persoonlijke teksten, alleen voor de ondernemer zelf. */
-async function aiBalk(user: typeof schema.users.$inferSelect): Promise<{ status: AiBalkStatus; naam: string; at: string | null } | null> {
+async function aiBalk(user: typeof schema.users.$inferSelect): Promise<{ status: AiBalkStatus; at: string | null } | null> {
   if (!aiEnabled(user)) return null;
-  const { naam } = await getCoachConfig();
-  if (!user.aiConsentAt) return { status: "toestemming", naam, at: null };
+  if (!user.aiConsentAt) return { status: "toestemming", at: null };
   const pai = await getProfielAi(user.id);
-  if (!pai) return { status: "leeg", naam, at: null };
-  if (pai.bezigSinds && Date.now() - Date.parse(pai.bezigSinds) < 3 * 60_000) return { status: "bezig", naam, at: pai.at };
-  if (pai.fout && !heeftTeksten(pai.teksten)) return { status: "fout", naam, at: null };
-  if (!heeftTeksten(pai.teksten)) return { status: "leeg", naam, at: null };
-  if (pai.uit) return { status: "uit", naam, at: pai.at };
+  if (!pai) return { status: "leeg", at: null };
+  if (pai.bezigSinds && Date.now() - Date.parse(pai.bezigSinds) < 3 * 60_000) return { status: "bezig", at: pai.at };
+  if (pai.fout && !heeftTeksten(pai.teksten)) return { status: "fout", at: null };
+  if (!heeftTeksten(pai.teksten)) return { status: "leeg", at: null };
+  if (pai.uit) return { status: "uit", at: pai.at };
   const { basis } = await profielBasis(user.id, user.name);
-  return { status: basis === pai.basis ? "klaar" : "verouderd", naam, at: pai.at };
+  return { status: basis === pai.basis ? "klaar" : "verouderd", at: pai.at };
 }

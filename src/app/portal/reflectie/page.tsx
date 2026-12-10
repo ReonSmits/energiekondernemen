@@ -7,7 +7,7 @@ import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { emptyDoelen, perspectieven, type DoelenData } from "@/lib/instruments/verdieping";
 import { doelStatussen, getReflections, type ReflectieAnalyse } from "@/lib/reflectie";
-import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
+import { aiEnabled } from "@/lib/ai/client";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { WachtOpAnalyse } from "./wacht";
@@ -46,10 +46,9 @@ export default async function ReflectiePage({ searchParams }: PageProps<"/portal
   const laatste = reflecties[0];
   const first = user.name.split(" ")[0];
   const denkvraag = denkvragen[new Date().getMonth()];
-  const [coachNaam, aiNaam] = await Promise.all([
-    user.coachId ? db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, user.coachId)).then((r) => r[0]?.name ?? null) : null,
-    getCoachConfig().then((c) => c.naam),
-  ]);
+  const coachNaam = user.coachId
+    ? await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, user.coachId)).then((r) => r[0]?.name ?? null)
+    : null;
   // Wachten op de digitale coach: alleen bij een reflectie van de laatste paar minuten.
   const wachten = !!laatste && !laatste.analyse && aiEnabled(user) && !!user.aiConsentAt && isRecent(laatste.createdAt);
 
@@ -96,7 +95,7 @@ export default async function ReflectiePage({ searchParams }: PageProps<"/portal
             <AnalyseKaart analyse={laatste.analyse} coachNaam={coachNaam} />
           ) : (
             <Card>
-              <WachtOpAnalyse naam={aiNaam} />
+              <WachtOpAnalyse />
             </Card>
           )}
         </section>
@@ -382,7 +381,7 @@ function AnalyseKaart({ analyse: a, coachNaam }: { analyse: ReflectieAnalyse; co
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-brand-600">{a.bron === "ai" ? `${a.coach ?? "Je digitale coach"} leest mee` : "Automatische terugkoppeling"}</p>
+        <p className="text-sm font-semibold text-brand-600">{a.bron === "ai" ? "Je AI-coach leest mee" : "Automatische terugkoppeling"}</p>
         <SignaalBadge signaal={a.signaal} />
       </div>
       <p className="mt-3 text-lg">{a.samenvatting}</p>

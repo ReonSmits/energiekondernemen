@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useOptimistic, useState, useTransition, type CSSProperties, type ReactNode } from "react";
-import { drieluikKolommen, perspectieven, smarti, type Perspectief } from "@/lib/instruments/verdieping";
+import { perspectieven, smarti, type Perspectief } from "@/lib/instruments/verdieping";
 import { Logo, LogoMarkPath } from "@/components/logo";
 
 const hasLogo = process.env.NEXT_PUBLIC_LOGO === "1";
@@ -32,10 +32,10 @@ function Empty({ text, href, cta, readOnly }: { text: string; href: string; cta:
 }
 
 /** Klein label bij teksten die de digitale coach schreef. */
-function AiNoot({ naam, style }: { naam: string; style?: CSSProperties }) {
+function AiNoot({ style }: { style?: CSSProperties }) {
   return (
     <p className={s.aiNoot} style={style}>
-      ✨ Persoonlijk geschreven met {naam}
+      ✨ Persoonlijk geschreven met de AI-coach
     </p>
   );
 }
@@ -574,7 +574,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
               {d.ai.portret.split(/\n\s*\n/).map((alinea, i) => (
                 <p key={i} className={i === 0 ? s.lead : undefined} style={i === 0 ? { fontWeight: 600, margin: 0 } : { margin: 0 }}>{alinea}</p>
               ))}
-              <AiNoot naam={d.ai.naam} />
+              <AiNoot />
             </div>
           )}
           {d.stijl ? (
@@ -600,7 +600,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
                 <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>{(d.ai?.kracht.length ? d.ai.kracht : d.stijl.dominant.strengths).map((x) => <li key={x}>{x}</li>)}</ul>
                 <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Waar ik op let</p>
                 <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>{(d.ai?.letOp.length ? d.ai.letOp : d.stijl.dominant.pitfalls).map((x) => <li key={x}>{x}</li>)}</ul>
-                {d.ai && !d.ai.portret && (d.ai.kracht.length > 0 || d.ai.letOp.length > 0) && <AiNoot naam={d.ai.naam} style={{ margin: 0 }} />}
+                {d.ai && !d.ai.portret && (d.ai.kracht.length > 0 || d.ai.letOp.length > 0) && <AiNoot style={{ margin: 0 }} />}
               </div>
             </div>
           ) : (
@@ -876,7 +876,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
               ))}
             </div>
           )}
-          {d.ai && d.ai.inzichten.length > 0 && <AiNoot naam={d.ai.naam} style={{ marginBottom: 28 }} />}
+          {d.ai && d.ai.inzichten.length > 0 && <AiNoot style={{ marginBottom: 28 }} />}
           <div className={s.grid3}>
             {d.advies.map((a, i) => (
               <div key={a.title} className={s.card}>
@@ -942,12 +942,12 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
               <h2 className={s.h2} style={{ color: "#fff" }}>Samen verder</h2>
               <p className={s.lead} style={{ fontWeight: 600 }}>
                 Dit profiel groeit mee. Pas je stappen aan wanneer je wilt
-                {d.digitaleCoach ? `, praat verder met ${d.digitaleCoach}` : ""}
+                {d.digitaleCoach ? ", praat verder met de AI-coach" : ""}
                 {d.coachName ? ` of plan een gesprek met ${d.coachName}` : " of plan een gesprek met je coach"}.
               </p>
             </div>
             <div className={s.row}>
-              {d.digitaleCoach && <Link href="/portal/digitale-coach" className={cx(s.btn, s.btnDark)}>Praat met {d.digitaleCoach} →</Link>}
+              {d.digitaleCoach && <Link href="/portal/digitale-coach" className={cx(s.btn, s.btnDark)}>Praat met de AI-coach →</Link>}
               <Link href="/portal/coach" className={cx(s.btn, s.btnYellow)}>Mijn coach →</Link>
               <a href="/mijn-profiel/pdf?welzijn=1" className={s.btn}>Download als PDF</a>
             </div>

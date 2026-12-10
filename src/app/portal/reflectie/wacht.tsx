@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 /** Ververst de pagina tot de terugkoppeling van de digitale coach klaar is (hooguit twee minuten). */
-export function WachtOpAnalyse({ naam }: { naam: string }) {
+export function WachtOpAnalyse() {
   const router = useRouter();
   const [rondes, setRondes] = useState(0);
   useEffect(() => {
@@ -20,7 +20,7 @@ export function WachtOpAnalyse({ naam }: { naam: string }) {
       {rondes < 40 ? (
         <>
           <span className="size-3 animate-ping rounded-full bg-brand-500" aria-hidden />
-          {naam} leest je reflectie en schrijft een terugkoppeling. Dat duurt meestal minder dan een halve minuut.
+          De AI-coach leest je reflectie en schrijft een terugkoppeling. Dat duurt meestal minder dan een halve minuut.
         </>
       ) : (
         <>De terugkoppeling duurt langer dan normaal. Kom straks nog eens terug.</>

@@ -30,16 +30,16 @@ export default async function DigitaleCoachPage() {
         <PageTitle
           eyebrow="Coaching"
           title={naam}
-          intro={`${naam} is een digitale coach die altijd voor je klaarstaat. Hij kent je profiel, stelt goede vragen en helpt je van inzicht naar actie. Voor de grote gesprekken blijft je eigen coach er.`}
+          intro={`De AI-coach van Energiek Ondernemen staat altijd voor je klaar. Hij kent je profiel, stelt goede vragen en helpt je van inzicht naar actie. Voor de grote gesprekken blijft je eigen coach er.`}
         />
         <Card className="max-w-3xl">
           <h2 className="text-xl font-bold">Voordat je begint</h2>
           <ul className="mt-4 space-y-3 text-ink-soft">
             <li>
-              <strong className="text-ink">Het is AI, geen mens.</strong> {naam} werkt met het taalmodel Claude van Anthropic. Antwoorden kunnen onvolledig of onjuist zijn. Het is geen medisch, psychologisch, juridisch of financieel advies.
+              <strong className="text-ink">Het is AI, geen mens.</strong> De AI-coach werkt met het taalmodel Claude van Anthropic. Antwoorden kunnen onvolledig of onjuist zijn. Het is geen medisch, psychologisch, juridisch of financieel advies.
             </li>
             <li>
-              <strong className="text-ink">Wat er wordt gedeeld.</strong> Om je persoonlijk te helpen krijgt {naam} je voornaam, je antwoorden en uitkomsten uit de analyse, je doelen, je actieplan en je reflecties (om je een persoonlijke terugkoppeling te geven, mee te schrijven aan je teksten en op verzoek je profielpagina persoonlijker te maken). Ook de schrijfhulp van je coach mag ze dan gebruiken. Niet: je e-mailadres, gezondheidsgegevens, het privédeel van je drieluik en berichten van je coach.
+              <strong className="text-ink">Wat er wordt gedeeld.</strong> Om je persoonlijk te helpen krijgt de AI-coach je voornaam, je antwoorden en uitkomsten uit de analyse, je doelen, je actieplan en je reflecties (om je een persoonlijke terugkoppeling te geven, mee te schrijven aan je teksten en op verzoek je profielpagina persoonlijker te maken). Ook de schrijfhulp van je coach mag ze dan gebruiken. Niet: je e-mailadres, gezondheidsgegevens, het privédeel van je drieluik en berichten van je coach.
             </li>
             <li>
               <strong className="text-ink">Hoe het wordt verwerkt.</strong> Je berichten gaan naar Anthropic om een antwoord te maken. Anthropic gebruikt ze niet om modellen te trainen. Je gesprek wordt versleuteld bij ons opgeslagen. Je coach leest het niet mee.
@@ -72,12 +72,12 @@ export default async function DigitaleCoachPage() {
         </div>
       </PageTitle>
       {!aiLive() && (
-        <Notice>Demo: {naam} antwoordt hier met vooraf geschreven voorbeelden, niet met echte AI. Probeer vragen over energie, je team, geld of je doelen, of vraag om een actie.</Notice>
+        <Notice>Demo: de AI-coach antwoordt hier met vooraf geschreven voorbeelden, niet met echte AI. Probeer vragen over energie, je team, geld of je doelen, of vraag om een actie.</Notice>
       )}
       <CoachChat key={conversation[0]?.id ?? "nieuw"} name={naam} initial={conversation} firstName={firstName} />
       <div className="mt-4 flex flex-col justify-between gap-3 text-sm text-ink-soft sm:flex-row">
         <p>
-          {naam} is AI en kan zich vergissen. Liever een mens? <Link href="/portal/coach" className="underline">Neem contact op met je coach</Link>.
+          De AI-coach kan zich vergissen. Liever een mens? <Link href="/portal/coach" className="underline">Neem contact op met je coach</Link>.
         </p>
         <form action={revokeAiConsent}>
           <button className="underline">Toestemming intrekken en gesprek wissen</button>

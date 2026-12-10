@@ -47,7 +47,7 @@ function zetWaarde(el: Veldje, tekst: string) {
  * de AI gebruikt daarnaast wat de ondernemer eerder invulde. Er wordt niets opgeslagen tot de schrijver zelf opslaat.
  */
 export function Schrijfhulp({ veld, target, value, onApply, onderwerp = "", onderwerpVeld, ondernemerId, profielGedeeld = true, invoerHint }: Props) {
-  const { status, naam } = useContext(Ctx);
+  const { status } = useContext(Ctx);
   const [open, setOpen] = useState(false);
   const [invoer, setInvoer] = useState("");
   const [voorstel, setVoorstel] = useState("");
@@ -63,7 +63,7 @@ export function Schrijfhulp({ veld, target, value, onApply, onderwerp = "", onde
     return (
       <p className="mt-1.5 text-right text-xs">
         <Link href="/portal/digitale-coach" className="font-semibold text-brand-700 hover:underline">
-          ✨ Laat {naam} meeschrijven
+          ✨ Laat de AI-coach meeschrijven
         </Link>
       </p>
     );
@@ -109,13 +109,13 @@ export function Schrijfhulp({ veld, target, value, onApply, onderwerp = "", onde
       {!open ? (
         <div className="text-right">
           <button type="button" onClick={(e) => openen(e.currentTarget)} className={`${knop} bg-brand-50 text-brand-700 hover:bg-brand-100`} aria-expanded={false} aria-controls={id}>
-            ✨ {coach ? "Help me schrijven" : `Schrijf mee met ${naam}`}
+            ✨ {coach ? "Help me schrijven" : "Schrijf mee met de AI-coach"}
           </button>
         </div>
       ) : (
         <div id={id} className="rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-sm font-semibold text-brand-800">✨ {coach ? "Schrijfhulp" : `${naam} schrijft mee`}</p>
+            <p className="text-sm font-semibold text-brand-800">✨ {coach ? "Schrijfhulp" : "De AI-coach schrijft mee"}</p>
             <button type="button" onClick={() => setOpen(false)} className="text-xs text-ink-soft hover:text-ink" aria-label="Schrijfhulp sluiten">
               Sluiten
             </button>

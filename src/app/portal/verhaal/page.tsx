@@ -5,7 +5,7 @@ import { Schrijfhulp } from "@/components/schrijfhulp";
 import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { requireStep } from "@/lib/auth";
-import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
+import { aiEnabled } from "@/lib/ai/client";
 import { getAssessment } from "@/lib/data";
 import { emptyVerhaal, verhaalVelden, type VerhaalData } from "@/lib/instruments/verdieping";
 import { draftVerhaalAction } from "../digitale-coach/actions";
@@ -31,7 +31,6 @@ export default async function VerhaalPage({ searchParams }: PageProps<"/portal/v
   const sp = await searchParams;
   const saved = await getAssessment<VerhaalData>(user.id, "verhaal");
   const data = { ...emptyVerhaal, ...saved?.data };
-  const { naam } = await getCoachConfig();
   const canDraft = aiEnabled(user) && !!user.aiConsentAt;
 
   return (
@@ -52,7 +51,7 @@ export default async function VerhaalPage({ searchParams }: PageProps<"/portal/v
       )}
       {sp.concept === "1" && (
         <div className="mb-6">
-          <Notice tone="success">{naam} heeft de lege velden ingevuld. Lees het rustig door en maak het helemaal van jezelf. Vergeet niet op te slaan.</Notice>
+          <Notice tone="success">De AI-coach heeft de lege velden ingevuld. Lees het rustig door en maak het helemaal van jezelf. Vergeet niet op te slaan.</Notice>
         </div>
       )}
       {sp.concept === "mislukt" && (
@@ -64,7 +63,7 @@ export default async function VerhaalPage({ searchParams }: PageProps<"/portal/v
         <Card className="mb-6 !p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-ink-soft">
-              <strong className="text-ink">Hulp nodig bij het schrijven?</strong> {naam} maakt een eerste versie op basis van je analyse. Velden die je al hebt opgeslagen blijven staan.
+              <strong className="text-ink">Hulp nodig bij het schrijven?</strong> De AI-coach maakt een eerste versie op basis van je analyse. Velden die je al hebt opgeslagen blijven staan.
             </p>
             {canDraft ? (
               <form action={draftVerhaalAction}>
