@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Field, SubmitButton } from "@/components/forms";
+import { Schrijfhulp } from "@/components/schrijfhulp";
 import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { requireStep } from "@/lib/auth";
@@ -82,7 +83,7 @@ export default async function VerhaalPage({ searchParams }: PageProps<"/portal/v
           <div className="grid gap-5 sm:grid-cols-2">
             {verhaalVelden.map((v) => (
               <div key={v.key} className={v.rows ? "sm:col-span-2" : ""}>
-                <Field label={v.label} hint={v.hint} info={verhaalPlek[v.key]}>
+                <Field label={v.label} hint={v.hint} info={verhaalPlek[v.key]} hulp={<Schrijfhulp veld={`verhaal.${v.key}`} target={v.key} />}>
                   {v.rows ? (
                     <textarea name={v.key} defaultValue={data[v.key]} maxLength={v.max} rows={v.rows + 1} className={inputClass} />
                   ) : (

@@ -86,6 +86,60 @@ export const velden = {
     lengte: "drie tot zes zinnen",
     voorbeeld: "Mijn missie is vakwerk leveren met een team dat zelfstandig werkt, voor klanten die kwaliteit waarderen.",
   },
+  "verhaal.kop1": {
+    wie: "ondernemer",
+    wat: "regel 1 van de grote kop op mijn profielpagina: het begin van hoe ik mezelf omschrijf, eindigend op ‘en’",
+    lengte: "twee of drie woorden, hooguit 30 tekens, zonder punt",
+    voorbeeld: "bouwer en",
+  },
+  "verhaal.kop2": {
+    wie: "ondernemer",
+    wat: "regel 2 van de grote kop op mijn profielpagina, die regel 1 afmaakt",
+    lengte: "één of twee woorden, hooguit 30 tekens, zonder punt",
+    voorbeeld: "verbinder",
+  },
+  "verhaal.kernzin": {
+    wie: "ondernemer",
+    wat: "mijn kernzin: wie ik ben en waar ik voor ga",
+    lengte: "één zin, hooguit 25 woorden",
+    voorbeeld: "Ik maak ruimtes waar mensen graag zijn, met een team dat trots is op zijn vak.",
+  },
+  "verhaal.tegel": {
+    wie: "ondernemer",
+    wat: "mijn tegelwijsheid: mijn drive in een paar woorden",
+    lengte: "hooguit acht woorden, zonder punt",
+    voorbeeld: "Eerst richting dan snelheid",
+  },
+  "verhaal.badge": {
+    wie: "ondernemer",
+    wat: "drie kernwoorden over mij, in hoofdletters, gescheiden door een spatie",
+    lengte: "precies drie woorden, samen hooguit 30 tekens",
+    voorbeeld: "KWALITEIT VRIJHEID FAMILIE",
+  },
+  "verhaal.verleden": {
+    wie: "ondernemer",
+    wat: "waar ik vandaan kom als ondernemer: hoe ik begon en wat mij vormde",
+    lengte: "een korte alinea van twee tot vier zinnen",
+    voorbeeld: "Ik begon twaalf jaar geleden alleen, in een kleine werkplaats. Ik deed alles zelf en leerde vooral door te doen.",
+  },
+  "verhaal.nu": {
+    wie: "ondernemer",
+    wat: "waar ik nu sta als ondernemer en welke keuze ik nu maak",
+    lengte: "een korte alinea van twee tot vier zinnen",
+    voorbeeld: "Mijn bedrijf groeit en ik heb een team van zeven mensen. Ik kies er nu voor om los te laten.",
+  },
+  "verhaal.toekomst": {
+    wie: "ondernemer",
+    wat: "waar ik naartoe wil: hoe het eruitziet als het goed gaat",
+    lengte: "een korte alinea van twee tot vier zinnen",
+    voorbeeld: "Over drie jaar ontwerp en stuur ik. Mijn team bouwt zelfstandig topwerk.",
+  },
+  "verhaal.les": {
+    wie: "ondernemer",
+    wat: "het belangrijkste inzicht uit mijn traject, als citaat",
+    lengte: "één korte zin",
+    voorbeeld: "Rust is ook werk.",
+  },
   "reflectie.focus": {
     wie: "ondernemer",
     wat: "waar ik me de komende maand op richt: één of twee concrete dingen",
@@ -206,6 +260,11 @@ export function schrijfMeeDemo(vraag: SchrijfVraag): string {
     return vraag.modus === "korter" ? zinnen.slice(0, Math.max(1, Math.ceil(zinnen.length / 2))).join(" ") : vraag.huidig.trim();
   }
   if (!woorden.length) return v.voorbeeld;
+  // Korte velden: geen hele zin, maar iets dat in het veld past.
+  if (vraag.veld === "verhaal.badge") return woorden.join(" ").split(/\s+/).slice(0, 3).join(" ").toUpperCase().slice(0, 30);
+  if (vraag.veld === "verhaal.tegel") return (woorden[0].charAt(0).toUpperCase() + woorden.slice(0, 2).join(" en ").slice(1)).slice(0, 80);
+  if (vraag.veld === "verhaal.kop1") return `${woorden[0].toLowerCase()} en`.slice(0, 30);
+  if (vraag.veld === "verhaal.kop2") return (woorden[1] ?? woorden[0]).toLowerCase().slice(0, 30);
   const lijst = woorden.length > 1 ? `${woorden.slice(0, -1).join(", ")} en ${woorden.at(-1)}` : woorden[0];
   return v.wie === "coach"
     ? `Wat ik zie: ${lijst}. ${v.voorbeeld}`

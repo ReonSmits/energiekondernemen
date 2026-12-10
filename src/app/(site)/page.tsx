@@ -259,7 +259,7 @@ function OnlineOmgeving() {
     { src: "/images/portal/profiel-hero.webp", title: "Jouw persoonlijke profielpagina", text: "Alles wat je ontdekt op één mooie pagina. Te bewaren als PDF en te delen met wie jij wilt.", alt: "Voorbeeld van een persoonlijke profielpagina" },
     { src: "/images/portal/profiel-coachadvies.webp", title: "Advies van je coach", text: "Je coach schrijft persoonlijk advies voor je, dat op je profielpagina komt te staan.", alt: "Voorbeeld van het advies van de coach op de profielpagina" },
     { src: "/images/portal/feedback-status.webp", title: "360° feedback", text: "Zie wie er al heeft gereageerd. Herinneringen gaan vanzelf.", alt: "Voorbeeld van het overzicht van uitnodigingen voor de 360° feedback" },
-    { src: "/images/portal/digitale-coach.webp", title: "Digitale Norman", text: "Vastgelopen tussen twee gesprekken? Je digitale coach denkt mee, ook ’s avonds.", alt: "Voorbeeld van een gesprek met de digitale coach" },
+    { src: "/images/portal/digitale-coach.webp", title: "AI Energiek Ondernemen coach", text: "Vastgelopen tussen twee gesprekken? Je digitale coach denkt mee, ook ’s avonds.", alt: "Voorbeeld van een gesprek met de digitale coach" },
   ];
   return (
     <section className="py-20 sm:py-28">

@@ -9,6 +9,7 @@ const hasLogo = process.env.NEXT_PUBLIC_LOGO === "1";
 import { site } from "@/lib/site";
 import s from "./profiel-site.module.css";
 import type { ProfielSiteData } from "./types";
+import { DrieluikPanorama, FaseStepper, Mijlpalen } from "./wauw";
 
 type SetStatus = (id: string, status: "open" | "bezig" | "klaar") => Promise<void>;
 
@@ -365,54 +366,6 @@ function Ikigai({ d, pdf }: { d: NonNullable<ProfielSiteData["ikigai"]>; pdf?: b
   );
 }
 
-// ---------- Drieluik ----------
-function Drieluik({ d, pdf }: { d: NonNullable<ProfielSiteData["drieluik"]>; pdf?: boolean }) {
-  const heeftPrive = drieluikKolommen.some((k) => d.prive[k.key].tekst);
-  const [mode, setMode] = useState<"zakelijk" | "prive">("zakelijk");
-  if (pdf) {
-    return (
-      <div style={{ display: "grid", gap: 28 }}>
-        {(heeftPrive ? (["zakelijk", "prive"] as const) : (["zakelijk"] as const)).map((m) => (
-          <div key={m}>
-            {heeftPrive && <p className={s.disp} style={{ fontSize: 18, margin: "0 0 12px" }}>{m === "zakelijk" ? "Zakelijk" : "Privé"}</p>}
-            <div className={s.grid3}>
-              {drieluikKolommen.map((k, i) => (
-                <div key={k.key} className={s.card}>
-                  <span className={s.tag} style={{ ...kleur(i), alignSelf: "flex-start" }}>{k.label}</span>
-                  {d[m][k.key].beelden && <p style={{ margin: 0, fontSize: 14, fontWeight: 700, opacity: 0.7 }}>{d[m][k.key].beelden}</p>}
-                  <p style={{ margin: 0 }}>{d[m][k.key].tekst || "Nog niet ingevuld."}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  return (
-    <>
-      {heeftPrive && (
-        <div className={cx(s.row, s.noPrint)} style={{ marginBottom: 24 }}>
-          <button className={s.pill} aria-pressed={mode === "zakelijk"} onClick={() => setMode("zakelijk")}>Zakelijk</button>
-          <button className={s.pill} aria-pressed={mode === "prive"} onClick={() => setMode("prive")}>Privé</button>
-        </div>
-      )}
-      <div className={s.grid3}>
-        {drieluikKolommen.map((k, i) => {
-          const vak = d[mode][k.key];
-          return (
-            <div key={k.key} className={s.card}>
-              <span className={s.tag} style={{ ...kleur(i), alignSelf: "flex-start" }}>{k.label}</span>
-              {vak.beelden && <p style={{ margin: 0, fontSize: 14, fontWeight: 700, opacity: 0.7 }}>{vak.beelden}</p>}
-              <p style={{ margin: 0 }}>{vak.tekst || "Nog niet ingevuld."}</p>
-            </div>
-          );
-        })}
-      </div>
-    </>
-  );
-}
-
 // ---------- Actieplan ----------
 function Actieplan({ d, setStatus }: { d: ProfielSiteData; setStatus: SetStatus }) {
   const doelen = d.doelen!;
@@ -504,6 +457,8 @@ function Actieplan({ d, setStatus }: { d: ProfielSiteData; setStatus: SetStatus 
   );
 }
 
+const FASE_IN_PAD = ["start", "groei", "stabiel"];
+
 // ---------- Pagina ----------
 export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: SetStatus }) {
   const ro = d.readOnly;
@@ -529,23 +484,27 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
   return (
     <div className={cx(s.site, d.pdf && s.pdf)}>
       <Hero d={d} show={show} />
+      {d.mijlpalen.stappen > 0 && <Mijlpalen d={d} />}
 
       {show("verhaal") && (
         <Section id="verhaal" num={num()} title="Mijn verhaal">
           {d.verhaal && (d.verhaal.verleden || d.verhaal.nu || d.verhaal.toekomst) ? (
-            <div className={s.grid3}>
+            <div className={cx(s.grid3, s.tijdlijn)}>
               {[
                 ["Waar ik vandaan kom", d.verhaal.verleden],
                 ["Waar ik nu sta", d.verhaal.nu],
                 ["Waar ik naartoe wil", d.verhaal.toekomst],
-              ].map(([t, body], i) =>
-                body ? (
-                  <div key={t}>
-                    <p className={s.disp} style={{ fontSize: 18, color: ["var(--oranje)", "var(--rood)", "var(--steen)"][i], margin: "0 0 8px" }}>{t}</p>
+              ].map(([t, body], i) => {
+                const kleur = ["var(--oranje)", "var(--rood)", "var(--steen)"][i];
+                return body ? (
+                  <div key={t} className={s.tijdlijnStap}>
+                    <span className={s.tijdlijnPunt} data-nu={i === 1 || undefined} style={{ "--kleur": kleur } as React.CSSProperties} aria-hidden />
+                    {i === 1 && <span className={s.tijdlijnNu} aria-hidden>nu</span>}
+                    <p className={s.disp} style={{ fontSize: 18, color: kleur, margin: "0 0 8px" }}>{t}</p>
                     <p style={{ margin: 0 }}>{body}</p>
                   </div>
-                ) : null,
-              )}
+                ) : null;
+              })}
             </div>
           ) : (
             <Empty readOnly={ro} text="Schrijf je verhaal in een paar alinea's. De digitale coach kan je helpen met een eerste versie." href="/portal/verhaal" cta="Schrijf mijn verhaal" />
@@ -557,13 +516,28 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
         <Section id="bedrijf" num={num()} title="Mijn bedrijf en mijn ambitie" className={s.white}>
           {d.bedrijf ? (
             <div className={s.grid2} style={{ alignItems: "start" }}>
+              <div>
+                {(d.bedrijf.jaren || d.bedrijf.medewerkers) && (
+                  <div className={s.statTegels}>
+                    {d.bedrijf.jaren && (
+                      <div className={s.statTegel}>
+                        <b>{d.bedrijf.jaren}</b>
+                        <span>jaar ondernemer</span>
+                      </div>
+                    )}
+                    {d.bedrijf.medewerkers && (
+                      <div className={s.statTegel}>
+                        <b>{d.bedrijf.medewerkers.startsWith("Geen") ? "Solo" : d.bedrijf.medewerkers}</b>
+                        <span>{d.bedrijf.medewerkers.startsWith("Geen") ? "ik werk alleen" : "medewerkers"}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
               <dl className={s.facts}>
                 {[
                   ["Bedrijf", d.bedrijf.naam],
                   ["Branche", d.bedrijf.sector],
-                  ["Ondernemer sinds", d.bedrijf.jaren ? `${d.bedrijf.jaren} jaar` : ""],
-                  ["Medewerkers", d.bedrijf.medewerkers],
-                  ["Fase", d.bedrijf.fase],
+                  ["Fase", FASE_IN_PAD.includes(d.bedrijf.faseKey) ? "" : d.bedrijf.fase],
                 ]
                   .filter(([, v]) => v)
                   .map(([k, v]) => (
@@ -573,6 +547,13 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
                     </div>
                   ))}
               </dl>
+                {FASE_IN_PAD.includes(d.bedrijf.faseKey) && (
+                  <div style={{ marginTop: 22 }}>
+                    <p className={s.disp} style={{ fontSize: 14, margin: 0, opacity: 0.7 }}>Fase van mijn bedrijf</p>
+                    <FaseStepper fase={d.bedrijf.faseKey} />
+                  </div>
+                )}
+              </div>
               {d.bedrijf.ambitie && (
                 <div className={s.card} style={{ background: "var(--geel)" }}>
                   <p className={s.disp} style={{ fontSize: 15, margin: 0 }}>Waar ik over drie jaar wil staan</p>
@@ -798,7 +779,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
 
       {show("drieluik") && (
         <Section id="drieluik" num={num()} title="Mijn drieluik" intro="Verleden, heden en toekomst.">
-          {d.drieluik ? <Drieluik d={d.drieluik} pdf={d.pdf} /> : <Empty readOnly={ro} text="Maak je drieluik: verleden, heden en toekomst." href="/portal/drieluik" cta="Naar het drieluik" />}
+          {d.drieluik ? <DrieluikPanorama d={d.drieluik} pdf={d.pdf} /> : <Empty readOnly={ro} text="Maak je drieluik: verleden, heden en toekomst." href="/portal/drieluik" cta="Naar het drieluik" />}
         </Section>
       )}
 
@@ -978,7 +959,13 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
         <section className={cx(s.band, s.orange, s.pdfPage)}>
           <div className={cx(s.wrap, s.row)} style={{ justifyContent: "space-between", gap: 40, alignItems: "center" }}>
             <div style={{ maxWidth: 660 }}>
-              <p className={s.disp} style={{ fontSize: 15, color: "var(--donker)", marginBottom: 10 }}>Energiek Ondernemen</p>
+              {d.pdf ? (
+                <div className={s.slotLogo}>
+                  <Logo />
+                </div>
+              ) : (
+                <p className={s.disp} style={{ fontSize: 15, color: "var(--donker)", marginBottom: 10 }}>Energiek Ondernemen</p>
+              )}
               <h2 className={s.h2} style={{ color: "#fff" }}>Ook zo&apos;n profiel van jezelf?</h2>
               <p className={s.lead} style={{ fontWeight: 600 }}>
                 {d.voornaam} maakte dit profiel met de aanpak van Energiek Ondernemen: een landelijk netwerk van

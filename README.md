@@ -19,7 +19,7 @@ De kern blijft de persoonlijke 1-op-1 coaching bij de ondernemer thuis. De onlin
   </tr>
   <tr>
     <td><img src="public/images/portal/coach-deelnemer.webp" alt="Coachomgeving"><br><sub><b>Coachomgeving.</b> Fasen openzetten, advies schrijven, traject afronden.</sub></td>
-    <td><img src="public/images/portal/digitale-coach.webp" alt="Digitale coach"><br><sub><b>Digitale Norman.</b> Denkt mee tussen de gesprekken door.</sub></td>
+    <td><img src="public/images/portal/digitale-coach.webp" alt="Digitale coach"><br><sub><b>AI Energiek Ondernemen coach.</b> Denkt mee tussen de gesprekken door.</sub></td>
   </tr>
   <tr>
     <td><img src="public/images/portal/schrijfhulp.webp" alt="Schrijfhulp bij een tekstveld"><br><sub><b>Schrijfhulp.</b> Steekwoorden erin, een voorstel eruit; voor ondernemer en coach.</sub></td>
@@ -35,7 +35,7 @@ De kern blijft de persoonlijke 1-op-1 coaching bij de ondernemer thuis. De onlin
 2. [De route van de ondernemer](#de-route-van-de-ondernemer)
 3. [De persoonlijke profielpagina](#de-persoonlijke-profielpagina)
 4. [Het advies: van uitkomsten naar actiepunten](#het-advies-van-uitkomsten-naar-actiepunten)
-5. [Digitale coach (Digitale Norman)](#digitale-coach-digitale-norman)
+5. [Digitale coach (AI Energiek Ondernemen coach)](#digitale-coach-ai-energiek-ondernemen-coach)
 6. [360° feedback per e-mail](#360-feedback-per-e-mail)
 7. [Coaches en beheer](#coaches-en-beheer)
 8. [Privacy en beveiliging (AVG)](#privacy-en-beveiliging-avg)
@@ -63,7 +63,7 @@ flowchart LR
     U --> F1
     F1 -- e-mail met persoonlijke link --> FB([360° feedbackgevers<br/>zonder account])
     C{{Coach /coach}} -. zet fasen open,<br/>schrijft advies, berichten .-> P
-    D{{Digitale Norman}} -. denkt mee .-> P
+    D{{AI Energiek Ondernemen coach}} -. denkt mee .-> P
     classDef fase fill:#fff4ec,stroke:#ee7203,color:#241914;
     classDef na fill:#fde68a,stroke:#bd3418,color:#241914;
     class F1,F2,F3 fase;
@@ -121,6 +121,22 @@ Adres: `/mijn-profiel` (achter de login). Componenten: `src/components/profiel-s
 
 De pagina is opgebouwd als een persoonlijke website in de huisstijl van Energiek Ondernemen: warm oranje en rood op donker en crème, met het logo in de kop. De opening toont het persoonlijke *kompas*: een kompasroos met het beeldmerk in het midden, de kernwaarden eronder en het eigen motto, naast een kaart met de ondernemersstijl. Hij vult zich vanzelf naarmate de ondernemer meer stappen doet. Bij een onderdeel dat nog leeg is, staat een knop naar de juiste stap.
 
+Infographics op de pagina (`src/components/profiel-site/wauw.tsx`):
+
+- **Wat ik al heb neergezet**: direct na de opening, met een voortgangsring voor de stappen, tellers die oplopen als ze in beeld komen (feedbackgevers, afgeronde acties, maanden onderweg, energie van eerste naar laatste reflectie) en een medaille per afgeronde fase.
+- **Mijn verhaal** als tijdlijn, met een pulserend ‘nu’.
+- **Mijn bedrijf** met grote cijfers en een fasebalk (start, groei, stabiel).
+- **Mijn drieluik** als echt drieluik: één panorama van nacht via dag naar zonsopkomst, met een weg, groeiende bomen en een vlag op de top, verdeeld over drie scharnierende panelen. De eigen ‘beelden’ zweven als woorden in het plaatje; in het middelste paneel staat ‘Hier sta ik nu’.
+
+Animaties staan uit bij ‘minder beweging’ in het systeem en in de PDF. De laatste pagina van de PDF draagt het logo van Energiek Ondernemen.
+
+<table>
+  <tr>
+    <td width="50%"><img src="public/images/portal/profiel-mijlpalen.webp" alt="Wat ik al heb neergezet"><br><sub><b>Mijlpalen.</b> Voortgang, tellers en medailles.</sub></td>
+    <td width="50%"><img src="public/images/portal/profiel-drieluik.webp" alt="Drieluik als panorama"><br><sub><b>Drieluik.</b> Toen, nu en straks als één panorama.</sub></td>
+  </tr>
+</table>
+
 | Onderdeel | Bron |
 |---|---|
 | Kop, kernzin, kompas en stijlkaart | Mijn verhaal en kernwaarden (zonder verhaal: ondernemersstijl en kernwaarden) |
@@ -156,7 +172,7 @@ Een coach kan de pagina van een eigen ondernemer bekijken via de coachomgeving (
 
 De ondernemer zet een advies met één klik in het actieplan. Coaches kunnen de teksten en regels in dit ene bestand aanpassen.
 
-## Digitale coach (Digitale Norman)
+## Digitale coach (AI Energiek Ondernemen coach)
 
 Een AI-coach die in de geest van de coaches van Energiek Ondernemen met de ondernemer meedenkt, ook als de eigen coach er even niet is. Hij werkt met Claude van Anthropic.
 

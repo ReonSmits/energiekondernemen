@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { ProfielSiteData } from "@/components/profiel-site/types";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
 import { getProfielAi, heeftTeksten } from "@/lib/ai/profiel";
+import { getReflections } from "@/lib/reflectie";
 import { getActions, getAssessment, getProgress, getReport, loadVerdieping } from "@/lib/data";
 import { MIN_FEEDBACK } from "@/lib/advice";
 import { getCoachAdvice, hasCoachAdvies } from "@/lib/coach-advice";
@@ -25,7 +26,7 @@ type Options = {
 
 /** Alle gegevens voor de profielpagina van één ondernemer. */
 export async function buildProfielData(subject: User, { readOnly, shared }: Options): Promise<ProfielSiteData> {
-  const [{ input, report }, v, actions, coach, ai, intake, progress, coachAdvice, profielAi] = await Promise.all([
+  const [{ input, report }, v, actions, coach, ai, intake, progress, coachAdvice, profielAi, reflecties] = await Promise.all([
     getReport(subject.id, subject.name),
     loadVerdieping(subject.id),
     getActions(subject.id),
@@ -35,6 +36,7 @@ export async function buildProfielData(subject: User, { readOnly, shared }: Opti
     getProgress(subject.id),
     getCoachAdvice(subject.id),
     subject.aiConsentAt && aiEnabled(subject) ? getProfielAi(subject.id) : Promise.resolve(null),
+    getReflections(subject.id),
   ]);
   // Teksten van de digitale coach: alleen met toestemming en zolang de ondernemer ze niet heeft uitgezet.
   const t = profielAi && !profielAi.uit && heeftTeksten(profielAi.teksten) ? profielAi.teksten : null;
@@ -116,6 +118,7 @@ export async function buildProfielData(subject: User, { readOnly, shared }: Opti
             jaren: i.jarenOndernemer,
             medewerkers: medewerkers[i.medewerkers] ?? "",
             fase: i.fase ? fases[i.fase] : "",
+            faseKey: i.fase ?? "",
             ambitie: i.ambitie,
           }
         : null,
@@ -151,6 +154,26 @@ export async function buildProfielData(subject: User, { readOnly, shared }: Opti
       steps: ph.steps.map((st) => ({ title: st.title, done: state(st.key) === "afgerond" })),
     })),
     completeness: report.completeness,
+    mijlpalen: (() => {
+      const route = phases.filter((ph) => ph.key !== ONGOING_PHASE);
+      const stappen: { key: string }[] = route.flatMap((ph) => [...ph.steps] as { key: string }[]);
+      // Reflecties staan nieuwste eerst.
+      const eerste = reflecties.at(-1);
+      const laatste = reflecties[0];
+      return {
+        stappen: stappen.filter((st) => state(st.key as never) === "afgerond").length,
+        stappenTotaal: stappen.length,
+        fasenKlaar: route.filter((ph) => ([...ph.steps] as { key: string }[]).every((st) => state(st.key as never) === "afgerond")).map((ph) => ph.title),
+        feedback: input.feedback.respondents,
+        acties: actions.filter((a) => a.status === "klaar").length,
+        maanden: Math.max(
+          1,
+          Math.round((Date.now() - Math.min(subject.createdAt.getTime(), eerste?.createdAt.getTime() ?? Infinity)) / (30.4 * 24 * 3600_000)),
+        ),
+        reflecties: reflecties.length,
+        energie: welzijn && eerste && laatste && reflecties.length > 1 ? { van: eerste.energie, naar: laatste.energie } : null,
+      };
+    })(),
     ai: t
       ? {
           naam: ai.naam,

@@ -35,7 +35,7 @@ export type ProfielSiteData = {
   /** Opvallende inzichten uit de totaalanalyse. */
   inzichten: { title: string; text: string }[];
   /** Over de ondernemer en het bedrijf, uit de intake (zonder gezondheidsgegevens). */
-  bedrijf: { naam: string; sector: string; jaren: string; medewerkers: string; fase: string; ambitie: string } | null;
+  bedrijf: { naam: string; sector: string; jaren: string; medewerkers: string; fase: string; faseKey: string; ambitie: string } | null;
   /** 360° feedback. Null als de ondernemer nog geen eigen stijlbeeld heeft. */
   feedback: {
     respondents: number;
@@ -53,6 +53,18 @@ export type ProfielSiteData = {
   /** De route bij Energiek Ondernemen: fasen en stappen met hun status. */
   route: { title: string; text: string; steps: { title: string; done: boolean }[] }[];
   completeness: number;
+  /** Wat de ondernemer al heeft gedaan, voor de band met mijlpalen. */
+  mijlpalen: {
+    stappen: number;
+    stappenTotaal: number;
+    fasenKlaar: string[];
+    feedback: number;
+    acties: number;
+    maanden: number;
+    reflecties: number;
+    /** Energie van de eerste en laatste reflectie; alleen met welzijn. */
+    energie: { van: number; naar: number } | null;
+  };
   /**
    * Persoonlijke teksten van de digitale coach. Ze vullen aan waar de ondernemer zelf niets schreef.
    * Portret en inzichten ontbreken in een gedeelde versie zonder welzijn.
