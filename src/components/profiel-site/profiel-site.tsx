@@ -13,7 +13,7 @@ import type { ProfielSiteData } from "./types";
 type SetStatus = (id: string, status: "open" | "bezig" | "klaar") => Promise<void>;
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
-const kleuren = ["var(--geel)", "var(--rood)", "var(--groen)", "var(--paars)"];
+const kleuren = ["var(--geel)", "var(--rood)", "var(--steen)", "var(--abrikoos)"];
 /** Achtergrond uit de huisstijl met een leesbare tekstkleur erbij. */
 const kleur = (i: number) => ({ background: kleuren[i % 4], color: i % 4 === 1 || i % 4 === 2 ? "#fff" : "var(--donker)" });
 
@@ -207,6 +207,17 @@ function Levenswiel({ d, pdf }: { d: NonNullable<ProfielSiteData["levenswiel"]>;
             );
           })}
         </svg>
+        <div className={s.row} style={{ justifyContent: "center", gap: 18, fontSize: 14, fontWeight: 600, paddingBottom: 6 }}>
+          <span className={s.row} style={{ gap: 6 }}>
+            <svg width="26" height="8" aria-hidden><line x1="1" y1="4" x2="25" y2="4" stroke="var(--donker)" strokeDasharray="4 4" strokeWidth="1.5" opacity="0.6" /></svg> Toen
+          </span>
+          <span className={s.row} style={{ gap: 6 }}>
+            <svg width="26" height="8" aria-hidden><line x1="1" y1="4" x2="25" y2="4" stroke="var(--oranje)" strokeWidth="3" /></svg> {pdf ? "Nu" : fase === "Nu" ? "Nu" : `Schuif: ${fase.toLowerCase()}`}
+          </span>
+          <span className={s.row} style={{ gap: 6 }}>
+            <svg width="26" height="8" aria-hidden><line x1="1" y1="4" x2="25" y2="4" stroke="var(--groen)" strokeDasharray="5 4" strokeWidth="2.5" /></svg> Straks
+          </span>
+        </div>
       </div>
       <div>
         {pdf ? (
@@ -520,7 +531,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
               ].map(([t, body], i) =>
                 body ? (
                   <div key={t}>
-                    <p className={s.disp} style={{ fontSize: 18, color: ["var(--oranje)", "var(--rood)", "var(--groen)"][i], margin: "0 0 8px" }}>{t}</p>
+                    <p className={s.disp} style={{ fontSize: 18, color: ["var(--oranje)", "var(--rood)", "var(--steen)"][i], margin: "0 0 8px" }}>{t}</p>
                     <p style={{ margin: 0 }}>{body}</p>
                   </div>
                 ) : null,
@@ -684,7 +695,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
       )}
 
       {show("levenswiel") && (
-        <Section id="levenswiel" num={num()} title={<>Mijn levenswiel <span style={{ color: "#fff" }}>in beweging</span></>} className={s.teal} intro={d.pdf ? "Toen (stippellijn), nu (oranje) en straks (groen)." : "Schuif van toen via nu naar straks."}>
+        <Section id="levenswiel" num={num()} title={<>Mijn levenswiel <span style={{ color: "#fff" }}>in beweging</span></>} className={s.teal} intro={d.pdf ? "Toen (grijze stippellijn), nu (oranje vlak) en straks (groene stippellijn)." : "Toen (grijze stippellijn), nu (oranje vlak) en straks (groene stippellijn). Schuif van toen via nu naar straks."}>
           {d.levenswiel ? <Levenswiel d={d.levenswiel} pdf={d.pdf} /> : <Empty readOnly={ro} text="Vul je levenswiel in: toen, nu en straks." href="/portal/levenswiel" cta="Naar het levenswiel" />}
         </Section>
       )}

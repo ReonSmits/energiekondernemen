@@ -326,7 +326,7 @@ export const instruments: Instrument[] = [
     short: "Blijf groeien na je traject: tien minuten per maand voor je energie, balans en doelen.",
     body: [
       "Een traject is een begin, geen eindpunt. Na de afronding blijft je online omgeving van jou. In de vierde fase sta je elke maand even stil: hoe energiek voel je je, hoe is je balans, en hoe staan je drie doelen ervoor? Op koers, bijsturen of bereikt.",
-      "Je schrijft op wat goed ging, wat je hebt geleerd en waar je de komende maand op let. Een grafiek laat zien hoe je energie en balans zich ontwikkelen. Als je wilt, krijg je elke maand een herinnering, en je coach kan blijven meekijken, tenzij je dat zelf uitzet.",
+      "Je schrijft op wat goed ging, wat je hebt geleerd en waar je de komende maand op let. Een grafiek laat zien hoe je energie en balans zich ontwikkelen. Je digitale coach leest mee en geeft je advies voor de komende maand. Gaat het even niet goed, dan raadt hij een persoonlijk gesprek aan en vraag je dat met één klik aan bij je eigen coach. Als je wilt, krijg je elke maand een herinnering, en je coach kan blijven meekijken, tenzij je dat zelf uitzet.",
     ],
     benefits: ["Je doelen blijven levend, ook zonder vaste gesprekken", "Je ziet je groei maand na maand", "Je coach blijft betrokken, als jij dat wilt"],
     image: shot("reflectie", "Voorbeeld van de maandelijkse reflectie met cijfers, doelen en een grafiek"),

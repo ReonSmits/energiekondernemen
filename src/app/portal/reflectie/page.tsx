@@ -6,8 +6,12 @@ import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { emptyDoelen, perspectieven, type DoelenData } from "@/lib/instruments/verdieping";
-import { doelStatussen, getReflections } from "@/lib/reflectie";
-import { deleteReflectie, saveReflectie, saveReflectieInstellingen } from "../actions";
+import { doelStatussen, getReflections, type ReflectieAnalyse } from "@/lib/reflectie";
+import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
+import { db, schema } from "@/lib/db";
+import { eq } from "drizzle-orm";
+import { WachtOpAnalyse } from "./wacht";
+import { deleteReflectie, requestCoachTalk, saveReflectie, saveReflectieInstellingen } from "../actions";
 
 export const metadata: Metadata = { title: "Reflectie" };
 
@@ -27,6 +31,9 @@ const denkvragen = [
   "Waar ben je dit jaar het meest trots op?",
 ];
 
+/** Een reflectie van de laatste vijf minuten: de terugkoppeling kan nog onderweg zijn. */
+const isRecent = (d: Date) => Date.now() - d.getTime() < 5 * 60_000;
+
 const datum = (d: Date) => d.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
 
 export default async function ReflectiePage({ searchParams }: PageProps<"/portal/reflectie">) {
@@ -38,8 +45,12 @@ export default async function ReflectiePage({ searchParams }: PageProps<"/portal
   const laatste = reflecties[0];
   const first = user.name.split(" ")[0];
   const denkvraag = denkvragen[new Date().getMonth()];
-  // Twee keer achter elkaar een lage score voor energie: rustig wijzen op hulp.
-  const laagEnergie = reflecties.length >= 1 && reflecties.slice(0, 2).every((r) => r.energie <= 4);
+  const [coachNaam, aiNaam] = await Promise.all([
+    user.coachId ? db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, user.coachId)).then((r) => r[0]?.name ?? null) : null,
+    getCoachConfig().then((c) => c.naam),
+  ]);
+  // Wachten op de digitale coach: alleen bij een reflectie van de laatste paar minuten.
+  const wachten = !!laatste && !laatste.analyse && aiEnabled(user) && !!user.aiConsentAt && isRecent(laatste.createdAt);
 
   return (
     <>
@@ -61,6 +72,34 @@ export default async function ReflectiePage({ searchParams }: PageProps<"/portal
           </Notice>
         </div>
       )}
+      {sp.gesprek && (
+        <div className="mb-6">
+          <Notice tone="success">
+            {sp.gesprek === "al" ? (
+              <>Je hebt vandaag al een gesprek aangevraagd. Je coach neemt contact met je op.</>
+            ) : (
+              <>
+                <strong>Je verzoek is verstuurd.</strong> {coachNaam?.split(" ")[0] ?? "Je coach"} krijgt een mail en neemt contact met je op om een moment te
+                plannen.
+              </>
+            )}
+          </Notice>
+        </div>
+      )}
+      {laatste && (laatste.analyse || wachten) && (
+        <section className="mb-6" aria-labelledby="terugkoppeling">
+          <h2 id="terugkoppeling" className="mb-3 text-xl font-bold">
+            Terugkoppeling op je reflectie van {datum(laatste.createdAt)}
+          </h2>
+          {laatste.analyse ? (
+            <AnalyseKaart analyse={laatste.analyse} coachNaam={coachNaam} />
+          ) : (
+            <Card>
+              <WachtOpAnalyse naam={aiNaam} />
+            </Card>
+          )}
+        </section>
+      )}
       {sp.opgeslagen && (
         <Card className="mb-6 border-emerald-200! bg-emerald-50!">
           <p className="font-bold text-emerald-900">Opgeslagen. Mooi dat je de tijd nam, {first}.</p>
@@ -80,18 +119,6 @@ export default async function ReflectiePage({ searchParams }: PageProps<"/portal
             ))}
           </ul>
         </Card>
-      )}
-      {laagEnergie && !sp.opgeslagen && (
-        <div className="mb-6">
-          <Notice tone="warn">
-            <strong>Je energie was {reflecties.length >= 2 ? "de laatste twee keer" : "de vorige keer"} laag.</strong> Dat mag, en het is goed dat je het
-            opmerkt. Blijft het zo, praat er dan over met iemand: je coach, je partner of je huisarts.{" "}
-            <Link href="/portal/coach" className="font-semibold underline">
-              Neem contact op met je coach
-            </Link>
-            .
-          </Notice>
-        </div>
       )}
       {reflecties.length === 0 && (
         <Card className="mb-6">
@@ -257,6 +284,14 @@ export default async function ReflectiePage({ searchParams }: PageProps<"/portal
                       ))}
                   </p>
                 )}
+                {r.analyse && r !== laatste && (
+                  <div className="mt-4 rounded-2xl bg-paper p-4 text-sm">
+                    <p className="flex items-center gap-2 text-xs font-semibold text-ink-soft">
+                      <SignaalBadge signaal={r.analyse.signaal} /> Terugkoppeling
+                    </p>
+                    <p className="mt-2">{r.analyse.samenvatting}</p>
+                  </div>
+                )}
                 <form action={deleteReflectie.bind(null, r.id)} className="mt-3 text-right">
                   <button className="text-xs text-ink-soft hover:text-red-700">Verwijderen</button>
                 </form>
@@ -326,5 +361,99 @@ function Trend({ data }: { data: { createdAt: Date; energie: number; balans: num
         </span>
       </figcaption>
     </figure>
+  );
+}
+
+const signalen = {
+  goed: { label: "Op koers", className: "bg-emerald-100 text-emerald-800" },
+  "let-op": { label: "Let op", className: "bg-sun-300/50 text-ink" },
+  gesprek: { label: "Tijd voor een gesprek", className: "bg-brand-100 text-brand-800" },
+} as const;
+
+function SignaalBadge({ signaal }: { signaal: ReflectieAnalyse["signaal"] }) {
+  const s = signalen[signaal];
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.className}`}>{s.label}</span>;
+}
+
+/** De terugkoppeling op een reflectie, met advies en zo nodig een gespreksverzoek bij de coach. */
+function AnalyseKaart({ analyse: a, coachNaam }: { analyse: ReflectieAnalyse; coachNaam: string | null }) {
+  const coachVoornaam = coachNaam?.split(" ")[0];
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-brand-600">{a.bron === "ai" ? `${a.coach ?? "Je digitale coach"} leest mee` : "Automatische terugkoppeling"}</p>
+        <SignaalBadge signaal={a.signaal} />
+      </div>
+      <p className="mt-3 text-lg">{a.samenvatting}</p>
+      <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+        {a.sterk && (
+          <div className="rounded-2xl bg-emerald-50 p-4">
+            <dt className="text-xs font-semibold text-emerald-800">Wat goed gaat</dt>
+            <dd className="mt-1 text-sm">{a.sterk}</dd>
+          </div>
+        )}
+        {a.aandacht && (
+          <div className="rounded-2xl bg-sun-300/30 p-4">
+            <dt className="text-xs font-semibold text-ink-soft">Wat aandacht vraagt</dt>
+            <dd className="mt-1 text-sm">{a.aandacht}</dd>
+          </div>
+        )}
+      </dl>
+      {a.adviezen.length > 0 && (
+        <>
+          <h3 className="mt-6 font-bold">Advies voor de komende maand</h3>
+          <ol className="mt-3 grid gap-3 md:grid-cols-3">
+            {a.adviezen.map((ad, i) => (
+              <li key={i} className="rounded-2xl border border-line p-4">
+                <p className="text-xs font-semibold text-ink-soft">Advies {i + 1}</p>
+                <p className="mt-1 font-bold">{ad.titel}</p>
+                <p className="mt-1 text-sm text-ink-soft">{ad.tekst}</p>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      {a.hulp && (
+        <div className="mt-6 rounded-2xl border-2 border-brand-600 bg-brand-50 p-5 text-sm">
+          <p className="font-bold">Het klinkt alsof het zwaar is. Je hoeft dit niet alleen te doen.</p>
+          <p className="mt-1">
+            Praat erover met je huisarts. Denk je aan zelfdoding, bel dan 113 (gratis via 0800-0113) of chat via 113.nl. Dag en nacht bereikbaar.
+          </p>
+        </div>
+      )}
+      {a.signaal === "gesprek" && (
+        <div className="mt-6 rounded-2xl bg-gradient-to-br from-brand-700 to-brand-900 p-5 text-white">
+          <p className="font-bold">Plan een persoonlijk gesprek{coachVoornaam ? ` met ${coachVoornaam}` : " met je coach"}</p>
+          <p className="mt-1 text-sm text-brand-100">{a.gesprekReden}</p>
+          {coachNaam ? (
+            <form action={requestCoachTalk} className="mt-4 space-y-3">
+              <label className="block text-sm">
+                <span className="text-brand-100">Wil je er iets bij zeggen? (mag leeg blijven, je reflectie zelf gaat niet mee)</span>
+                <textarea name="bericht" rows={2} maxLength={1000} className="mt-1 w-full rounded-xl border-0 bg-white/95 p-3 text-ink" />
+              </label>
+              <SubmitButton className="bg-sun-400! text-ink! hover:bg-sun-300!">Vraag {coachVoornaam} om een gesprek</SubmitButton>
+            </form>
+          ) : (
+            <Link href="/contact" className="mt-4 inline-block rounded-full bg-sun-400 px-5 py-2.5 text-sm font-semibold text-ink">
+              Neem contact op met Energiek Ondernemen
+            </Link>
+          )}
+        </div>
+      )}
+      {a.signaal === "let-op" && coachNaam && (
+        <p className="mt-5 text-sm text-ink-soft">
+          Blijft het schuren? Je kunt altijd{" "}
+          <Link href="/portal/coach" className="font-semibold text-brand-700 underline">
+            contact opnemen met {coachVoornaam}
+          </Link>
+          .
+        </p>
+      )}
+      <p className="mt-5 text-xs text-ink-soft">
+        {a.bron === "ai"
+          ? "Deze terugkoppeling is geschreven door de digitale coach (AI). Je eigen coach leest hem niet automatisch mee."
+          : "Deze terugkoppeling is gemaakt op basis van je cijfers en je doelen. Zet de digitale coach aan voor een persoonlijke terugkoppeling."}
+      </p>
+    </Card>
   );
 }

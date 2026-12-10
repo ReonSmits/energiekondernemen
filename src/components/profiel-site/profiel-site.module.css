@@ -6,8 +6,9 @@
   --rood: #dc4d0e;
   --geel: #fbbf3c;
   /* Namen uit de eerste versie; de kleuren volgen nu de huisstijl. */
-  --groen: #bd3418;
-  --paars: #f6913a;
+  --steen: #bd3418;
+  --groen: #2e9b62;
+  --abrikoos: #f6913a;
   --lijn: #ece3da;
   --schaduw: 0 18px 40px -12px rgba(74, 24, 16, 0.22);
   --display: var(--font-jakarta), var(--font-inter), sans-serif;
@@ -50,7 +51,7 @@
 .pill[aria-pressed="true"] { background: var(--donker); color: #fff; }
 .dark .pill { border-color: var(--licht); background: transparent; color: var(--licht); }
 .dark .pill[aria-pressed="true"] { background: var(--geel); color: var(--donker); border-color: var(--geel); }
-.pill:focus-visible, .btn:focus-visible, .site input:focus-visible { outline: 3px solid var(--groen); outline-offset: 3px; }
+.pill:focus-visible, .btn:focus-visible, .site input:focus-visible { outline: 3px solid var(--steen); outline-offset: 3px; }
 
 .card {
   background: #fff; color: var(--donker); border: 1px solid var(--lijn); border-top: 5px solid var(--accent, var(--oranje)); border-radius: 24px;
@@ -96,7 +97,7 @@
 @keyframes kompasZwaai { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 .kompasWaarden { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 2px; padding: 0; }
 .kompasWaarden li {
-  font: 800 11px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--groen);
+  font: 800 11px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--steen);
   background: #fff4ec; border: 1px solid #f6d6bd; border-radius: 999px; padding: 7px 11px;
 }
 .kompasMotto {

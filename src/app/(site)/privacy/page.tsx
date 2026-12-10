@@ -95,7 +95,7 @@ const verwerkingen: { titel: string; voor: string; rows: Row[] }[] = [
     voor: "Ondernemers die hun omgeving gebruiken voor reflectie, ook na hun traject.",
     rows: [
       {
-        wat: "Je reflecties: cijfers voor energie en balans, hoe je doelen ervoor staan en wat je erbij schrijft. Of je een maandelijkse herinnering wilt.",
+        wat: "Je reflecties: cijfers voor energie en balans, hoe je doelen ervoor staan en wat je erbij schrijft, met de terugkoppeling erop. Of je een maandelijkse herinnering wilt. Als je een gesprek aanvraagt, krijgt je coach een mail met alleen wat je er zelf bij schrijft.",
         doel: "Je helpen terug en vooruit te kijken en je groei zichtbaar te maken.",
         grondslag: "De overeenkomst met jou over het gebruik van je omgeving.",
         bewaren:
@@ -108,7 +108,7 @@ const verwerkingen: { titel: string; voor: string; rows: Row[] }[] = [
     voor: "Ondernemers die de digitale coach gebruiken.",
     rows: [
       {
-        wat: "Je berichten, je voornaam en de uitkomsten van je analyse, doelen en actieplan. Niet: je e-mailadres, gezondheidsgegevens, het privédeel van je drieluik of berichten van je coach.",
+        wat: "Je berichten, je voornaam, de uitkomsten van je analyse, doelen en actieplan, en je reflecties voor een persoonlijke terugkoppeling. Niet: je e-mailadres, gezondheidsgegevens, het privédeel van je drieluik of berichten van je coach.",
         doel: "Je persoonlijk laten coachen door een AI-assistent.",
         grondslag: "Je toestemming (art. 6 lid 1 onder a). Je geeft die apart, en kunt hem altijd intrekken.",
         bewaren: "Je gesprek staat versleuteld bij ons tot je je toestemming intrekt, een nieuw gesprek begint of je account verwijdert.",

@@ -1,10 +1,13 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { buildReport } from "@/lib/advice";
+import { aiEnabled } from "@/lib/ai/client";
+import { runReflectieAnalyse } from "@/lib/ai/reflectie";
 import { appUrl, audit, destroySession, requireStep, requireUser } from "@/lib/auth";
 import { decrypt, encrypt, encryptJson, newToken, sha256 } from "@/lib/crypto";
 import { perspectieven } from "@/lib/instruments/verdieping";
@@ -281,9 +284,50 @@ export async function saveReflectie(formData: FormData) {
     if (doelStatussen.some((d) => d.key === v)) doelen[p.key] = v as DoelStatus;
   }
   const data: Reflectie = { ...parsed.data, doelen };
-  await db.insert(schema.reflections).values({ userId: user.id, body: encryptJson(data) });
+  const [row] = await db.insert(schema.reflections).values({ userId: user.id, body: encryptJson(data) }).returning({ id: schema.reflections.id });
+  // Terugkoppeling: met de digitale coach na het antwoord op de achtergrond (de pagina wacht erop), anders direct met de regels.
+  const useAi = aiEnabled(user) && !!user.aiConsentAt;
+  const job = () => runReflectieAnalyse({ id: user.id, name: user.name, useAi }, row.id);
+  if (useAi) after(job);
+  else await job();
   revalidatePath("/portal/reflectie");
   redirect("/portal/reflectie?opgeslagen=1");
+}
+
+/**
+ * De ondernemer vraagt een persoonlijk gesprek aan. De coach krijgt een mail; de reflectie zelf gaat niet mee,
+ * alleen wat de ondernemer er zelf bij schrijft. Hooguit één verzoek per dag.
+ */
+export async function requestCoachTalk(formData: FormData) {
+  const user = await requireUser();
+  if (!user.coachId) redirect("/portal/coach");
+  const [coach] = await db.select().from(schema.users).where(eq(schema.users.id, user.coachId));
+  if (!coach) redirect("/portal/coach");
+  const recent = await db
+    .select({ id: schema.auditLog.id })
+    .from(schema.auditLog)
+    .where(and(eq(schema.auditLog.subjectId, user.id), eq(schema.auditLog.action, "gesprek-aangevraagd"), gt(schema.auditLog.createdAt, new Date(Date.now() - 86_400_000))));
+  if (recent.length) redirect("/portal/reflectie?gesprek=al");
+  const bericht = text(formData.get("bericht")).slice(0, 1000);
+  const first = user.name.split(" ")[0];
+  await db.insert(schema.notes).values({
+    userId: user.id,
+    authorId: user.id,
+    body: encrypt(`Ik wil graag een persoonlijk gesprek.${bericht ? `\n\n${bericht}` : ""}`),
+  });
+  await audit(user.id, user.id, "gesprek-aangevraagd");
+  await sendMail({
+    to: coach.email,
+    subject: `${first} vraagt een persoonlijk gesprek aan`,
+    heading: `${first} wil graag met je praten`,
+    paragraphs: [
+      `${user.name} heeft na een reflectie in de online omgeving een persoonlijk gesprek aangevraagd.`,
+      ...(bericht ? [`${first} schreef erbij: “${bericht}”`] : []),
+      "Neem je contact op om een moment te plannen?",
+    ],
+    button: { label: "Naar de coachomgeving", url: `${appUrl()}/coach/${user.id}` },
+  });
+  redirect("/portal/reflectie?gesprek=1");
 }
 
 export async function deleteReflectie(id: string) {

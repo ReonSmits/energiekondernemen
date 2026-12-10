@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
 import { appUrl } from "./auth";
-import { decryptJson } from "./crypto";
+import { decryptJson, encryptJson } from "./crypto";
 import { db, schema } from "./db";
 import type { Perspectief } from "./instruments/verdieping";
 import { sendMail } from "./mail";
@@ -17,7 +17,32 @@ export type Reflectie = {
   focus: string;
   /** Hoe staan je drie doelen ervoor? */
   doelen: Partial<Record<Perspectief, DoelStatus>>;
+  /** Terugkoppeling op deze reflectie: door de digitale coach, of op basis van vaste regels. */
+  analyse?: ReflectieAnalyse;
 };
+
+export type ReflectieAnalyse = {
+  bron: "ai" | "regels";
+  /** Naam van de digitale coach, bij bron "ai". */
+  coach?: string;
+  samenvatting: string;
+  sterk: string;
+  aandacht: string;
+  adviezen: { titel: string; tekst: string }[];
+  /** goed: op koers; let-op: iets schuurt; gesprek: een persoonlijk gesprek met de coach is verstandig. */
+  signaal: "goed" | "let-op" | "gesprek";
+  gesprekReden: string;
+  /** Signalen van een crisis: verwijzen naar huisarts en 113. */
+  hulp: boolean;
+};
+
+/** De analyse bij een reflectie opslaan (versleuteld, in dezelfde rij). */
+export async function saveAnalyse(userId: string, id: string, analyse: ReflectieAnalyse) {
+  const [row] = await db.select().from(schema.reflections).where(and(eq(schema.reflections.id, id), eq(schema.reflections.userId, userId)));
+  const data = row && decryptJson<Reflectie>(row.body);
+  if (!data) return;
+  await db.update(schema.reflections).set({ body: encryptJson({ ...data, analyse }) }).where(eq(schema.reflections.id, id));
+}
 
 export const doelStatussen = [
   { key: "op-koers", label: "Op koers" },

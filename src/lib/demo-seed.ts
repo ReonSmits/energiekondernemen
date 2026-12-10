@@ -1,11 +1,14 @@
 import "server-only";
 import { inArray, like, or } from "drizzle-orm";
+import { analyseReflectieRegels } from "./ai/reflectie";
+import { DEFAULT_COACH_NAME } from "./ai/prompt";
 import { buildReport } from "./advice";
 import { encrypt, encryptJson, newToken, sha256 } from "./crypto";
 import { loadAnalysis } from "./data";
 import { db, schema } from "./db";
 import type { Module } from "./db/schema";
 import { DEMO_DOMAIN } from "./demo";
+import type { Reflectie, ReflectieAnalyse } from "./reflectie";
 import type { IntakeData } from "./instruments/intake";
 import type { KernwaardenData } from "./instruments/kernwaarden";
 import type { PlanData } from "./instruments/plan";
@@ -445,7 +448,29 @@ export async function resetDemo({ demosite }: { demosite: boolean }) {
       { days: 62, energie: 4, balans: 3, goed: "Eindelijk hulp gevraagd. Het eerste gesprek met Eva gaf meteen lucht.", geleerd: "Dat ik alles zelf wil doen, ook als dat niet hoeft.", focus: "Elke vrijdagavond werkvrij.", doelen: {} },
       { days: 32, energie: 6, balans: 5, goed: "Vier van de vijf vrijdagavonden vrij gehouden. Tim draait mee in de werkvoorbereiding.", geleerd: "Loslaten voelt eng, maar het team pakt het goed op.", focus: "Kantoordag op maandag vastzetten.", doelen: { persoon: "op-koers", ondernemer: "bijsturen", onderneming: "op-koers" } },
       { days: 3, energie: 7, balans: 6, goed: "Kantoordag staat. Twee keer per week gesport.", geleerd: "Met een vaste dag voor de cijfers zie ik eerder waar het misgaat.", focus: "Vacature werkvoorbereider plaatsen en prijzen voor standaardwerk herzien.", doelen: { persoon: "op-koers", ondernemer: "op-koers", onderneming: "bijsturen" } },
-    ].map(({ days, ...data }) => ({ userId: sanne.id, body: encryptJson(data), createdAt: ago(days) })),
+    ].map(({ days, ...data }, i, alle) => {
+      // Terugkoppeling zoals de digitale coach die geeft; de laatste uitgeschreven, de eerdere uit de vaste regels.
+      const analyse: ReflectieAnalyse =
+        i === alle.length - 1
+          ? {
+              bron: "ai",
+              coach: DEFAULT_COACH_NAME,
+              samenvatting:
+                "Je energie is in twee maanden gestegen van 4 naar 7 en je balans van 3 naar 6. De vaste kantoordag en het sporten werken. Je onderneming vraagt nu de meeste aandacht.",
+              sterk: "Je houdt je kantoordag vast en geeft Tim echt ruimte, ook als het spannend voelt.",
+              aandacht: "Je doel voor de onderneming staat op bijsturen, en de vacature ligt nog bij jou.",
+              adviezen: [
+                { titel: "Vacature deze week online", tekst: "Schrijf de vacature op je kantoordag en laat Tim meelezen. Af is beter dan perfect." },
+                { titel: "Eén prijs herzien", tekst: "Begin met het standaardwerk dat je het vaakst doet. Reken het na en pas de prijs aan voor nieuwe klanten." },
+                { titel: "Bescherm je sporttijden", tekst: "Ze geven je zichtbaar energie. Zet ze voor de hele maand in je agenda." },
+              ],
+              signaal: "let-op",
+              gesprekReden: "",
+              hulp: false,
+            }
+          : { ...analyseReflectieRegels(alle[i] as Reflectie, alle[i - 1] as Reflectie | undefined), bron: "ai", coach: DEFAULT_COACH_NAME };
+      return { userId: sanne.id, body: encryptJson({ ...data, analyse }), createdAt: ago(days) };
+    }),
   );
   await adoptAdvice(sanne.id, sanne.name, 2, 1);
   const doelActies = (Object.entries(sanneDoelen) as [string, DoelenData[keyof DoelenData]][]).flatMap(([p, d]) =>
