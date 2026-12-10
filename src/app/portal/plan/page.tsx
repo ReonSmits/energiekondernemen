@@ -7,6 +7,7 @@ import { getAssessment } from "@/lib/data";
 import type { KernwaardenData } from "@/lib/instruments/kernwaarden";
 import { emptyPlan, planSections, type PlanData } from "@/lib/instruments/plan";
 import { savePlan } from "../actions";
+import { Schrijfhulp } from "@/components/schrijfhulp";
 
 export const metadata: Metadata = { title: "Persoonlijk Ondernemers Plan" };
 
@@ -50,6 +51,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/portal/plan
               <span className="mt-1 block text-sm text-ink-soft">{s.hint}</span>
               <textarea name={s.key} defaultValue={data[s.key]} className={`${inputClass} mt-4 min-h-32`} />
             </label>
+            <Schrijfhulp veld="plan.sectie" target={s.key} onderwerp={`${s.title}. ${s.question}`} />
           </Card>
         ))}
         <div className="flex justify-end">

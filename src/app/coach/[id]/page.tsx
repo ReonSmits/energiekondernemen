@@ -14,6 +14,7 @@ import { aanleidingen } from "@/lib/instruments/intake";
 import { addCoachAction, addNote, saveCoachAdvice, setOpenPhases, setTrajectEnded } from "../actions";
 import { phases, stepStates } from "@/lib/steps";
 import { emptyCoachAdvies, getCoachAdvice, hasCoachAdvies } from "@/lib/coach-advice";
+import { Schrijfhulp } from "@/components/schrijfhulp";
 
 export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
   const { id } = await params;
@@ -53,10 +54,15 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
             <Field
               label={`Persoonlijke boodschap aan ${first}`}
               hint="Een paar zinnen in je eigen woorden. Wat wil je meegeven?"
+              hulp={<Schrijfhulp veld="coach.boodschap" target="boodschap" ondernemerId={id} profielGedeeld={!!client.aiConsentAt} />}
             >
               <textarea name="boodschap" defaultValue={advies.boodschap} maxLength={2000} rows={4} className={inputClass} />
             </Field>
-            <Field label={`Wat ik in ${first} zie`} hint="Kwaliteiten en kracht die jij als coach ziet, ook als die zelf ze nog niet ziet.">
+            <Field
+              label={`Wat ik in ${first} zie`}
+              hint="Kwaliteiten en kracht die jij als coach ziet, ook als die zelf ze nog niet ziet."
+              hulp={<Schrijfhulp veld="coach.kracht" target="kracht" ondernemerId={id} profielGedeeld={!!client.aiConsentAt} />}
+            >
               <textarea name="kracht" defaultValue={advies.kracht} maxLength={1500} rows={3} className={inputClass} />
             </Field>
             <div className="grid gap-4 md:grid-cols-3">
@@ -65,6 +71,7 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
                   <p className="text-sm font-semibold">Advies {i + 1}</p>
                   <input name={`titel.${i}`} defaultValue={advies.adviezen[i]?.titel} maxLength={140} placeholder="Kort en concreet" className={`${inputClass} text-sm`} aria-label={`Advies ${i + 1}, titel`} />
                   <textarea name={`tekst.${i}`} defaultValue={advies.adviezen[i]?.tekst} maxLength={1200} rows={4} placeholder="Waarom, en hoe pak je het aan?" className={`${inputClass} text-sm`} aria-label={`Advies ${i + 1}, toelichting`} />
+                  <Schrijfhulp veld="coach.advies" target={`tekst.${i}`} onderwerpVeld={`titel.${i}`} onderwerp="Advies" ondernemerId={id} profielGedeeld={!!client.aiConsentAt} />
                 </div>
               ))}
             </div>
@@ -172,6 +179,7 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
           <p className="mt-1 text-xs text-ink-soft">Zichtbaar voor de ondernemer.</p>
           <form action={addNote.bind(null, id)} className="mt-3 space-y-3">
             <textarea name="body" required className={`${inputClass} min-h-28 text-sm`} />
+            <Schrijfhulp veld="coach.bericht" target="body" ondernemerId={id} profielGedeeld={!!client.aiConsentAt} />
             <label className="flex items-center gap-2 text-xs text-ink-soft">
               <input type="checkbox" name="notify" defaultChecked className="accent-brand-600" /> Stuur een e-mailmelding
             </label>
@@ -195,6 +203,7 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
           <form action={addCoachAction.bind(null, id)} className="mt-3 space-y-3">
             <input name="title" required placeholder="Titel" className={`${inputClass} text-sm`} />
             <textarea name="description" placeholder="Toelichting (optioneel)" className={`${inputClass} min-h-20 text-sm`} />
+            <Schrijfhulp veld="coach.actie" target="description" onderwerpVeld="title" onderwerp="Actie" ondernemerId={id} profielGedeeld={!!client.aiConsentAt} />
             <input name="dueDate" type="date" className={`${inputClass} text-sm`} aria-label="Deadline" />
             <SubmitButton className="w-full py-2! text-sm">Toevoegen</SubmitButton>
           </form>

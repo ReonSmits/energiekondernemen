@@ -7,6 +7,7 @@ import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { drieluikKolommen, emptyDrieluik, type DrieluikData } from "@/lib/instruments/verdieping";
 import { saveDrieluik } from "../verdieping-actions";
+import { Schrijfhulp } from "@/components/schrijfhulp";
 
 export const metadata: Metadata = { title: "Drieluik" };
 
@@ -67,6 +68,12 @@ export default async function DrieluikPage({ searchParams }: PageProps<"/portal/
                     placeholder="Wat betekenen ze voor jou?"
                     className={`${inputClass} mt-2 min-h-28`}
                     aria-label={`${s.label} ${k.label}, betekenis`}
+                  />
+                  <Schrijfhulp
+                    veld="drieluik.tekst"
+                    target={`${s.key}.${k.key}.tekst`}
+                    onderwerp={`${s.label}, ${k.label.toLowerCase()}. ${k.vraag} Beelden`}
+                    onderwerpVeld={`${s.key}.${k.key}.beelden`}
                   />
                 </Card>
               ))}

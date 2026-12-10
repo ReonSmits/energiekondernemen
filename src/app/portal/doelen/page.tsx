@@ -7,6 +7,7 @@ import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { emptyDoelen, perspectieven, smarti, type DoelenData } from "@/lib/instruments/verdieping";
 import { saveDoelen } from "../verdieping-actions";
+import { Schrijfhulp } from "@/components/schrijfhulp";
 
 const perspectiefUitleg = {
   persoon: "Over jezelf: je gezondheid, energie, relaties en hoe je in het leven staat.",
@@ -57,7 +58,11 @@ export default async function DoelenPage({ searchParams }: PageProps<"/portal/do
                 <Field label="Mijn doel" hint="Kort en krachtig." info={doelVoorbeeld[p.key]}>
                   <input name={k("titel")} defaultValue={d.titel} className={inputClass} />
                 </Field>
-                <Field label="Waarom dit doel" info="Wat levert het je op, en waarom nu? Kijk naar je kernwaarden en je levenswiel: past dit doel daarbij?">
+                <Field
+                  label="Waarom dit doel"
+                  info="Wat levert het je op, en waarom nu? Kijk naar je kernwaarden en je levenswiel: past dit doel daarbij?"
+                  hulp={<Schrijfhulp veld="doelen.waarom" target={k("waarom")} onderwerp={`${p.label}, mijn doel`} onderwerpVeld={k("titel")} />}
+                >
                   <input name={k("waarom")} defaultValue={d.waarom} className={inputClass} />
                 </Field>
               </div>

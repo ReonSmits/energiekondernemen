@@ -12,6 +12,7 @@ import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { WachtOpAnalyse } from "./wacht";
 import { deleteReflectie, requestCoachTalk, saveReflectie, saveReflectieInstellingen } from "../actions";
+import { Schrijfhulp } from "@/components/schrijfhulp";
 
 export const metadata: Metadata = { title: "Reflectie" };
 
@@ -193,7 +194,7 @@ export default async function ReflectiePage({ searchParams }: PageProps<"/portal
             <Field label="Wat heb je geleerd?" hint="Over jezelf, je bedrijf of je manier van werken. Wat zou je een volgende keer anders doen?">
               <textarea name="geleerd" rows={3} maxLength={2000} className={inputClass} />
             </Field>
-            <Field label="Waar richt je je de komende maand op?" hint={laatste?.focus ? "Eén of twee dingen. Klein is goed. Heeft je vorige focus gewerkt? Dan mag je hem houden." : "Eén of twee dingen. Klein is goed."}>
+            <Field label="Waar richt je je de komende maand op?" hulp={<Schrijfhulp veld="reflectie.focus" target="focus" />} hint={laatste?.focus ? "Eén of twee dingen. Klein is goed. Heeft je vorige focus gewerkt? Dan mag je hem houden." : "Eén of twee dingen. Klein is goed."}>
               <textarea name="focus" rows={3} maxLength={2000} defaultValue="" className={inputClass} />
             </Field>
             <SubmitButton>Reflectie opslaan</SubmitButton>

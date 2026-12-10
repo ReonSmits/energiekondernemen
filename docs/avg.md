@@ -13,6 +13,7 @@ De website en de omgeving zijn gebouwd volgens privacy by design. Een deel van d
 | Reflecties | Versleuteld, met de terugkoppeling erop; de ondernemer verwijdert elke reflectie zelf; een maandelijkse herinnering alleen als de ondernemer die aanzet. Terugkoppeling door AI alleen met toestemming voor de digitale coach, anders op vaste regels. Een gespreksverzoek stuurt de coach alleen wat de ondernemer er zelf bij schrijft |
 | Gezondheidsgegevens (art. 9) | Alleen na uitdrukkelijke toestemming; intrekken in Privacy en gegevens wist het gegeven direct |
 | Digitale coach | Alleen na aparte toestemming; geen e-mailadres, gezondheidsgegevens of privédrieluik naar de AI |
+| Schrijfhulp | Voor de ondernemer alleen met toestemming voor de digitale coach. De schrijfhulp van de coach stuurt het profiel van de ondernemer alleen mee als de ondernemer toestemming voor AI gaf, anders alleen de voornaam en de steekwoorden van de coach. Voorstellen worden niet opgeslagen tot iemand ze zelf bewaart |
 | Profiel delen | Uit tot de ondernemer het aanzet; zelfgekozen wachtwoord (scrypt); blokkade na 5 foute pogingen; zelf te kiezen wat zichtbaar is; logboek van bekijken |
 | Inzage en overdraagbaarheid | Download van alle gegevens als JSON, inclusief logboek |
 | Verwijdering | Account met alle gegevens verwijderen in Privacy en gegevens |

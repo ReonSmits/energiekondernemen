@@ -184,6 +184,14 @@ Een AI-coach die in de geest van de coaches van Energiek Ondernemen met de onder
 
 **Aanzetten:** zet `ANTHROPIC_API_KEY` in `.env` en herstart. Een sleutel maak je in de Claude Console (platform.claude.com). Zonder sleutel is de digitale coach nergens zichtbaar.
 
+**Schrijfhulp ("Schrijf mee")** (`src/lib/ai/schrijfhulp.ts`, `src/components/schrijfhulp.tsx`)
+
+Bij bijna elk tekstveld dat de ondernemer of de coach zelf schrijft, staat een knop ✨ *Schrijf mee*. Je typt een paar steekwoorden (mag ook leeg) en kiest: eerste versie, verbeter mijn tekst, korter of concreter. De hulp gebruikt wat je eerder invulde als context, net als bij het kompas van de kernwaarden: bij een ikigai-deel de woorden die je koos, bij het kompas de betekenis van je waarden, bij een doel de titel. Het voorstel zet je met één klik in het veld of onder je eigen tekst. Er wordt pas iets bewaard als je zelf opslaat.
+
+- **Ondernemer:** intake, kernwaarden (betekenis, gedrag, kompas), ikigai, drieluik, levenswiel, doelen, ondernemersplan en reflectie. Alleen met toestemming voor de digitale coach; zonder toestemming verwijst de knop daarnaar.
+- **Coach:** boodschap, kracht, adviezen, notities, berichten en acties op de pagina van een ondernemer. Het profiel van de ondernemer gaat alleen mee als die zelf toestemming voor AI gaf; anders schrijft de hulp alleen op basis van de steekwoorden van de coach.
+- Maximaal 60 voorstellen per gebruiker per uur. Zonder API-sleutel geeft de demo een voorbeeldtekst.
+
 **Prompt aanpassen:** log in als beheerder en ga naar Coachomgeving, Beheer, kaart Digitale coach. Gebruik `{{naam}}` voor de naam van de coach. "Standaard herstellen" zet de prompt uit `prompt.ts` terug.
 
 **Privacy:** de ondernemer geeft eerst uitdrukkelijk toestemming en ziet daarbij wat er gedeeld wordt. Niet gedeeld worden het e-mailadres, gezondheidsgegevens, het privédeel van het drieluik en notities van de coach. De coach leest het gesprek niet mee. Wie de toestemming intrekt, wist daarmee ook het gesprek. Het gesprek zit in de gegevensexport.

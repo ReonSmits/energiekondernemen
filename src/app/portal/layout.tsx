@@ -10,6 +10,7 @@ import { isDemo, isDemoUser } from "@/lib/demo";
 import { openPhaseKeys, phases, stepStates } from "@/lib/steps";
 import { StepFrame, type RouteStep } from "@/components/step-guide";
 import { logout } from "./actions";
+import { SchrijfhulpProvider } from "@/components/schrijfhulp";
 
 export const metadata: Metadata = { title: { default: "Mijn omgeving", template: "%s | Mijn omgeving" }, robots: { index: false } };
 
@@ -80,9 +81,11 @@ export default async function PortalLayout({ children }: LayoutProps<"/portal">)
       <main id="inhoud" className="min-w-0 flex-1">
         {isDemoUser(user) && !isDemo() && <DemoAccountStrip />}
         <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:py-12">
-          <StepFrame route={route} coachName={aiEnabled(user) ? coachName : undefined}>
-            {children}
-          </StepFrame>
+          <SchrijfhulpProvider status={aiEnabled(user) ? (user.aiConsentAt ? "aan" : "toestemming") : "uit"} naam={coachName}>
+            <StepFrame route={route} coachName={aiEnabled(user) ? coachName : undefined}>
+              {children}
+            </StepFrame>
+          </SchrijfhulpProvider>
         </div>
         <div className="border-t border-line px-5 py-6 text-sm lg:hidden">
           <Link href="/portal/privacy" className="mr-4 text-ink-soft">

@@ -6,6 +6,7 @@ import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { aanleidingen, emptyIntake, fases, type IntakeData } from "@/lib/instruments/intake";
 import { saveIntake } from "../actions";
+import { Schrijfhulp } from "@/components/schrijfhulp";
 
 export const metadata: Metadata = { title: "Over jou" };
 
@@ -94,18 +95,21 @@ export default async function IntakePage() {
             label="Waar loop je op dit moment het meest tegenaan?"
             hint="Je hoeft geen medische details te delen."
             info="Bijvoorbeeld: ‘Ik ben altijd moe en heb geen overzicht meer over mijn financiën’ of ‘Mijn bedrijf groeit, maar ik kom zelf niet meer aan het vak toe’."
+            hulp={<Schrijfhulp veld="intake.uitdaging" target="uitdaging" />}
           >
             <textarea name="uitdaging" defaultValue={d.uitdaging} className={area} />
           </Field>
           <Field
             label="Waar wil je over drie jaar staan, zakelijk en privé?"
             info="Denk aan een gewone week over drie jaar. Wat doe je, met wie, hoeveel uur, en hoe voel je je? Het mag nog vaag zijn."
+            hulp={<Schrijfhulp veld="intake.ambitie" target="ambitie" />}
           >
             <textarea name="ambitie" defaultValue={d.ambitie} className={area} />
           </Field>
           <Field
             label="Wat wil je bereiken met coaching?"
             info="Wat moet er anders zijn als het traject klaar is? Bijvoorbeeld: ‘weer plezier in mijn werk’, ‘rust in mijn hoofd’ of ‘een plan voor de komende jaren’."
+            hulp={<Schrijfhulp veld="intake.doelCoaching" target="doelCoaching" />}
           >
             <textarea name="doelCoaching" defaultValue={d.doelCoaching} className={area} />
           </Field>

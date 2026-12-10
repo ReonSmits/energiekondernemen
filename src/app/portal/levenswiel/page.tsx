@@ -8,6 +8,7 @@ import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { emptyLevenswiel, levensgebieden, type LevenswielData } from "@/lib/instruments/verdieping";
 import { saveLevenswiel } from "../verdieping-actions";
+import { Schrijfhulp } from "@/components/schrijfhulp";
 
 export const metadata: Metadata = { title: "Levenswiel" };
 
@@ -59,6 +60,7 @@ export default async function LevenswielPage({ searchParams }: PageProps<"/porta
             </span>
             <textarea name="volgendeStap" defaultValue={data.volgendeStap} className={`${inputClass} mt-3 min-h-24`} />
           </label>
+          <Schrijfhulp veld="levenswiel.volgendeStap" target="volgendeStap" />
         </Card>
         <div className="flex justify-end">
           <SubmitButton>Levenswiel opslaan</SubmitButton>

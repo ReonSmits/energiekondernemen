@@ -7,7 +7,20 @@ import { inputClass } from "./input-class";
 
 export { inputClass };
 
-export function Field({ label, hint, info, children }: { label: string; hint?: string; info?: ReactNode; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  info,
+  hulp,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  info?: ReactNode;
+  /** Bijvoorbeeld de schrijfhulp; staat onder het veld, buiten het label. */
+  hulp?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="relative">
       <label className="block">
@@ -15,6 +28,7 @@ export function Field({ label, hint, info, children }: { label: string; hint?: s
         {children}
         {hint && <span className="mt-1.5 block text-sm text-ink-soft">{hint}</span>}
       </label>
+      {hulp}
       {info && (
         <span className="absolute -top-0.5 right-0">
           <InfoTip label={label}>{info}</InfoTip>

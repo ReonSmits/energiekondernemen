@@ -8,6 +8,7 @@ import { getAssessment } from "@/lib/data";
 import type { KernwaardenData } from "@/lib/instruments/kernwaarden";
 import { emptyIkigai, ikigaiDelen, type IkigaiData } from "@/lib/instruments/verdieping";
 import { saveIkigai } from "../verdieping-actions";
+import { Schrijfhulp } from "@/components/schrijfhulp";
 
 export const metadata: Metadata = { title: "Leiderschap-ikigai" };
 
@@ -57,6 +58,7 @@ export default async function IkigaiPage({ searchParams }: PageProps<"/portal/ik
                   <p className="mb-3 text-sm text-ink-soft">{d.vraag}</p>
                   <textarea name={`${d.key}.tekst`} defaultValue={data.delen[d.key].tekst} className={`${inputClass} min-h-20`} aria-label={`${d.label}, tekst`} />
                   <input name={`${d.key}.woorden`} defaultValue={data.delen[d.key].woorden} placeholder="Steekwoorden, gescheiden door komma's" className={`${inputClass} mt-2`} aria-label={`${d.label}, steekwoorden`} />
+                  <Schrijfhulp veld="ikigai.deel" target={`${d.key}.tekst`} onderwerp={`${d.label}. ${d.vraag}`} onderwerpVeld={`${d.key}.woorden`} />
                 </Card>
               ))}
             </div>
@@ -76,6 +78,7 @@ export default async function IkigaiPage({ searchParams }: PageProps<"/portal/ik
               label="Mijn leiderschapsimpact"
               hint="Welke impact wil jij hebben als ondernemer? Eén of twee zinnen."
               info="Bijvoorbeeld: ‘Ik help mensen in mijn team groeien, zodat ze trots zijn op hun vak en het bedrijf ook zonder mij draait.’"
+              hulp={<Schrijfhulp veld="ikigai.impact" target="impact" />}
             >
               <textarea name="impact" defaultValue={data.impact} className={`${inputClass} min-h-20`} />
             </Field>

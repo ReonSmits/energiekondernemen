@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { saveKernwaarden } from "@/app/portal/actions";
 import { dimensions, MAX_CORE, MIN_CORE, values, type KernwaardenData } from "@/lib/instruments/kernwaarden";
 import { inputClass } from "./forms";
+import { Schrijfhulp } from "./schrijfhulp";
 
 const MIN_SELECT = 8;
 const MAX_SELECT = 20;
@@ -145,6 +146,7 @@ export function KernwaardenWizard({ initial }: { initial: KernwaardenData }) {
                   className={`${inputClass} min-h-24`}
                 />
               </label>
+              <Schrijfhulp veld="kernwaarden.betekenis" value={data.meanings[v]?.betekenis ?? ""} onApply={(x) => setMeaning(v, "betekenis", x)} onderwerp={`De kernwaarde ${v}`} />
               <label className="mt-4 block">
                 <span className="mb-1.5 block text-sm font-semibold">Hoe zie je dat terug in je dagelijks handelen?</span>
                 <textarea
@@ -153,6 +155,12 @@ export function KernwaardenWizard({ initial }: { initial: KernwaardenData }) {
                   className={`${inputClass} min-h-24`}
                 />
               </label>
+              <Schrijfhulp
+                veld="kernwaarden.gedrag"
+                value={data.meanings[v]?.gedrag ?? ""}
+                onApply={(x) => setMeaning(v, "gedrag", x)}
+                onderwerp={`De kernwaarde ${v}${data.meanings[v]?.betekenis ? `, die voor mij betekent: ${data.meanings[v].betekenis}` : ""}`}
+              />
             </div>
           ))}
         </section>
@@ -182,6 +190,14 @@ export function KernwaardenWizard({ initial }: { initial: KernwaardenData }) {
             onChange={(e) => setData((d) => ({ ...d, kompas: e.target.value }))}
             className={`${inputClass} mt-4 min-h-80`}
             placeholder="Ik neem verantwoordelijkheid voor…"
+          />
+          <Schrijfhulp
+            veld="kernwaarden.kompas"
+            value={data.kompas}
+            onApply={(x) => setData((d) => ({ ...d, kompas: x }))}
+            onderwerp={`Mijn kernwaarden en wat ze voor mij betekenen. ${data.core
+              .map((c) => `${c}: ${[data.meanings[c]?.betekenis, data.meanings[c]?.gedrag].filter(Boolean).join(" ")}`)
+              .join(" | ")}`.slice(0, 1500)}
           />
         </section>
       )}
