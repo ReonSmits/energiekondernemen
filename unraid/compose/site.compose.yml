@@ -12,6 +12,8 @@ services:
       APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?vul APP_ENCRYPTION_KEY in}
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-Energiek Ondernemen <noreply@energiekondernemen.nl>}
+      CONTACT_FORM_TO: ${CONTACT_FORM_TO:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_NAME: ${ADMIN_NAME:-}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}

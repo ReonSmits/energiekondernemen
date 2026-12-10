@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { getContact } from "@/lib/contacts";
 import type { Metadata } from "next";
 import { Card, PageTitle } from "@/components/portal-ui";
 import { requireUser } from "@/lib/auth";
@@ -28,7 +29,7 @@ export default async function CoachPage() {
           </div>
         ) : (
           <p className="text-ink-soft">
-            Er is nog geen coach aan je gekoppeld. Neem contact op via {site.contact.phone} of {site.contact.email}.
+            Er is nog geen coach aan je gekoppeld. Neem contact op via {getContact("telefoon")?.label} of {getContact("email")?.label}.
           </p>
         )}
       </Card>

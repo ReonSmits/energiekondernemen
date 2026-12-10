@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getContact } from "@/lib/contacts";
 import { Card, Notice, PageTitle, ProgressRing } from "@/components/portal-ui";
 import { ArrowRight } from "@/components/ui";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
@@ -246,7 +247,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
             </>
           ) : (
             <p className="mt-3 text-sm text-ink-soft">
-              Er is nog geen coach aan je gekoppeld. Wil je kennismaken? Bel 06 - 295 066 57 of mail info@energiekondernemen.nl.
+              Er is nog geen coach aan je gekoppeld. Wil je kennismaken? Bel {getContact("telefoon")?.label} of mail {getContact("email")?.label}.
             </p>
           )}
         </Card>

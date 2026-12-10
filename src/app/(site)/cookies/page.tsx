@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ProtectedContact } from "@/components/protected-contact";
 import Link from "next/link";
 import { Container, PageHero } from "@/components/ui";
 import { site } from "@/lib/site";
@@ -86,11 +87,10 @@ export default function CookiesPage() {
           <section>
             <h2>Vragen?</h2>
             <p>
-              Lees de <Link href="/privacy" className="text-brand-700 underline">privacyverklaring</Link> of mail naar{" "}
-              <a href={`mailto:${site.contact.email}`} className="text-brand-700 underline">
-                {site.contact.email}
-              </a>
-              .
+              Lees de <Link href="/privacy" className="text-brand-700 underline">privacyverklaring</Link>, gebruik het{" "}
+              <Link href="/contact" className="text-brand-700 underline">contactformulier</Link> of mail ons (
+              <ProtectedContact id="email" kind="email" className="text-brand-700 underline" />
+              ).
             </p>
           </section>
         </div>

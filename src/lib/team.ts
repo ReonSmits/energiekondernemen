@@ -5,7 +5,6 @@ export type TeamMember = {
   name: string;
   role: string;
   photo: string;
-  phone?: { label: string; href: string };
   linkedin?: string;
   bio: string[];
 };
@@ -16,7 +15,6 @@ export const team: TeamMember[] = [
     name: "Norman Klarenbeek",
     role: "Oprichter en ondernemerscoach",
     photo: "/images/kernteam/norman-klarenbeek-93.jpg",
-    phone: { label: "06 - 29 50 66 57", href: "+31629506657" },
     linkedin: "https://www.linkedin.com/in/normanklarenbeek",
     bio: [
       "Als ondernemer ben je gewend om beslissingen te nemen, verantwoordelijkheid te dragen en door te gaan. Voor je het weet ben je vooral aan het managen wat er is, in plaats van bouwen aan wat je werkelijk wilt. Tegelijkertijd kunnen twijfel, vermoeidheid of richtingloosheid zich stilletjes aandienen.",

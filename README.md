@@ -66,6 +66,8 @@ De stappen staan op één plek: `src/lib/steps.ts`. Het menu, het dashboard en d
 | | 10. Ondernemersplan | Persoonlijk Ondernemers Plan in zes onderdelen | `src/lib/instruments/plan.ts` |
 | | 11. Mijn verhaal | Kop, kernzin, tegelwijsheid en drie alinea's; de digitale coach kan een eerste versie schrijven | `verdieping.ts` |
 
+**Begeleiding onderweg.** Elke stap begint met een routebalk (stap x van 11) en uitklapbare uitleg: waarom de stap in de aanpak zit, hoe je hem aanpakt, wat hij oplevert en een tip van de coaches. Na afronden volgt een ‘goed gedaan’ met wat het resultaat betekent en de volgende stap. Bij veel vragen staat een i-knopje met uitleg en een voorbeeld. Het dashboard legt de drie fasen uit. Alle teksten staan in `src/lib/guidance.ts`; de onderdelen in `src/components/step-guide.tsx` en `InfoTip` in `src/components/forms.tsx`.
+
 De vragenlijsten zijn eigen instrumenten, gebaseerd op wetenschappelijke literatuur. Er is dus geen licentie nodig. Ze zijn nog niet psychometrisch gevalideerd. De onderbouwing, de bronnen en een validatieplan staan in [`docs/instrumenten.md`](docs/instrumenten.md).
 
 ## De persoonlijke profielpagina
@@ -162,6 +164,7 @@ Een AI-coach die in de geest van de coaches van Energiek Ondernemen met de onder
 - **Bijzondere gegevens:** de aanleiding "arbeidsongeschiktheid" is alleen te kiezen na aparte, uitdrukkelijke toestemming. Die aanleiding gaat nooit naar de digitale coach.
 - **Rechten van de ondernemer:** de eigen gegevens downloaden (JSON) en het account met alle gegevens verwijderen, via Privacy en gegevens.
 - **Geen tracking:** de lettertypes worden zelf gehost en er zijn geen externe scripts.
+- **Contact zonder spam:** e-mailadressen en telefoonnummers staan niet in de HTML of JavaScript van de site (`src/lib/contacts.ts`). Ze verschijnen na een klik, als de browser een kleine rekenopgave heeft opgelost (ALTCHA, proof-of-work op de eigen server, zonder cookies of externe dienst). Het contactformulier op `/contact` gebruikt dezelfde controle, plus een honingpot en een limiet per IP-adres. Het bericht gaat per mail naar de infobox (`CONTACT_FORM_TO`), met de bezoeker als antwoordadres, en wordt niet in de database bewaard.
 - **Nog te regelen door de organisatie:** de privacyverklaring juridisch laten toetsen. Verwerkersovereenkomsten afsluiten met de hosting-, mail- en AI-provider (Anthropic). Een register van verwerkingen en een bewaartermijnbeleid opstellen.
 
 ## Installeren met Docker Compose
@@ -178,6 +181,7 @@ Vul in `.env` minimaal in:
 | `POSTGRES_PASSWORD` | Wachtwoord van de database |
 | `APP_ENCRYPTION_KEY` | Maak met `openssl rand -base64 32`. **Bewaar deze sleutel veilig en apart:** zonder deze sleutel zijn de gegevens niet meer te lezen. |
 | `SMTP_URL`, `MAIL_FROM` | Mailserver, bijvoorbeeld `smtps://gebruiker:wachtwoord@smtp.provider.nl:465` |
+| `CONTACT_FORM_TO`, `CONTACT_EMAIL` | Waar het contactformulier naartoe gaat, en het info-adres dat op de site verschijnt (allebei standaard `info@energiekondernemen.nl`) |
 | `ADMIN_EMAIL`, `ADMIN_NAME` | De eerste beheerder |
 | `ANTHROPIC_API_KEY` | Optioneel: zet de digitale coach aan |
 | `ANTHROPIC_MODEL`, `AI_DAILY_LIMIT`, `AI_FALLBACKS` | Optioneel: model, daglimiet en fallback van de digitale coach |

@@ -1,4 +1,4 @@
-import { site } from "@/lib/site";
+import { ProtectedContact } from "./protected-contact";
 import { ArrowRight, Button, Container } from "./ui";
 
 export function CtaBand() {
@@ -19,9 +19,13 @@ export function CtaBand() {
               <Button href="/contact">
                 Maak kennis <ArrowRight />
               </Button>
-              <Button href={`tel:${site.contact.phoneHref}`} variant="ghost" className="text-white">
-                Bel {site.contact.phone}
-              </Button>
+              <ProtectedContact
+                id="telefoon"
+                kind="phone"
+                label="Toon ons nummer"
+                prefix="Bel "
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-current/20 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-current/5"
+              />
             </div>
           </div>
         </div>

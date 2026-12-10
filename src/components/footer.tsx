@@ -1,11 +1,11 @@
 import Link from "next/link";
+import { ProtectedContact } from "@/components/protected-contact";
 import type { ReactNode } from "react";
 import { nav, site, themes } from "@/lib/site";
 import { Logo } from "./logo";
 import { Container } from "./ui";
 
 export function Footer() {
-  const { contact } = site;
   return (
     <footer className="bg-ink text-brand-100">
       <Container className="grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -34,13 +34,14 @@ export function Footer() {
         </FooterCol>
         <FooterCol title="Contact">
           <li>
-            <a href={`tel:${contact.phoneHref}`} className="hover:text-white">
-              {contact.phone}
-            </a>
+            <ProtectedContact id="telefoon" kind="phone" label="Toon telefoonnummer" className="text-left hover:text-white" />
           </li>
           <li>
-            <a href={`mailto:${contact.email}`} className="hover:text-white">
-              {contact.email}
+            <ProtectedContact id="email" kind="email" label="Toon e-mailadres" className="text-left hover:text-white" />
+          </li>
+          <li>
+            <a href="/contact" className="hover:text-white">
+              Contactformulier
             </a>
           </li>
         </FooterCol>

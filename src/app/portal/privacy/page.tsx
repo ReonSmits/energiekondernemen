@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getContact } from "@/lib/contacts";
 import Link from "next/link";
 import { inputClass } from "@/components/forms";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
@@ -88,7 +89,7 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/portal/p
           <p className="mt-2 text-sm text-ink-soft">
             Download al je gegevens in een leesbaar bestand (JSON), inclusief het logboek van wie je gegevens heeft ingezien. Dit is je recht op inzage
             en dataportabiliteit. Klopt er iets niet, pas het dan aan in de betreffende stap (recht op rectificatie). Voor bezwaar, beperking of een
-            andere vraag mail je naar {site.contact.email}.
+            andere vraag mail je naar {getContact("email")?.label}.
           </p>
           <a href="/portal/privacy/export" className="mt-4 inline-flex rounded-full border border-line px-5 py-2.5 text-sm font-semibold hover:bg-paper">
             Download mijn gegevens

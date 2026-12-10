@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ProtectedContact } from "@/components/protected-contact";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Container, PageHero } from "@/components/ui";
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   description: "Hoe Energiek Ondernemen omgaat met je persoonsgegevens, en welke rechten je hebt.",
 };
 
-const { legal, contact } = site;
+const { legal } = site;
 
 type Row = { wat: ReactNode; doel: ReactNode; grondslag: ReactNode; bewaren: ReactNode };
 
@@ -28,10 +29,10 @@ const verwerkingen: { titel: string; voor: string; rows: Row[] }[] = [
   },
   {
     titel: "Je neemt contact met ons op",
-    voor: "Iedereen die ons mailt of belt.",
+    voor: "Iedereen die ons mailt, belt of het contactformulier gebruikt.",
     rows: [
       {
-        wat: "Je naam, contactgegevens en wat je ons vertelt.",
+        wat: "Je naam, e-mailadres, en als je die invult je telefoonnummer en bedrijfsnaam, en wat je ons vertelt. Het formulier slaan we niet op in de database: het komt als e-mail binnen in onze mailbox.",
         doel: "Je vraag beantwoorden en een kennismaking plannen.",
         grondslag: "Gerechtvaardigd belang, of het voorbereiden van een overeenkomst met jou (art. 6 lid 1 onder b en f).",
         bewaren: "Tot je vraag is afgehandeld, en maximaal een jaar als er geen traject volgt.",
@@ -159,12 +160,12 @@ export default function PrivacyStatement() {
               )}
               <dt className="font-semibold text-ink">E-mail</dt>
               <dd>
-                <a href={`mailto:${contact.email}`} className="text-brand-700 underline">
-                  {contact.email}
-                </a>
+                <ProtectedContact id="email" kind="email" className="text-brand-700 underline" />
               </dd>
               <dt className="font-semibold text-ink">Telefoon</dt>
-              <dd>{contact.phone}</dd>
+              <dd>
+                <ProtectedContact id="telefoon" kind="phone" className="text-brand-700 underline" />
+              </dd>
             </dl>
             <p className="mt-4">
               Onze ondernemerscoaches werken onder onze verantwoordelijkheid en hebben een geheimhoudingsplicht. Een coach ziet alleen de gegevens
@@ -277,11 +278,9 @@ export default function PrivacyStatement() {
               </li>
             </ul>
             <p className="mt-3">
-              Voor verzoeken die je niet zelf kunt regelen, mail je naar{" "}
-              <a href={`mailto:${contact.email}`} className="text-brand-700 underline">
-                {contact.email}
-              </a>
-              . We reageren binnen een maand. Om te voorkomen dat iemand anders jouw gegevens opvraagt, kunnen we je vragen je identiteit te
+              Voor verzoeken die je niet zelf kunt regelen, mail je naar ons (
+              <ProtectedContact id="email" kind="email" className="text-brand-700 underline" />
+              ) of gebruik je het <Link href="/contact" className="text-brand-700 underline">contactformulier</Link>. We reageren binnen een maand. Om te voorkomen dat iemand anders jouw gegevens opvraagt, kunnen we je vragen je identiteit te
               bevestigen, bijvoorbeeld door te mailen vanaf het adres waarmee je inlogt.
             </p>
           </section>

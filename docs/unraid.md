@@ -86,6 +86,7 @@ Later haal je nieuwe versies op met **Update Stack** (stap 6); dan is de termina
 | `APP_ENCRYPTION_KEY` | de sleutel uit stap 2 |
 | `DB_DATA` | standaard `/mnt/cache/appdata/energiekondernemen/db`. Gebruik een pad op de cache-pool, niet `/mnt/user/...`: Postgres werkt niet goed op de samengevoegde share van het array. |
 | `SMTP_URL`, `MAIL_FROM` | gegevens van je mailprovider |
+| `CONTACT_FORM_TO` | adres waar het contactformulier naartoe gaat; leeg is het info-adres |
 | `ADMIN_EMAIL`, `ADMIN_NAME` | jouw adres en naam |
 | `ANTHROPIC_API_KEY` | optioneel, voor de digitale coach |
 

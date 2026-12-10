@@ -67,12 +67,12 @@ export function InfoTip({ label, children, className = "" }: { label: string; ch
   );
 }
 
-export function SubmitButton({ children, className = "", ...props }: ComponentProps<"button">) {
+export function SubmitButton({ children, className = "", disabled, ...props }: ComponentProps<"button">) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending || disabled}
       className={`inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-6 py-3 font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60 ${className}`}
       {...props}
     >

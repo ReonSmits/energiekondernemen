@@ -9,11 +9,7 @@ export const site = {
   description:
     "Energiek Ondernemen is een landelijk netwerk van ervaren ondernemerscoaches, gespecialiseerd in het begeleiden van ondernemers die in een dip zitten of (gedeeltelijk) arbeidsongeschikt zijn.",
   portalUrl: "/portal",
-  contact: {
-    email: "info@energiekondernemen.nl",
-    phone: "06 - 295 066 57",
-    phoneHref: "+31629506657",
-  },
+  // E-mailadressen en telefoonnummers staan in src/lib/contacts.ts (alleen op de server).
   /** Gegevens voor de privacyverklaring. Lege velden worden niet getoond. */
   legal: {
     entity: "Energiek Ondernemen",

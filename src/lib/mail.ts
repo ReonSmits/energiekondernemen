@@ -21,10 +21,16 @@ type Mail = {
   button?: { label: string; url: string };
   /** De gebruiker namens wie de mail gaat. Een demo-account verstuurt nooit mail. */
   namens?: { email: string };
+  /** Antwoorden gaan naar dit adres, bijvoorbeeld de bezoeker die het contactformulier invulde. */
+  replyTo?: string;
+  /** Weergavenaam van de afzender. Het adres blijft dat van de site, zodat SPF en DMARC kloppen. */
+  fromName?: string;
 };
 
 export async function sendMail(mail: Mail) {
-  const from = process.env.MAIL_FROM ?? `${site.name} <noreply@${site.domain}>`;
+  const baseFrom = process.env.MAIL_FROM ?? `${site.name} <noreply@${site.domain}>`;
+  const fromAddress = baseFrom.match(/<([^>]+)>/)?.[1] ?? baseFrom.trim();
+  const from = mail.fromName ? `"${mail.fromName.replace(/["\\\r\n]/g, "")}" <${fromAddress}>` : baseFrom;
   const text = [mail.heading, "", ...mail.paragraphs, mail.button ? `\n${mail.button.label}: ${mail.button.url}` : ""].join("\n");
   // Demo-accounts versturen nooit mail: bezoekers kunnen elk adres invullen.
   if (isDemo() || isDemoUser({ email: mail.to }) || isDemoUser(mail.namens)) {
@@ -33,10 +39,10 @@ export async function sendMail(mail: Mail) {
   }
   const t = getTransporter();
   if (!t) {
-    console.info(`[mail] (geen SMTP_URL ingesteld) aan ${mail.to}: ${mail.subject}\n${text}`);
+    console.info(`[mail] (geen SMTP_URL ingesteld) aan ${mail.to}${mail.replyTo ? ` (antwoord aan ${mail.replyTo})` : ""}: ${mail.subject}\n${text}`);
     return;
   }
-  await t.sendMail({ from, to: mail.to, subject: mail.subject, text, html: renderHtml(mail) });
+  await t.sendMail({ from, to: mail.to, replyTo: mail.replyTo, subject: mail.subject, text, html: renderHtml(mail) });
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

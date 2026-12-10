@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ProtectedContact } from "@/components/protected-contact";
+import { teamHasPhone } from "@/lib/contacts";
 import { CtaBand } from "@/components/cta";
 import { Photo } from "@/components/photo";
 import { Container, PageHero } from "@/components/ui";
@@ -44,12 +46,16 @@ export default function KernteamPage() {
                       <p key={p.slice(0, 24)}>{p}</p>
                     ))}
                   </div>
-                  {(m.phone || m.linkedin) && (
+                  {(teamHasPhone(m.slug) || m.linkedin) && (
                     <div className="mt-6 flex flex-wrap gap-3 text-sm font-semibold">
-                      {m.phone && (
-                        <a href={`tel:${m.phone.href}`} className="rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-700">
-                          Bel {m.phone.label}
-                        </a>
+                      {teamHasPhone(m.slug) && (
+                        <ProtectedContact
+                          id={`team:${m.slug}`}
+                          kind="phone"
+                          label={`Bel ${m.name.split(" ")[0]}`}
+                          prefix="Bel "
+                          className="rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-700"
+                        />
                       )}
                       {m.linkedin && (
                         <a href={m.linkedin} rel="noopener noreferrer" target="_blank" className="rounded-full border border-line bg-white px-4 py-2 hover:border-brand-200 hover:text-brand-700">
