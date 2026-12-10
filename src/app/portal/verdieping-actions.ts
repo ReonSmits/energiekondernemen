@@ -3,7 +3,7 @@
 import { and, eq, like } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireStep, requireUser } from "@/lib/auth";
 import { saveAssessment } from "@/lib/data";
 import { db, schema } from "@/lib/db";
 import {
@@ -32,7 +32,7 @@ const done = (path: string) => {
 };
 
 export async function saveLevenswiel(f: FormData) {
-  const user = await requireUser();
+  const user = await requireStep("levenswiel");
   const data: LevenswielData = {
     scores: Object.fromEntries(
       levensgebieden.map((g) => [
@@ -47,7 +47,7 @@ export async function saveLevenswiel(f: FormData) {
 }
 
 export async function saveIkigai(f: FormData) {
-  const user = await requireUser();
+  const user = await requireStep("ikigai");
   const data: IkigaiData = {
     delen: Object.fromEntries(
       ikigaiDelen.map((d) => [d.key, { tekst: text(f, `${d.key}.tekst`, 600), woorden: text(f, `${d.key}.woorden`, 80) }]),
@@ -61,7 +61,7 @@ export async function saveIkigai(f: FormData) {
 }
 
 export async function saveDrieluik(f: FormData) {
-  const user = await requireUser();
+  const user = await requireStep("drieluik");
   const deel = (soort: "zakelijk" | "prive") =>
     Object.fromEntries(
       drieluikKolommen.map((k) => [k.key, { beelden: text(f, `${soort}.${k.key}.beelden`, 300), tekst: text(f, `${soort}.${k.key}.tekst`, 900) }]),
@@ -73,7 +73,7 @@ export async function saveDrieluik(f: FormData) {
 }
 
 export async function saveDoelen(f: FormData) {
-  const user = await requireUser();
+  const user = await requireStep("doelen");
   const data = Object.fromEntries(
     perspectieven.map((p) => [
       p.key,
@@ -110,7 +110,7 @@ export async function saveDoelen(f: FormData) {
 }
 
 export async function saveVerhaal(f: FormData) {
-  const user = await requireUser();
+  const user = await requireStep("verhaal");
   const data = Object.fromEntries(verhaalVelden.map((v) => [v.key, text(f, v.key, v.max)])) as VerhaalData;
   const complete = !!(data.kop1 && data.kernzin && data.nu);
   await saveAssessment(user.id, "verhaal", data, complete);

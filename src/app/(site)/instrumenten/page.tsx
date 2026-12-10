@@ -47,8 +47,8 @@ export default function InstrumentenPage() {
           </article>
         ))}
         <div className="flex justify-center pt-6">
-          <Button href="/registreren">
-            Start je analyse <ArrowRight />
+          <Button href="/contact">
+            Maak kennis met een coach <ArrowRight />
           </Button>
         </div>
       </Container>

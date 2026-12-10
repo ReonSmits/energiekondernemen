@@ -15,6 +15,7 @@ export type RouteStep = {
   phaseKey: "analyse" | "verdieping" | "plan";
   minutes: number;
   state?: "afgerond" | "bezig";
+  locked?: boolean;
 };
 
 /**
@@ -122,10 +123,12 @@ function StepGuide({ step }: { step: RouteStep }) {
 function StepNav({ route, current, coachName }: { route: RouteStep[]; current: number; coachName?: string }) {
   const step = route[current];
   const prev = route[current - 1];
-  const next = route[current + 1];
+  const following = route[current + 1];
+  // Een volgende stap in een fase die nog dicht staat, bieden we niet aan.
+  const next = following && !following.locked ? following : undefined;
   const done = step.state === "afgerond";
   // De afronding van de fase tonen we bij de laatste stap van die fase.
-  const lastOfPhase = !next || next.phaseKey !== step.phaseKey;
+  const lastOfPhase = !following || following.phaseKey !== step.phaseKey;
   const phaseDone = done && lastOfPhase && route.filter((s) => s.phaseKey === step.phaseKey).every((s) => s.state === "afgerond");
   const linkClass = "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold";
 
@@ -143,9 +146,16 @@ function StepNav({ route, current, coachName }: { route: RouteStep[]; current: n
                 Volgende stap: {next.title} <ArrowRight />
               </Link>
             ) : (
+              <>
+                {following && (
+                  <p className="w-full text-emerald-50">
+                    De volgende fase, {following.phase}, zet je coach voor je open nadat jullie deze fase hebben besproken.
+                  </p>
+                )}
               <Link href="/mijn-profiel" className={`${linkClass} bg-white text-emerald-900 hover:bg-emerald-50`}>
                 Bekijk je profielpagina <ArrowRight />
               </Link>
+              </>
             )}
             <Link href="/portal" className={`${linkClass} text-white ring-1 ring-white/40 hover:bg-white/10`}>
               Naar je overzicht

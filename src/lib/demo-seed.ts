@@ -376,9 +376,9 @@ export async function resetDemo({ demosite }: { demosite: boolean }) {
   const [sanne, mark, fatima] = await db
     .insert(schema.users)
     .values([
-      { email: `sanne@${DEMO_DOMAIN}`, name: "Sanne de Vries", coachId: coach.id, aiConsentAt: ago(6), ...consent, createdAt: ago(40) },
-      { email: `mark@${DEMO_DOMAIN}`, name: "Mark Jansen", coachId: coach.id, ...consent, createdAt: ago(14) },
-      { email: `fatima@${DEMO_DOMAIN}`, name: "Fatima El Amrani", coachId: coach.id, ...consent, createdAt: ago(2) },
+      { email: `sanne@${DEMO_DOMAIN}`, name: "Sanne de Vries", coachId: coach.id, aiConsentAt: ago(6), ...consent, createdAt: ago(40), openPhases: ["analyse", "verdieping", "plan"] },
+      { email: `mark@${DEMO_DOMAIN}`, name: "Mark Jansen", coachId: coach.id, ...consent, createdAt: ago(14), openPhases: ["analyse", "verdieping"] },
+      { email: `fatima@${DEMO_DOMAIN}`, name: "Fatima El Amrani", coachId: coach.id, ...consent, createdAt: ago(2), openPhases: ["analyse"] },
     ])
     .returning();
 

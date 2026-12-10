@@ -3,7 +3,7 @@ import { Field, SubmitButton, InfoTip } from "@/components/forms";
 import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { ikigaiVoorbeeld } from "@/lib/guidance";
-import { requireUser } from "@/lib/auth";
+import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import type { KernwaardenData } from "@/lib/instruments/kernwaarden";
 import { emptyIkigai, ikigaiDelen, type IkigaiData } from "@/lib/instruments/verdieping";
@@ -12,7 +12,7 @@ import { saveIkigai } from "../verdieping-actions";
 export const metadata: Metadata = { title: "Leiderschap-ikigai" };
 
 export default async function IkigaiPage({ searchParams }: PageProps<"/portal/ikigai">) {
-  const user = await requireUser();
+  const user = await requireStep("ikigai");
   const sp = await searchParams;
   const [saved, kw] = await Promise.all([
     getAssessment<IkigaiData>(user.id, "ikigai"),

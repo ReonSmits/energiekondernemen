@@ -9,8 +9,6 @@ import { db, schema } from "@/lib/db";
 import { demoAccounts, demoAccountsOn, demoCode, demoRoles, isDemo, type DemoRole } from "@/lib/demo";
 import { sendMail } from "@/lib/mail";
 
-const CONSENT_VERSION = "2026-12";
-
 type State = { ok?: string; error?: string } | undefined;
 
 async function sendLoginMail(user: { id: string; name: string; email: string }) {
@@ -44,36 +42,6 @@ export async function requestLogin(_: State, formData: FormData): Promise<State>
   const [user] = await db.select().from(schema.users).where(eq(schema.users.email, email.data));
   if (user) await sendLoginMail(user);
   return { ok: genericOk };
-}
-
-const registerSchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  email: z.email().max(200),
-  consent: z.literal("on"),
-});
-
-export async function register(_: State, formData: FormData): Promise<State> {
-  if (isDemo()) return { error: demoOnly };
-  if (process.env.ALLOW_SIGNUP === "false") return { error: "Aanmelden kan alleen via een uitnodiging van je coach." };
-  const parsed = registerSchema.safeParse({
-    name: formData.get("name"),
-    email: String(formData.get("email") ?? "").trim().toLowerCase(),
-    consent: formData.get("consent"),
-  });
-  if (!parsed.success) return { error: "Vul je naam en e-mailadres in en geef toestemming voor de privacyverklaring." };
-  const { name, email } = parsed.data;
-  const [existing] = await db.select().from(schema.users).where(eq(schema.users.email, email));
-  if (existing) {
-    await sendLoginMail(existing);
-    return { ok: genericOk };
-  }
-  const [user] = await db
-    .insert(schema.users)
-    .values({ name, email, consentVersion: CONSENT_VERSION, consentAt: new Date() })
-    .returning();
-  await audit(user.id, user.id, "account-aangemaakt");
-  await sendLoginMail(user);
-  return { ok: "Je account is aangemaakt. Check je mail voor de inloglink." };
 }
 
 /** Direct inloggen als demo-account: op de demosite met één klik, op de normale site alleen met DEMO_CODE. */

@@ -51,8 +51,8 @@ function Hero() {
             <Button href="/contact">
               Maak vrijblijvend kennis <ArrowRight />
             </Button>
-            <Button href="/registreren" variant="ghost">
-              Start je analyse
+            <Button href="/instrumenten" variant="ghost">
+              Zo werkt de aanpak
             </Button>
           </div>
         </div>

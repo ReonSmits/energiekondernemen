@@ -7,11 +7,12 @@ import { inputClass } from "@/components/input-class";
 import { Card } from "@/components/portal-ui";
 import { ReportView } from "@/components/report-view";
 import { audit, canAccessClient, requireCoach } from "@/lib/auth";
-import { getActions, getAssessment, getNotes, getReport } from "@/lib/data";
+import { getActions, getAssessment, getNotes, getProgress, getReport } from "@/lib/data";
 import { db, schema } from "@/lib/db";
 import type { IntakeData } from "@/lib/instruments/intake";
 import { aanleidingen } from "@/lib/instruments/intake";
-import { addCoachAction, addNote, saveCoachAdvice } from "../actions";
+import { addCoachAction, addNote, saveCoachAdvice, setOpenPhases } from "../actions";
+import { phases, stepStates } from "@/lib/steps";
 import { emptyCoachAdvies, getCoachAdvice, hasCoachAdvies } from "@/lib/coach-advice";
 
 export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
@@ -30,6 +31,7 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
     getCoachAdvice(id),
   ]);
   const advies = saved?.advies ?? emptyCoachAdvies;
+  const { state } = stepStates(await getProgress(id));
   const first = client.name.split(" ")[0];
 
   return (
@@ -83,6 +85,36 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
         >
           Bekijk de persoonlijke profielpagina <span aria-hidden>→</span>
         </Link>
+        {client.role === "ondernemer" && (
+          <Card className="p-5!">
+            <h2 className="font-bold">Fasen van de route</h2>
+            <p className="mt-1 text-xs text-ink-soft">
+              Zet een fase open als jullie de vorige hebben besproken. Alleen open fasen kan {first} invullen.
+            </p>
+            <form action={setOpenPhases.bind(null, id)} className="mt-3 space-y-2">
+              {phases.map((p, i) => {
+                const klaar = p.steps.filter((st) => state(st.key) === "afgerond").length;
+                return (
+                  <label key={p.key} className="flex items-center justify-between gap-3 rounded-xl bg-paper px-3 py-2 text-sm">
+                    <span className="flex items-center gap-2">
+                      <input type="checkbox" name="fase" value={p.key} defaultChecked={client.openPhases.includes(p.key)} className="accent-brand-600" />
+                      <span className="font-semibold">
+                        {i + 1} · {p.title}
+                      </span>
+                    </span>
+                    <span className="text-xs text-ink-soft">
+                      {klaar}/{p.steps.length} klaar
+                    </span>
+                  </label>
+                );
+              })}
+              <label className="flex items-center gap-2 pt-1 text-xs text-ink-soft">
+                <input type="checkbox" name="notify" defaultChecked className="accent-brand-600" /> Mail {first} als er een fase bij komt
+              </label>
+              <SubmitButton className="w-full py-2! text-sm">Opslaan</SubmitButton>
+            </form>
+          </Card>
+        )}
         {intake && (
           <Card className="p-5! text-sm">
             <h2 className="font-bold">Intake</h2>

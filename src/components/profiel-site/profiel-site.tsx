@@ -877,8 +877,8 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
               </p>
             </div>
             <div className={s.row} style={{ flexDirection: "column", alignItems: "stretch", gap: 12, minWidth: 260 }}>
-              <a href={`${site.url}/registreren`} className={cx(s.btn, s.btnDark)}>Zelf ook beginnen →</a>
-              <a href={`${site.url}/contact`} className={cx(s.btn, s.btnYellow)}>Kennismaken met een coach</a>
+              <a href={`${site.url}/contact`} className={cx(s.btn, s.btnDark)}>Kennismaken met een coach →</a>
+              <a href={`${site.url}/instrumenten`} className={cx(s.btn, s.btnYellow)}>Zo werkt de aanpak</a>
               <a href={site.url} className={s.btn} style={{ background: "#fff", borderColor: "#fff", color: "var(--donker)" }}>
                 {site.url.replace("https://", "")}
               </a>

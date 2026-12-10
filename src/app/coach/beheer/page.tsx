@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { updateUser } from "../actions";
 import { InviteUserForm } from "./invite-form";
+import { phases } from "@/lib/steps";
 import { CoachSettingsForm } from "./coach-settings-form";
 import { AI_MODEL, aiEnabled, aiLive, getCoachConfig } from "@/lib/ai/client";
 
@@ -25,7 +26,7 @@ export default async function BeheerPage() {
       <PageTitle eyebrow="Beheer" title="Gebruikers" intro="Nodig ondernemers en coaches uit en koppel ondernemers aan een coach." />
       <Card>
         <h2 className="mb-5 text-lg font-bold">Iemand uitnodigen</h2>
-        <InviteUserForm coaches={coaches} />
+        <InviteUserForm coaches={coaches} phases={phases.map((p) => ({ key: p.key, title: p.title }))} />
       </Card>
       <div className="mt-8 overflow-x-auto rounded-3xl border border-line bg-white">
         <table className="w-full min-w-[640px] text-left text-sm">

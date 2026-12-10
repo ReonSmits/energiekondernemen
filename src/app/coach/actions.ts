@@ -4,11 +4,18 @@ import { eq, inArray } from "drizzle-orm";
 import { setSetting } from "@/lib/ai/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { audit, canAccessClient, createLoginToken, requireAdmin, requireCoach } from "@/lib/auth";
+import { appUrl, audit, canAccessClient, createLoginToken, requireAdmin, requireCoach } from "@/lib/auth";
 import { encrypt, encryptJson } from "@/lib/crypto";
 import type { CoachAdvies } from "@/lib/coach-advice";
 import { db, schema } from "@/lib/db";
 import { sendMail } from "@/lib/mail";
+import { isDemoUser } from "@/lib/demo";
+import { phaseKeys, phases, type PhaseKey } from "@/lib/steps";
+
+function phasesFrom(formData: FormData): PhaseKey[] {
+  const chosen = formData.getAll("fase").map(String);
+  return phaseKeys.filter((k) => chosen.includes(k));
+}
 
 async function guard(clientId: string) {
   const coach = await requireCoach();
@@ -61,23 +68,31 @@ const inviteSchema = z.object({
   coachId: z.string().uuid().or(z.literal("")),
 });
 
+/**
+ * Deelnemers komen alleen binnen via een uitnodiging. Een coach nodigt een ondernemer uit en wordt
+ * daarvan automatisch de coach; een beheerder kan ook coaches en beheerders uitnodigen.
+ */
 export async function inviteUser(_: unknown, formData: FormData) {
-  const admin = await requireAdmin();
+  const inviter = await requireCoach();
+  if (isDemoUser(inviter)) return { error: "Met een demo-account kun je niemand uitnodigen." };
+  const isAdmin = inviter.role === "admin";
   const parsed = inviteSchema.safeParse({
     name: formData.get("name"),
     email: String(formData.get("email") ?? "").trim().toLowerCase(),
-    role: formData.get("role"),
-    coachId: formData.get("coachId") ?? "",
+    role: isAdmin ? formData.get("role") : "ondernemer",
+    coachId: isAdmin ? (formData.get("coachId") ?? "") : inviter.id,
   });
-  if (!parsed.success) return { error: "Controleer naam, e-mailadres en rol." };
+  if (!parsed.success) return { error: "Controleer naam en e-mailadres." };
   const { name, email, role, coachId } = parsed.data;
+  const open = phasesFrom(formData);
+  if (role === "ondernemer" && open.length === 0) return { error: "Zet minstens één fase open." };
   const [exists] = await db.select().from(schema.users).where(eq(schema.users.email, email));
   if (exists) return { error: "Er bestaat al een account met dit e-mailadres." };
   const [user] = await db
     .insert(schema.users)
-    .values({ name, email, role, coachId: coachId || null })
+    .values({ name, email, role, coachId: coachId || null, openPhases: role === "ondernemer" ? open : phaseKeys })
     .returning();
-  await audit(admin.id, user.id, `uitgenodigd-als-${role}`);
+  await audit(inviter.id, user.id, `uitgenodigd-als-${role}`);
   const url = await createLoginToken(user.id);
   await sendMail({
     to: email,
@@ -85,14 +100,41 @@ export async function inviteUser(_: unknown, formData: FormData) {
     heading: `Welkom, ${name}`,
     paragraphs: [
       role === "ondernemer"
-        ? "Er staat een persoonlijke omgeving voor je klaar. Daarin doorloop je de analyse en vind je straks je persoonlijke profiel met advies en actiepunten."
+        ? `${isAdmin ? "Er" : `${inviter.name} heeft voor je`} staat een persoonlijke omgeving voor je klaar${isAdmin ? "" : " gezet"}. Daarin doorloop je de route van Energiek Ondernemen en vind je straks je persoonlijke profiel met advies en actiepunten. Je begint met de fase ${phases.find((p) => p.key === open[0])?.title}; je coach zet de volgende fasen voor je open.`
         : "Er is een account voor je aangemaakt in de coachomgeving van Energiek Ondernemen.",
       "Met de knop hieronder log je direct in. De link is 30 minuten geldig; daarna kun je altijd een nieuwe aanvragen via de inlogpagina.",
     ],
     button: { label: "Naar mijn omgeving", url },
   });
   revalidatePath("/coach/beheer");
-  return { ok: `${name} is uitgenodigd.` };
+  revalidatePath("/coach");
+  return { ok: `${name} is uitgenodigd en krijgt een mail met een inloglink.` };
+}
+
+/** De coach zet fasen van de route open (of weer dicht) voor een ondernemer. */
+export async function setOpenPhases(clientId: string, formData: FormData) {
+  const coach = await guard(clientId);
+  const [client] = await db.select().from(schema.users).where(eq(schema.users.id, clientId));
+  if (!client || client.role !== "ondernemer") return;
+  const open = phasesFrom(formData);
+  if (open.length === 0) return;
+  await db.update(schema.users).set({ openPhases: open }).where(eq(schema.users.id, clientId));
+  await audit(coach.id, clientId, `fasen-open:${open.join(",")}`);
+  const nieuw = phases.filter((p) => open.includes(p.key) && !client.openPhases.includes(p.key));
+  if (nieuw.length && formData.get("notify") === "on") {
+    await sendMail({
+      to: client.email,
+      subject: `${nieuw.length > 1 ? "Fasen" : "Fase"} ${nieuw.map((p) => p.title).join(" en ")} ${nieuw.length > 1 ? "staan" : "staat"} voor je open`,
+      heading: `Hoi ${client.name.split(" ")[0]}, je kunt verder`,
+      paragraphs: [
+        `${coach.name} heeft ${nieuw.length > 1 ? "de fasen" : "de fase"} ${nieuw.map((p) => p.title).join(" en ")} voor je opengezet. Je vindt de nieuwe stappen in je persoonlijke omgeving.`,
+        "Neem er rustig de tijd voor. Veel ondernemers doen een of twee stappen per week.",
+      ],
+      button: { label: "Verder met mijn route", url: `${appUrl()}${nieuw[0].steps[0].href}` },
+    });
+  }
+  revalidatePath(`/coach/${clientId}`);
+  revalidatePath("/coach");
 }
 
 export async function updateUser(userId: string, formData: FormData) {

@@ -28,6 +28,8 @@ export const users = pgTable(
     name: text("name").notNull(),
     role: roleEnum("role").notNull().default("ondernemer"),
     coachId: uuid("coach_id"),
+    /** Fasen van de route die de coach heeft opengezet (analyse, verdieping, plan). */
+    openPhases: text("open_phases").array().notNull().default(sql`ARRAY['analyse']::text[]`),
     consentVersion: text("consent_version"),
     consentAt: timestamp("consent_at", { withTimezone: true }),
     healthConsentAt: timestamp("health_consent_at", { withTimezone: true }),

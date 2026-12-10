@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Field, SubmitButton } from "@/components/forms";
 import { inputClass } from "@/components/input-class";
 import { Card, PageTitle } from "@/components/portal-ui";
-import { requireUser } from "@/lib/auth";
+import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { aanleidingen, emptyIntake, fases, type IntakeData } from "@/lib/instruments/intake";
 import { saveIntake } from "../actions";
@@ -10,7 +10,7 @@ import { saveIntake } from "../actions";
 export const metadata: Metadata = { title: "Over jou" };
 
 export default async function IntakePage() {
-  const user = await requireUser();
+  const user = await requireStep("intake");
   const d = (await getAssessment<IntakeData>(user.id, "intake"))?.data ?? emptyIntake;
   const area = `${inputClass} min-h-28`;
 

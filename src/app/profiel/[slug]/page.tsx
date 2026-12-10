@@ -51,7 +51,7 @@ export default async function GedeeldProfielPage({ params }: PageProps<"/profiel
             <Logo />
           </Link>
           <span className="hidden text-sm text-ink-soft md:block">Gedeeld profiel van {subject.name} · alleen lezen</span>
-          <Link href="/registreren" className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+          <Link href="/contact" className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
             Zelf ook meedoen
           </Link>
         </div>

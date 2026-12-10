@@ -4,7 +4,7 @@ import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { RangeField } from "@/components/range-field";
 import { levensgebiedInfo } from "@/lib/guidance";
-import { requireUser } from "@/lib/auth";
+import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { emptyLevenswiel, levensgebieden, type LevenswielData } from "@/lib/instruments/verdieping";
 import { saveLevenswiel } from "../verdieping-actions";
@@ -12,7 +12,7 @@ import { saveLevenswiel } from "../verdieping-actions";
 export const metadata: Metadata = { title: "Levenswiel" };
 
 export default async function LevenswielPage({ searchParams }: PageProps<"/portal/levenswiel">) {
-  const user = await requireUser();
+  const user = await requireStep("levenswiel");
   const sp = await searchParams;
   const saved = await getAssessment<LevenswielData>(user.id, "levenswiel");
   const data = { ...emptyLevenswiel, ...saved?.data, scores: { ...emptyLevenswiel.scores, ...saved?.data.scores } };

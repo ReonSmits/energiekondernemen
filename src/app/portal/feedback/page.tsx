@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { StyleBars } from "@/components/charts";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { MIN_FEEDBACK } from "@/lib/advice";
-import { requireUser } from "@/lib/auth";
+import { requireStep } from "@/lib/auth";
 import { getAssessment, getFeedbackScores } from "@/lib/data";
 import { db, schema } from "@/lib/db";
 import { scoreScales, type Answers } from "@/lib/instruments/likert";
@@ -26,7 +26,7 @@ const relationLabel: Record<string, string> = {
 };
 
 export default async function FeedbackPage() {
-  const user = await requireUser();
+  const user = await requireStep("feedback");
   const [requests, fb, profiel] = await Promise.all([
     db.select().from(schema.feedbackRequests).where(eq(schema.feedbackRequests.userId, user.id)).orderBy(desc(schema.feedbackRequests.createdAt)),
     getFeedbackScores(user.id),

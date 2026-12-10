@@ -3,7 +3,7 @@ import { SubmitButton, InfoTip } from "@/components/forms";
 import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { drieluikVoorbeeld } from "@/lib/guidance";
-import { requireUser } from "@/lib/auth";
+import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { drieluikKolommen, emptyDrieluik, type DrieluikData } from "@/lib/instruments/verdieping";
 import { saveDrieluik } from "../verdieping-actions";
@@ -16,7 +16,7 @@ const soorten = [
 ] as const;
 
 export default async function DrieluikPage({ searchParams }: PageProps<"/portal/drieluik">) {
-  const user = await requireUser();
+  const user = await requireStep("drieluik");
   const sp = await searchParams;
   const saved = await getAssessment<DrieluikData>(user.id, "drieluik");
   const data: DrieluikData = {

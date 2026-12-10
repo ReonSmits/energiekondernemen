@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { buildReport } from "@/lib/advice";
-import { appUrl, audit, destroySession, requireUser } from "@/lib/auth";
+import { appUrl, audit, destroySession, requireStep, requireUser } from "@/lib/auth";
 import { decrypt, encrypt, newToken, sha256 } from "@/lib/crypto";
 import { getAssessment, loadAnalysis, saveAssessment } from "@/lib/data";
 import { db, schema } from "@/lib/db";
@@ -23,7 +23,7 @@ const text = (v: FormDataEntryValue | null, max = MAX_TEXT) => String(v ?? "").t
 
 // ---------- Intake ----------
 export async function saveIntake(formData: FormData) {
-  const user = await requireUser();
+  const user = await requireStep("intake");
   const healthConsent = formData.get("healthConsent") === "on";
   if (healthConsent && !user.healthConsentAt) {
     await db.update(schema.users).set({ healthConsentAt: new Date() }).where(eq(schema.users.id, user.id));
@@ -53,7 +53,7 @@ export async function saveIntake(formData: FormData) {
 const answersSchema = z.record(z.string(), z.number().int().min(1).max(5));
 
 export async function saveQuestionnaire(module: "profiel" | "quickscan", rawAnswers: Answers, finish: boolean) {
-  const user = await requireUser();
+  const user = await requireStep(module);
   const items = module === "profiel" ? profielItems : quickscanItems;
   const ids = new Set(items.map((i) => i.id));
   const answers = Object.fromEntries(Object.entries(answersSchema.parse(rawAnswers)).filter(([k]) => ids.has(k)));
@@ -65,7 +65,7 @@ export async function saveQuestionnaire(module: "profiel" | "quickscan", rawAnsw
 
 // ---------- Kernwaarden ----------
 export async function saveKernwaarden(input: KernwaardenData, finish: boolean) {
-  const user = await requireUser();
+  const user = await requireStep("kernwaarden");
   const names = new Set(values.map((v) => v.name));
   const selected = input.selected.filter((v) => names.has(v)).slice(0, 20);
   const core = input.core.filter((v) => selected.includes(v)).slice(0, MAX_CORE);
@@ -94,7 +94,7 @@ export async function saveKernwaarden(input: KernwaardenData, finish: boolean) {
 
 // ---------- Persoonlijk Ondernemers Plan ----------
 export async function savePlan(formData: FormData) {
-  const user = await requireUser();
+  const user = await requireStep("plan");
   const data = Object.fromEntries(planSections.map((s) => [s.key, text(formData.get(s.key))])) as PlanData;
   const complete = planSections.every((s) => data[s.key].length > 0);
   await saveAssessment(user.id, "plan", data, complete);
@@ -171,7 +171,7 @@ const inviteSchema = z.object({
 });
 
 export async function inviteFeedback(_: unknown, formData: FormData) {
-  const user = await requireUser();
+  const user = await requireStep("feedback");
   const parsed = inviteSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
@@ -210,7 +210,7 @@ export async function inviteFeedback(_: unknown, formData: FormData) {
 }
 
 export async function remindFeedback(id: string) {
-  const user = await requireUser();
+  const user = await requireStep("feedback");
   const [req] = await db
     .select()
     .from(schema.feedbackRequests)

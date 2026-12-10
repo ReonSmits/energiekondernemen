@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SubmitButton } from "@/components/forms";
 import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
-import { requireUser } from "@/lib/auth";
+import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import type { KernwaardenData } from "@/lib/instruments/kernwaarden";
 import { emptyPlan, planSections, type PlanData } from "@/lib/instruments/plan";
@@ -11,7 +11,7 @@ import { savePlan } from "../actions";
 export const metadata: Metadata = { title: "Persoonlijk Ondernemers Plan" };
 
 export default async function PlanPage({ searchParams }: PageProps<"/portal/plan">) {
-  const user = await requireUser();
+  const user = await requireStep("plan");
   const sp = await searchParams;
   const [plan, kw] = await Promise.all([
     getAssessment<PlanData>(user.id, "plan"),

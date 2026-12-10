@@ -3,7 +3,7 @@ import { getContact } from "@/lib/contacts";
 import { Card, Notice, PageTitle, ProgressRing } from "@/components/portal-ui";
 import { ArrowRight } from "@/components/ui";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
-import { allSteps, phases, stepStates, type StepKey } from "@/lib/steps";
+import { allSteps, openPhaseKeys, phaseOfStep, phases, stepStates, type StepKey } from "@/lib/steps";
 import { phaseGuidance, stepGuidance } from "@/lib/guidance";
 import { requireUser } from "@/lib/auth";
 import { getActions, getNotes, getProgress, getReport } from "@/lib/data";
@@ -28,7 +28,10 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
   const started = allSteps.some((s) => stepState(s.key));
   const totalMinutes = allSteps.reduce((n, s) => n + s.minutes, 0);
   const savedKey = typeof sp.opgeslagen === "string" && sp.opgeslagen in stepGuidance ? (sp.opgeslagen as StepKey) : null;
-  const next = allSteps.find((s) => stepState(s.key) !== "afgerond");
+  const open = openPhaseKeys(user);
+  const allDone = allSteps.every((s) => stepState(s.key) === "afgerond");
+  const next = allSteps.find((s) => stepState(s.key) !== "afgerond" && open.includes(phaseOfStep(s.key)));
+  const nextLocked = phases.find((p) => !open.includes(p.key));
   const openActions = actions.filter((a) => a.status !== "klaar");
   const firstName = user.name.split(" ")[0];
 
@@ -43,6 +46,13 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
             : "Fijn dat je er bent. Hieronder lees je hoe de route werkt. Je kunt op elk moment stoppen: alles wordt bewaard."
         }
       />
+      {sp.fase === "dicht" && (
+        <div className="mb-6">
+          <Notice tone="info">
+            <strong>Deze fase staat nog dicht.</strong> Je coach zet de volgende fase voor je open, meestal na jullie gesprek over de vorige fase.
+          </Notice>
+        </div>
+      )}
       {sp.opgeslagen && (
         <div className="mb-6">
           <Notice tone="success">
@@ -99,8 +109,19 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
             <ProgressRing value={percent} />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-sun-300">Jouw route · {next?.phase ?? "Klaar"}</p>
-            {next ? (
+            <p className="text-sm font-semibold text-sun-300">Jouw route · {next?.phase ?? (allDone ? "Klaar" : "Even wachten")}</p>
+            {!next && !allDone ? (
+              <>
+                <h2 className="mt-1 text-2xl font-bold">Fase {nextLocked ? `${phases.indexOf(nextLocked) + 1} · ${nextLocked.title}` : ""} komt eraan</h2>
+                <p className="mt-1 text-brand-100">
+                  Je hebt alles gedaan wat nu openstaat. Bespreek je uitkomsten met {coach ? coach.name.split(" ")[0] : "je coach"}; daarna zet je coach de
+                  volgende fase voor je open. Je krijgt dan een mail.
+                </p>
+                <Link href="/mijn-profiel" className="mt-4 inline-flex items-center gap-2 rounded-full bg-sun-400 px-5 py-2.5 text-sm font-semibold text-ink hover:bg-sun-300">
+                  Bekijk mijn profielpagina <ArrowRight />
+                </Link>
+              </>
+            ) : next ? (
               <>
                 <h2 className="mt-1 text-2xl font-bold">Volgende stap: {next.title}</h2>
                 <p className="mt-1 text-brand-100">
@@ -158,6 +179,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
 
       {phases.map((phase, pi) => {
         const offset = phases.slice(0, pi).reduce((n, p) => n + p.steps.length, 0);
+        const locked = !open.includes(phase.key);
         return (
           <section key={phase.key}>
             <div className="mt-10 mb-4 flex flex-wrap items-end justify-between gap-2">
@@ -167,7 +189,9 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
                 </h2>
                 <p className="mt-1 text-sm text-ink-soft">{phaseGuidance[phase.key].intro}</p>
               </div>
-              {(() => {
+              {locked ? (
+                <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink-soft ring-1 ring-line">🔒 Je coach zet deze fase open</span>
+              ) : (() => {
                 const klaar = phase.steps.filter((s) => stepState(s.key) === "afgerond").length;
                 return (
                   <span
@@ -183,6 +207,17 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {phase.steps.map((s, i) => {
                 const st = stepState(s.key);
+                if (locked)
+                  return (
+                    <div key={s.key} className="rounded-2xl border border-dashed border-line bg-white/50 p-5 text-ink-soft" aria-disabled="true">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold">Stap {offset + i + 1}</span>
+                        <span aria-hidden="true">🔒</span>
+                      </div>
+                      <h3 className="mt-3 font-bold">{s.title}</h3>
+                      <p className="mt-1 text-sm">{s.text}</p>
+                    </div>
+                  );
                 return (
                   <Link
                     key={s.key}

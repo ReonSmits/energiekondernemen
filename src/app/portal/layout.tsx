@@ -7,7 +7,7 @@ import { getProgress } from "@/lib/data";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
 import { DemoAccountStrip } from "@/components/demo-strip";
 import { isDemo, isDemoUser } from "@/lib/demo";
-import { phases, stepStates } from "@/lib/steps";
+import { openPhaseKeys, phases, stepStates } from "@/lib/steps";
 import { StepFrame, type RouteStep } from "@/components/step-guide";
 import { logout } from "./actions";
 
@@ -18,14 +18,15 @@ export default async function PortalLayout({ children }: LayoutProps<"/portal">)
   const progress = await getProgress(user.id);
   const { state } = stepStates(progress);
   const { naam: coachName } = await getCoachConfig();
+  const open = openPhaseKeys(user);
   let n = 0;
   const groups = phases.map((p) => ({
     title: p.title,
-    items: p.steps.map((st): NavItem => ({ href: st.href, label: st.title, step: ++n, done: state(st.key) === "afgerond" })),
+    items: p.steps.map((st): NavItem => ({ href: st.href, label: st.title, step: ++n, done: state(st.key) === "afgerond", locked: !open.includes(p.key) })),
   }));
 
   const route: RouteStep[] = phases.flatMap((p) =>
-    p.steps.map((st) => ({ key: st.key, href: st.href, title: st.title, phase: p.title, phaseKey: p.key, minutes: st.minutes, state: state(st.key) })),
+    p.steps.map((st) => ({ key: st.key, href: st.href, title: st.title, phase: p.title, phaseKey: p.key, minutes: st.minutes, state: state(st.key), locked: !open.includes(p.key) })),
   );
 
   const results: NavItem[] = [

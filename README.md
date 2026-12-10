@@ -25,7 +25,7 @@ Deze applicatie vervangt het oude OndernemenPlus-portaal. Alles draait in één 
 ## Hoe het geheel werkt
 
 ```
- Bezoeker ──► Publieke website ──► Aanmelden of uitnodiging
+ Bezoeker ──► Publieke website ──► Kennismaken ──► Coach nodigt uit
                                          │
                                          ▼  inloglink per e-mail (geen wachtwoord)
  ┌──────────────────────────── Persoonlijke omgeving (/portal) ───────────────────────────┐
@@ -42,11 +42,12 @@ Deze applicatie vervangt het oude OndernemenPlus-portaal. Alles draait in één 
 
 Het idee in het kort:
 
-1. **De ondernemer doorloopt stappen** in eigen tempo. Elke stap wordt meteen bewaard, dus stoppen en later verdergaan kan altijd.
-2. **De adviesmotor combineert alle uitkomsten** tot een persoonlijk advies met concrete actiepunten. Het advies volgt vaste regels, zodat altijd te zien is waarom iets wordt voorgesteld.
-3. **De profielpagina zet alles op één persoonlijke pagina** met verhaal, stijl, levenswiel, kernwaarden, ikigai, drieluik, actieplan en advies.
-4. **Het actieplan verbindt alles.** Acties komen uit het advies, de doelen, het ondernemersplan, van de coach, van de digitale coach of van de ondernemer zelf. Ze zijn af te vinken op de profielpagina en in het actieplan.
-5. **De digitale coach helpt tussen de gesprekken door.** Hij kent het profiel, stelt vragen en kan op verzoek acties toevoegen. De eigen coach blijft het aanspreekpunt voor de grote gesprekken.
+1. **Een coach nodigt de ondernemer uit.** Zelf aanmelden kan niet: wie geïnteresseerd is, maakt via het contactformulier kennis. Na de uitnodiging staat de eerste fase (Analyse) open; de coach zet Verdieping en Plan open als de vorige fase is besproken.
+2. **De ondernemer doorloopt stappen** in eigen tempo. Elke stap wordt meteen bewaard, dus stoppen en later verdergaan kan altijd.
+3. **De adviesmotor combineert alle uitkomsten** tot een persoonlijk advies met concrete actiepunten. Het advies volgt vaste regels, zodat altijd te zien is waarom iets wordt voorgesteld.
+4. **De profielpagina zet alles op één persoonlijke pagina** met verhaal, stijl, levenswiel, kernwaarden, ikigai, drieluik, actieplan en advies.
+5. **Het actieplan verbindt alles.** Acties komen uit het advies, de doelen, het ondernemersplan, van de coach, van de digitale coach of van de ondernemer zelf. Ze zijn af te vinken op de profielpagina en in het actieplan.
+6. **De digitale coach helpt tussen de gesprekken door.** Hij kent het profiel, stelt vragen en kan op verzoek acties toevoegen. De eigen coach blijft het aanspreekpunt voor de grote gesprekken.
 
 ## De route van de ondernemer
 
@@ -65,6 +66,8 @@ De stappen staan op één plek: `src/lib/steps.ts`. Het menu, het dashboard en d
 | Plan | 9. Doelen | Eén doel per perspectief (persoon, ondernemer, onderneming), getoetst met SMARTI, en drie acties voor dit kwartaal | `verdieping.ts` |
 | | 10. Ondernemersplan | Persoonlijk Ondernemers Plan in zes onderdelen | `src/lib/instruments/plan.ts` |
 | | 11. Mijn verhaal | Kop, kernzin, tegelwijsheid en drie alinea's; de digitale coach kan een eerste versie schrijven | `verdieping.ts` |
+
+**Fasen openzetten.** Per ondernemer bepaalt de coach welke fasen openstaan (`users.open_phases`). Stappen in een dichte fase staan met een slotje in het menu en op het dashboard; de pagina's en het opslaan zijn ook op de server afgeschermd (`requireStep` in `src/lib/auth.ts`). Na de laatste open stap legt het dashboard uit dat de coach de volgende fase openzet. Bij het openzetten krijgt de ondernemer desgewenst een mail. Coaches en beheerders zien altijd alle fasen.
 
 **Begeleiding onderweg.** Elke stap begint met een routebalk (stap x van 11) en uitklapbare uitleg: waarom de stap in de aanpak zit, hoe je hem aanpakt, wat hij oplevert en een tip van de coaches. Na afronden volgt een ‘goed gedaan’ met wat het resultaat betekent en de volgende stap. Bij veel vragen staat een i-knopje met uitleg en een voorbeeld. Het dashboard legt de drie fasen uit. Alle teksten staan in `src/lib/guidance.ts`; de onderdelen in `src/components/step-guide.tsx` en `InfoTip` in `src/components/forms.tsx`.
 
@@ -158,10 +161,10 @@ Een AI-coach die in de geest van de coaches van Energiek Ondernemen met de onder
 
 ## Coaches en beheer
 
-- **Coach** (`/coach`): ziet de eigen ondernemers met hun voortgang, opent hun advies en profielpagina, schrijft een persoonlijk advies (boodschap, kracht en drie adviezen) dat op de profielpagina en bij Mijn coach verschijnt, stuurt berichten (met e-mailmelding) en zet acties klaar.
-- **Beheerder** (`/coach/beheer`): nodigt ondernemers en coaches uit, kent rollen toe, koppelt ondernemers aan een coach en beheert de prompt van de digitale coach.
+- **Coach** (`/coach`): nodigt ondernemers uit (die worden automatisch aan de coach gekoppeld, met de gekozen fasen open), zet per ondernemer fasen van de route open, ziet de eigen ondernemers met hun voortgang, opent hun advies en profielpagina, schrijft een persoonlijk advies (boodschap, kracht en drie adviezen) dat op de profielpagina en bij Mijn coach verschijnt, stuurt berichten (met e-mailmelding) en zet acties klaar.
+- **Beheerder** (`/coach/beheer`): nodigt ondernemers, coaches en beheerders uit, kent rollen toe, koppelt ondernemers aan een coach en beheert de prompt van de digitale coach.
 - De eerste beheerder wordt bij het opstarten aangemaakt met `ADMIN_EMAIL` en `ADMIN_NAME`.
-- Met `ALLOW_SIGNUP=false` krijgen alleen uitgenodigde mensen een account.
+- Zelf aanmelden bestaat niet: een account ontstaat alleen door een uitnodiging. Het oude adres `/registreren` verwijst naar het contactformulier.
 
 ## Privacy en beveiliging (AVG)
 
@@ -236,7 +239,7 @@ Handig om iemand de omgeving te laten zien, ook als de mail nog niet werkt. Zet 
 
 - Op `/inloggen` staat onder het gewone formulier **Demo bekijken met een toegangscode**. Met de code log je zonder e-mail in als demo-ondernemer Sanne de Vries of als demo-coach Eva Bakker.
 - De demo-accounts (`@demo.energiekondernemen.nl`) staan naast de echte accounts. Een demo-coach ziet alleen de drie demo-ondernemers; er is bewust geen demo-beheerder, want beheer ziet alle accounts. In jouw eigen beheeroverzicht zie je de demo-accounts wel.
-- Demo-accounts versturen nooit mail (ook geen 360°-uitnodigingen), en een balk in de omgeving laat zien dat het een demo-account is.
+- Demo-accounts versturen nooit mail (ook geen 360°-uitnodigingen) en kunnen niemand uitnodigen, en een balk in de omgeving laat zien dat het een demo-account is.
 - De demo-accounts worden bij elke start en elke `DEMO_RESET_HOURS` uur teruggezet. Echte accounts en de instellingen van de digitale coach blijven onaangeroerd.
 - Zonder `ANTHROPIC_API_KEY` antwoordt de digitale coach voor demo-accounts met vooraf geschreven voorbeelden; voor echte accounts staat hij dan uit. Met een sleutel gebruiken demo-accounts echte AI.
 - Maak `DEMO_CODE` weer leeg en herstart: de demo-accounts en hun gegevens worden dan verwijderd.
@@ -247,8 +250,8 @@ Deel de code alleen met mensen die de demo mogen zien.
 
 Met `DEMO_MODE=true` wordt de installatie een demo om de omgeving te laten zien:
 
-- **Inloggen met één klik** op `/inloggen` als ondernemer, coach of beheerder. Inloggen met e-mail en zelf aanmelden staan uit.
-- **Verzonnen gegevens:** Sanne de Vries (interieurbouw) heeft alle elf stappen doorlopen, met 360° feedback, actieplan, berichten van haar coach en een gesprek met de digitale coach. Mark Jansen (hovenier) is halverwege en Fatima El Amrani (grafisch ontwerp) is net begonnen. Coach Eva Bakker begeleidt alle drie. De gegevens staan in `src/lib/demo-seed.ts`.
+- **Inloggen met één klik** op `/inloggen` als ondernemer, coach of beheerder. Inloggen met e-mail staat uit.
+- **Verzonnen gegevens:** Sanne de Vries (interieurbouw) heeft alle elf stappen doorlopen, met 360° feedback, actieplan, berichten van haar coach en een gesprek met de digitale coach. Mark Jansen (hovenier) is halverwege (fase Plan staat nog dicht) en Fatima El Amrani (grafisch ontwerp) is net begonnen (alleen Analyse staat open). Coach Eva Bakker begeleidt alle drie. De gegevens staan in `src/lib/demo-seed.ts`.
 - **Terugzetten:** bij elke start en elke `DEMO_RESET_HOURS` uur (standaard 24) worden alle accounts op `@demo.energiekondernemen.nl` verwijderd en opnieuw aangemaakt, en worden de naam en prompt van de digitale coach teruggezet.
 - **Geen e-mail:** er gaat nooit mail de deur uit, ook niet met `SMTP_URL`.
 - **Digitale coach zonder AI:** zonder `ANTHROPIC_API_KEY` antwoordt de coach met vooraf geschreven voorbeelden, aangevuld met gegevens uit het profiel (`src/lib/ai/demo-coach.ts`). Hij kan ook acties toevoegen en een eerste versie van Mijn verhaal maken. Met een sleutel gebruikt de demo echte AI, en betaal je voor elk bericht van bezoekers.
@@ -294,7 +297,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL met Dr
 
 | Pad | Inhoud |
 |---|---|
-| `src/app/(site)` | Publieke website, inloggen en aanmelden, privacyverklaring |
+| `src/app/(site)` | Publieke website, inloggen, contactformulier, privacyverklaring |
 | `src/app/portal` | Persoonlijke omgeving: alle stappen, rapport, actieplan, digitale coach, privacy |
 | `src/app/mijn-profiel` | Persoonlijke profielpagina |
 | `src/app/coach` | Coachomgeving en beheer |
@@ -317,7 +320,9 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL met Dr
 ## Nog te doen
 
 - Officieel logo als SVG in `src/components/logo.tsx` (nu een benadering)
-- Pagina Kernteam
+- KvK-nummer en adres invullen in `site.legal` (`src/lib/site.ts`)
+- Eigen, licentievrije foto's in `public/images`
+- PDF-export eenmaal testen in de Docker-container (Chromium)
 - Pilot en validatie van de vragenlijsten (zie `docs/instrumenten.md`)
 - Foto's uploaden bij het drieluik (nu tekst en steekwoorden)
 - Gegevens overzetten uit het oude OndernemenPlus-portaal

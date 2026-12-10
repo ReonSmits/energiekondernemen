@@ -15,7 +15,7 @@ De website en de omgeving zijn gebouwd volgens privacy by design. Een deel van d
 | Verwijdering | Account met alle gegevens verwijderen in Privacy en gegevens |
 | Opslagbeperking | Dagelijks: verlopen sessies, inloglinks en deellinks weg; e-mailadressen en links van feedbackgevers gewist na invullen of verlopen; hooguit twee automatische herinneringen |
 | Cookies | Alleen functionele cookies (`eo_session`, `eo_profiel`), geen tracking, geen externe diensten of lettertypen. Daarom is geen cookiemelding nodig |
-| Pagina's | `/privacy` (privacyverklaring) en `/cookies` (cookieverklaring), gelinkt in de voettekst en bij aanmelden |
+| Pagina's | `/privacy` (privacyverklaring) en `/cookies` (cookieverklaring), gelinkt in de voettekst, bij het contactformulier en in de omgeving |
 
 ## Wat je nog moet invullen of regelen
 

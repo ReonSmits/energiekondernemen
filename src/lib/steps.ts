@@ -37,6 +37,19 @@ export const phases = [
   },
 ] as const;
 
+export type PhaseKey = (typeof phases)[number]["key"];
+export const phaseKeys = phases.map((p) => p.key) as PhaseKey[];
+
+/** Welke fasen mag deze gebruiker doen? Coaches en beheerders zien altijd alles. */
+export function openPhaseKeys(user: { role: string; openPhases: string[] }): PhaseKey[] {
+  if (user.role !== "ondernemer") return phaseKeys;
+  return phaseKeys.filter((k) => user.openPhases.includes(k));
+}
+
+export function phaseOfStep(key: StepKey): PhaseKey {
+  return phases.find((p) => p.steps.some((s) => s.key === key))!.key;
+}
+
 export type StepKey = (typeof phases)[number]["steps"][number]["key"];
 export const allSteps = phases.flatMap((p) => p.steps.map((s) => ({ ...s, phase: p.title })));
 

@@ -6,6 +6,7 @@ import { cache } from "react";
 import { newToken, sha256 } from "./crypto";
 import { db, schema } from "./db";
 import type { User } from "./db/schema";
+import { openPhaseKeys, phaseOfStep, type StepKey } from "./steps";
 
 const SESSION_COOKIE = "eo_session";
 const SESSION_DAYS = 30;
@@ -85,6 +86,13 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
 export async function requireUser() {
   const user = await getCurrentUser();
   if (!user) redirect("/inloggen");
+  return user;
+}
+
+/** Voor een stap van de route: alleen als de coach de fase heeft opengezet. */
+export async function requireStep(step: StepKey) {
+  const user = await requireUser();
+  if (!openPhaseKeys(user).includes(phaseOfStep(step))) redirect("/portal?fase=dicht");
   return user;
 }
 

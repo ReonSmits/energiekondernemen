@@ -28,9 +28,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/inloggen">
       {sp.uitgelogd && <p className="mt-4 rounded-xl bg-brand-50 px-4 py-3 text-sm">Je bent uitgelogd.</p>}
       <LoginForm />
       <p className="mt-6 text-center text-sm text-ink-soft">
-        Nog geen account?{" "}
-        <Link href="/registreren" className="font-semibold text-brand-700 hover:underline">
-          Maak er een aan
+        Nog geen account? Je coach nodigt je uit.{" "}
+        <Link href="/contact" className="font-semibold text-brand-700 hover:underline">
+          Kennismaken met een coach
         </Link>
       </p>
       {demoCode() && <DemoCodeLogin wrongCode={sp.democode === "fout"} />}

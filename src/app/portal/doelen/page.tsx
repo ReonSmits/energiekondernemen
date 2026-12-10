@@ -3,7 +3,7 @@ import { Field, SubmitButton, InfoTip } from "@/components/forms";
 import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { piramideInfo, smartiInfo } from "@/lib/guidance";
-import { requireUser } from "@/lib/auth";
+import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { emptyDoelen, perspectieven, smarti, type DoelenData } from "@/lib/instruments/verdieping";
 import { saveDoelen } from "../verdieping-actions";
@@ -23,7 +23,7 @@ const doelVoorbeeld = {
 export const metadata: Metadata = { title: "Doelen" };
 
 export default async function DoelenPage({ searchParams }: PageProps<"/portal/doelen">) {
-  const user = await requireUser();
+  const user = await requireStep("doelen");
   const sp = await searchParams;
   const saved = await getAssessment<DoelenData>(user.id, "doelen");
   const data = { ...emptyDoelen, ...saved?.data };

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Field, SubmitButton } from "@/components/forms";
 import { inputClass } from "@/components/input-class";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
-import { requireUser } from "@/lib/auth";
+import { requireStep } from "@/lib/auth";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
 import { getAssessment } from "@/lib/data";
 import { emptyVerhaal, verhaalVelden, type VerhaalData } from "@/lib/instruments/verdieping";
@@ -26,7 +26,7 @@ const verhaalPlek: Record<string, string> = {
 export const metadata: Metadata = { title: "Mijn verhaal" };
 
 export default async function VerhaalPage({ searchParams }: PageProps<"/portal/verhaal">) {
-  const user = await requireUser();
+  const user = await requireStep("verhaal");
   const sp = await searchParams;
   const saved = await getAssessment<VerhaalData>(user.id, "verhaal");
   const data = { ...emptyVerhaal, ...saved?.data };

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ThemeScores } from "@/components/charts";
 import { Notice, PageTitle } from "@/components/portal-ui";
 import { Questionnaire } from "@/components/questionnaire";
-import { requireUser } from "@/lib/auth";
+import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { interleave, scoreScales, type Answers } from "@/lib/instruments/likert";
 import { quickscanItems, type QsTheme } from "@/lib/instruments/quickscan";
@@ -17,7 +17,7 @@ async function save(answers: Answers, finish: boolean) {
 }
 
 export default async function QuickscanPage({ searchParams }: PageProps<"/portal/quickscan">) {
-  const user = await requireUser();
+  const user = await requireStep("quickscan");
   const sp = await searchParams;
   const a = await getAssessment<{ answers: Answers }>(user.id, "quickscan");
   const answers = a?.data.answers ?? {};

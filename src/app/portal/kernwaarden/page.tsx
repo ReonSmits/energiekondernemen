@@ -4,14 +4,14 @@ import { ValueBalance } from "@/components/charts";
 import { Compass } from "@/components/compass";
 import { KernwaardenWizard } from "@/components/kernwaarden-wizard";
 import { Card, PageTitle } from "@/components/portal-ui";
-import { requireUser } from "@/lib/auth";
+import { requireStep } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { dimensionBalance, emptyKernwaarden, type KernwaardenData } from "@/lib/instruments/kernwaarden";
 
 export const metadata: Metadata = { title: "Kernwaarden" };
 
 export default async function KernwaardenPage({ searchParams }: PageProps<"/portal/kernwaarden">) {
-  const user = await requireUser();
+  const user = await requireStep("kernwaarden");
   const sp = await searchParams;
   const a = await getAssessment<KernwaardenData>(user.id, "kernwaarden");
   const data = a?.data ?? emptyKernwaarden;
