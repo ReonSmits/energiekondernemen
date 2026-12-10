@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull } from "drizzle-orm";
 import type { Metadata } from "next";
 import { Logo } from "@/components/logo";
 import { Questionnaire } from "@/components/questionnaire";
@@ -6,7 +6,9 @@ import { sha256 } from "@/lib/crypto";
 import { db, schema } from "@/lib/db";
 import { interleave } from "@/lib/instruments/likert";
 import { profielItems } from "@/lib/instruments/profiel";
+import { openAnswersSince } from "@/lib/feedback-mail";
 import { submitFeedback } from "./actions";
+import { OpenQuestions } from "./open-questions";
 
 export const metadata: Metadata = { title: "Feedback geven", robots: { index: false } };
 
@@ -25,6 +27,22 @@ export default async function FeedbackRespondPage({ params, searchParams }: Page
       ),
     );
 
+  // Net ingevuld: dan mogen de open vragen nog.
+  const [justDone] = sp.klaar
+    ? await db
+        .select({ subject: schema.users.name })
+        .from(schema.feedbackRequests)
+        .innerJoin(schema.users, eq(schema.feedbackRequests.userId, schema.users.id))
+        .where(
+          and(
+            eq(schema.feedbackRequests.tokenHash, sha256(token)),
+            isNotNull(schema.feedbackRequests.completedAt),
+            isNull(schema.feedbackRequests.openAnswers),
+            gt(schema.feedbackRequests.completedAt, openAnswersSince()),
+          ),
+        )
+    : [];
+
   return (
     <div className="min-h-dvh bg-paper">
       <header className="border-b border-line bg-white">
@@ -37,6 +55,7 @@ export default async function FeedbackRespondPage({ params, searchParams }: Page
           <div className="rounded-3xl bg-white p-10 text-center ring-1 ring-line">
             <h1 className="text-3xl font-bold">Dank je wel!</h1>
             <p className="mt-3 text-lg text-ink-soft">Je feedback is anoniem opgeslagen. Je kunt dit venster sluiten.</p>
+            {justDone && <OpenQuestions token={token} subject={justDone.subject} />}
           </div>
         ) : !row ? (
           <div className="rounded-3xl bg-white p-10 text-center ring-1 ring-line">

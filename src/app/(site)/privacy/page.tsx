@@ -82,11 +82,11 @@ const verwerkingen: { titel: string; voor: string; rows: Row[] }[] = [
     voor: "Mensen die een ondernemer uitnodigt om feedback te geven.",
     rows: [
       {
-        wat: "De naam en het e-mailadres die de ondernemer invult, je relatie tot de ondernemer en je antwoorden.",
+        wat: "De naam en het e-mailadres die de ondernemer invult, je relatie tot de ondernemer, je antwoorden en, als je die invult, je antwoorden op de twee open vragen.",
         doel: "Je uitnodigen voor de vragenlijst en de ondernemer een spiegel geven van hoe anderen hem of haar zien.",
         grondslag: "Gerechtvaardigd belang van de ondernemer bij feedback (voor de uitnodiging). Je antwoorden geef je vrijwillig.",
         bewaren:
-          "Je e-mailadres wordt gewist zodra je de vragenlijst hebt ingevuld, of zodra de uitnodiging verloopt. Je antwoorden blijven bewaard zolang het account van de ondernemer bestaat, en zijn alleen zichtbaar als gemiddelde van minimaal drie mensen.",
+          "Zolang je nog niet hebt ingevuld, krijg je na een en na twee weken een herinnering. Je e-mailadres wordt gewist zodra je de vragenlijst hebt ingevuld, of zodra de uitnodiging verloopt. Je antwoorden blijven bewaard zolang het account van de ondernemer bestaat, en zijn alleen zichtbaar als gemiddelde van minimaal drie mensen. Je open antwoorden ziet alleen de ondernemer, zonder je naam en pas als minimaal drie mensen hebben gereageerd.",
       },
     ],
   },

@@ -16,6 +16,7 @@ import { planSections, type PlanData } from "@/lib/instruments/plan";
 import { PROFIEL_VERSION, profielItems } from "@/lib/instruments/profiel";
 import { QUICKSCAN_VERSION, quickscanItems } from "@/lib/instruments/quickscan";
 import { sendMail } from "@/lib/mail";
+import { FEEDBACK_DAYS, sendFeedbackReminder } from "@/lib/feedback-mail";
 
 const MAX_TEXT = 4000;
 const text = (v: FormDataEntryValue | null, max = MAX_TEXT) => String(v ?? "").trim().slice(0, max);
@@ -162,7 +163,6 @@ export async function deleteAction(id: string) {
 }
 
 // ---------- 360° feedback ----------
-const FEEDBACK_DAYS = 21;
 
 const inviteSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -188,6 +188,7 @@ export async function inviteFeedback(_: unknown, formData: FormData) {
     email: encrypt(parsed.data.email),
     relation: parsed.data.relation,
     tokenHash: sha256(token),
+    tokenEnc: encrypt(token),
     sentAt: new Date(),
     expiresAt: new Date(Date.now() + FEEDBACK_DAYS * 86_400_000),
   });
@@ -199,7 +200,7 @@ export async function inviteFeedback(_: unknown, formData: FormData) {
       `Beste ${parsed.data.name},`,
       `${user.name} werkt met een coach van Energiek Ondernemen aan zijn of haar ondernemerschap, en vraagt jou om een korte vragenlijst in te vullen. Het kost ongeveer 5 minuten.`,
       `Je antwoorden zijn anoniem: ${user.name} ziet alleen het gemiddelde van minimaal drie feedbackgevers, nooit jouw individuele antwoorden.`,
-      `De link is ${FEEDBACK_DAYS} dagen geldig.`,
+      `De link is ${FEEDBACK_DAYS} dagen geldig. Lukt het niet meteen? Dan krijg je na een en na twee weken een herinnering.`,
     ],
     button: { label: "Geef feedback", url: `${appUrl()}/feedback/${token}` },
     namens: user,
@@ -215,23 +216,10 @@ export async function remindFeedback(id: string) {
     .from(schema.feedbackRequests)
     .where(and(eq(schema.feedbackRequests.id, id), eq(schema.feedbackRequests.userId, user.id), isNull(schema.feedbackRequests.completedAt)));
   if (!req?.email) return;
-  // Nieuwe token, omdat alleen de hash is opgeslagen.
-  const token = newToken();
-  await db
-    .update(schema.feedbackRequests)
-    .set({ tokenHash: sha256(token), remindedAt: new Date(), expiresAt: new Date(Date.now() + FEEDBACK_DAYS * 86_400_000) })
-    .where(eq(schema.feedbackRequests.id, id));
-  await sendMail({
-    to: decrypt(req.email),
-    subject: `Herinnering: ${user.name} vraagt jouw feedback`,
-    heading: "Heb je even 5 minuten?",
-    paragraphs: [
-      `Beste ${req.name},`,
-      `${user.name} zou het erg waarderen als je de korte vragenlijst nog invult. Je antwoorden blijven anoniem.`,
-    ],
-    button: { label: "Geef feedback", url: `${appUrl()}/feedback/${token}` },
-    namens: user,
-  });
+  // Niet vaker dan eens per dag handmatig herinneren.
+  if (req.remindedAt && req.remindedAt.getTime() > Date.now() - 86_400_000) return;
+  await db.update(schema.feedbackRequests).set({ remindedAt: new Date() }).where(eq(schema.feedbackRequests.id, id));
+  await sendFeedbackReminder(req, user, "handmatig");
   revalidatePath("/portal/feedback");
 }
 

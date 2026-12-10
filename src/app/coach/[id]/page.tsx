@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionList } from "@/components/action-list";
-import { SubmitButton } from "@/components/forms";
+import { Field, SubmitButton } from "@/components/forms";
 import { inputClass } from "@/components/input-class";
 import { Card } from "@/components/portal-ui";
 import { ReportView } from "@/components/report-view";
@@ -11,7 +11,8 @@ import { getActions, getAssessment, getNotes, getReport } from "@/lib/data";
 import { db, schema } from "@/lib/db";
 import type { IntakeData } from "@/lib/instruments/intake";
 import { aanleidingen } from "@/lib/instruments/intake";
-import { addCoachAction, addNote } from "../actions";
+import { addCoachAction, addNote, saveCoachAdvice } from "../actions";
+import { emptyCoachAdvies, getCoachAdvice, hasCoachAdvies } from "@/lib/coach-advice";
 
 export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
   const { id } = await params;
@@ -21,16 +22,58 @@ export default async function ClientPage({ params }: PageProps<"/coach/[id]">) {
   if (!client) notFound();
   await audit(coach.id, id, "profiel-bekeken");
 
-  const [{ input, report }, actions, notes, intake] = await Promise.all([
+  const [{ input, report }, actions, notes, intake, saved] = await Promise.all([
     getReport(id, client.name),
     getActions(id),
     getNotes(id),
     getAssessment<IntakeData>(id, "intake"),
+    getCoachAdvice(id),
   ]);
+  const advies = saved?.advies ?? emptyCoachAdvies;
+  const first = client.name.split(" ")[0];
 
   return (
     <div className="grid gap-8 xl:grid-cols-[1fr_22rem]">
       <div className="min-w-0">
+        <details open={!hasCoachAdvies(saved?.advies)} className="group mb-8 rounded-3xl border border-brand-100 bg-white">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="block text-lg font-bold">Jouw advies voor {first}</span>
+              <span className="block text-sm text-ink-soft">
+                {hasCoachAdvies(saved?.advies)
+                  ? `Staat op de profielpagina · bijgewerkt ${saved!.updatedAt.toLocaleDateString("nl-NL")} door ${saved!.author}`
+                  : "Komt als ‘Advies van mijn coach’ op de profielpagina en in de PDF"}
+              </span>
+            </span>
+            <span className="text-sm font-semibold text-brand-700 group-open:hidden">Bewerken</span>
+          </summary>
+          <form action={saveCoachAdvice.bind(null, id)} className="space-y-5 border-t border-line px-6 py-6">
+            <Field
+              label={`Persoonlijke boodschap aan ${first}`}
+              hint="Een paar zinnen in je eigen woorden. Wat wil je meegeven?"
+            >
+              <textarea name="boodschap" defaultValue={advies.boodschap} maxLength={2000} rows={4} className={inputClass} />
+            </Field>
+            <Field label={`Wat ik in ${first} zie`} hint="Kwaliteiten en kracht die jij als coach ziet, ook als die zelf ze nog niet ziet.">
+              <textarea name="kracht" defaultValue={advies.kracht} maxLength={1500} rows={3} className={inputClass} />
+            </Field>
+            <div className="grid gap-4 md:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="space-y-2 rounded-2xl bg-paper p-4">
+                  <p className="text-sm font-semibold">Advies {i + 1}</p>
+                  <input name={`titel.${i}`} defaultValue={advies.adviezen[i]?.titel} maxLength={140} placeholder="Kort en concreet" className={`${inputClass} text-sm`} aria-label={`Advies ${i + 1}, titel`} />
+                  <textarea name={`tekst.${i}`} defaultValue={advies.adviezen[i]?.tekst} maxLength={1200} rows={4} placeholder="Waarom, en hoe pak je het aan?" className={`${inputClass} text-sm`} aria-label={`Advies ${i + 1}, toelichting`} />
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="flex items-center gap-2 text-sm text-ink-soft">
+                <input type="checkbox" name="notify" className="accent-brand-600" /> Stuur {first} een e-mailmelding
+              </label>
+              <SubmitButton>Advies opslaan</SubmitButton>
+            </div>
+          </form>
+        </details>
         <ReportView input={input} report={report} adopted={new Set(actions.map((a) => a.key ?? ""))} />
       </div>
       <aside className="space-y-5 xl:sticky xl:top-6 xl:self-start">

@@ -10,6 +10,9 @@ import { scoreScales, type Answers } from "@/lib/instruments/likert";
 import { profielItems, type StyleKey } from "@/lib/instruments/profiel";
 import { deleteFeedback, remindFeedback } from "../actions";
 import { InviteForm } from "./invite-form";
+import { nextReminder } from "@/lib/feedback-mail";
+
+const datum = (d: Date) => d.toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
 
 export const metadata: Metadata = { title: "360° feedback" };
 
@@ -29,6 +32,7 @@ export default async function FeedbackPage() {
     getFeedbackScores(user.id),
     getAssessment<{ answers: Answers }>(user.id, "profiel"),
   ]);
+  const now = new Date();
   const self = profiel?.status === "afgerond" ? (scoreScales(profielItems, profiel.data.answers) as Record<StyleKey, number>) : null;
 
   return (
@@ -48,36 +52,71 @@ export default async function FeedbackPage() {
       </Card>
 
       <Card className="mt-6">
-        <h2 className="text-lg font-bold">Uitnodigingen</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold">Uitnodigingen</h2>
+          {requests.length > 0 && (
+            <p className="text-sm text-ink-soft">
+              <strong className="text-ink">{requests.filter((r) => r.completedAt).length}</strong> van {requests.length} ingevuld
+            </p>
+          )}
+        </div>
         {requests.length === 0 ? (
           <p className="mt-3 text-sm text-ink-soft">Je hebt nog niemand uitgenodigd.</p>
         ) : (
           <ul className="mt-4 divide-y divide-line">
-            {requests.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div>
-                  <p className="font-semibold">{r.name}</p>
-                  <p className="text-sm text-ink-soft">{relationLabel[r.relation] ?? r.relation}</p>
-                </div>
-                {r.completedAt ? (
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Ingevuld</span>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-sun-300/40 px-3 py-1 text-xs font-semibold">
-                      {r.expiresAt < new Date() ? "Verlopen" : "Wacht op reactie"}
-                    </span>
-                    <form action={remindFeedback.bind(null, r.id)}>
-                      <button className="rounded-full border border-line px-3 py-1 text-xs font-semibold hover:bg-paper">Herinnering</button>
-                    </form>
-                    <form action={deleteFeedback.bind(null, r.id)}>
-                      <button className="rounded-full px-3 py-1 text-xs font-semibold text-ink-soft hover:text-red-700">Intrekken</button>
-                    </form>
+            {requests.map((r) => {
+              const expired = !r.completedAt && r.expiresAt < now;
+              const next = expired ? null : nextReminder(r);
+              return (
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      {r.name} <span className="font-normal text-ink-soft">· {relationLabel[r.relation] ?? r.relation}</span>
+                    </p>
+                    <p className="text-sm text-ink-soft">
+                      {r.sentAt && <>Uitgenodigd op {datum(r.sentAt)}</>}
+                      {r.completedAt ? (
+                        <> · ingevuld op {datum(r.completedAt)}</>
+                      ) : (
+                        <>
+                          {r.remindersSent > 0 && <> · {r.remindersSent === 1 ? "1 herinnering" : `${r.remindersSent} herinneringen`} verstuurd</>}
+                          {next && <> · volgende herinnering op {datum(next)}</>}
+                          {!expired && !next && r.remindersSent >= 2 && <> · geen herinneringen meer</>}
+                          {!expired && <> · link geldig tot {datum(r.expiresAt)}</>}
+                        </>
+                      )}
+                    </p>
                   </div>
-                )}
-              </li>
-            ))}
+                  {r.completedAt ? (
+                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">✓ Ingevuld</span>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${expired ? "bg-red-50 text-red-800" : "bg-sun-300/40"}`}>
+                        {expired ? "Verlopen" : "Nog niet ingevuld"}
+                      </span>
+                      {r.email ? (
+                        <form action={remindFeedback.bind(null, r.id)}>
+                          <button className="rounded-full border border-line px-3 py-1 text-xs font-semibold hover:bg-paper">
+                            {expired ? "Opnieuw sturen" : "Nu herinneren"}
+                          </button>
+                        </form>
+                      ) : (
+                        <span className="text-xs text-ink-soft" title="Het e-mailadres is na het verlopen gewist. Nodig deze persoon opnieuw uit.">Opnieuw uitnodigen</span>
+                      )}
+                      <form action={deleteFeedback.bind(null, r.id)}>
+                        <button className="rounded-full px-3 py-1 text-xs font-semibold text-ink-soft hover:text-red-700">Intrekken</button>
+                      </form>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
+        <p className="mt-4 text-sm text-ink-soft">
+          Wie nog niet heeft ingevuld, krijgt automatisch een herinnering na een week en na twee weken. Je ziet wel wie heeft ingevuld,
+          maar nooit wat iemand heeft geantwoord.
+        </p>
       </Card>
 
       <Card className="mt-6">

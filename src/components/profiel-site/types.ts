@@ -19,13 +19,39 @@ export type ProfielSiteData = {
     respondents: number;
   } | null;
   quickscan: { key: string; name: string; score: number; signal: "groen" | "oranje" | "rood"; label: string }[] | null;
-  kernwaarden: { core: string[]; overig: string[]; kompas: string } | null;
+  kernwaarden: {
+    core: string[];
+    overig: string[];
+    kompas: string;
+    betekenis: { waarde: string; betekenis: string; gedrag: string }[];
+    balans: { name: string; text: string; count: number }[];
+  } | null;
   levenswiel: { gebieden: { label: string; toen: number; nu: number; straks: number }[]; volgendeStap: string } | null;
   ikigai: (IkigaiData & { labels: Record<string, string> }) | null;
   drieluik: DrieluikData | null;
   doelen: DoelenData | null;
   doelActies: Record<string, { id: string; title: string; status: "open" | "bezig" | "klaar" }>;
   advies: { title: string; why: string; steps: string[] }[];
+  /** Opvallende inzichten uit de totaalanalyse. */
+  inzichten: { title: string; text: string }[];
+  /** Over de ondernemer en het bedrijf, uit de intake (zonder gezondheidsgegevens). */
+  bedrijf: { naam: string; sector: string; jaren: string; medewerkers: string; fase: string; ambitie: string } | null;
+  /** 360° feedback. Null als de ondernemer nog geen eigen stijlbeeld heeft. */
+  feedback: {
+    respondents: number;
+    invited: number;
+    min: number;
+    vergelijking: { name: string; color: string; self: number; others: number; diff: number }[];
+    spiegel: string | null;
+    waardering: string[];
+    groei: string[];
+  } | null;
+  /** Persoonlijk Ondernemers Plan. */
+  plan: { key: string; title: string; question: string; text: string }[] | null;
+  /** Het eigen advies van de coach. */
+  coachAdvies: { author: string; boodschap: string; kracht: string; adviezen: { titel: string; tekst: string }[] } | null;
+  /** De route bij Energiek Ondernemen: fasen en stappen met hun status. */
+  route: { title: string; text: string; steps: { title: string; done: boolean }[] }[];
   completeness: number;
 };
 

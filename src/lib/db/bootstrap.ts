@@ -37,6 +37,12 @@ export async function bootstrap() {
   await runCleanUp();
   setInterval(runCleanUp, 86_400_000).unref();
 
+  // Automatische herinneringen voor 360° feedback (na een en na twee weken), elk uur bekeken.
+  const { sendDueFeedbackReminders } = await import("../feedback-mail");
+  const runReminders = () => sendDueFeedbackReminders().catch((e) => console.error("[feedback] herinneringen mislukt", e));
+  await runReminders();
+  setInterval(runReminders, 3_600_000).unref();
+
   // Demo-accounts (demosite of DEMO_CODE): herstellen bij elke start en daarna periodiek.
   if (process.env.DEMO_CODE && !demoAccountsOn()) console.warn(`[demo] DEMO_CODE is te kort (minimaal 8 tekens); demo-accounts staan uit`);
   if (demoAccountsOn()) {

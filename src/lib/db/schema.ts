@@ -113,7 +113,12 @@ export const feedbackRequests = pgTable(
     email: text("email"), // versleuteld; null na afronding
     relation: text("relation").notNull(),
     tokenHash: text("token_hash").notNull().unique(),
+    /** De link zelf, versleuteld, zodat een herinnering dezelfde link kan sturen. Gewist na afronding. */
+    tokenEnc: text("token_enc"),
+    /** Aantal automatische herinneringen (na 1 en na 2 weken). */
+    remindersSent: integer("reminders_sent").notNull().default(0),
     answers: text("answers"), // versleutelde JSON
+    openAnswers: text("open_answers"), // versleutelde JSON, optioneel: wat waardeer je, wat zou meer mogen
     sentAt: timestamp("sent_at", { withTimezone: true }),
     remindedAt: timestamp("reminded_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
@@ -176,6 +181,16 @@ export const coachMessages = pgTable(
   },
   (t) => [uniqueIndex("coach_messages_user_seq_idx").on(t.userId, t.seq)],
 );
+
+/** Het persoonlijke advies van de coach aan de ondernemer, voor de profielpagina. Inhoud versleuteld. */
+export const coachAdvice = pgTable("coach_advice", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
+  body: text("body").notNull(), // versleutelde JSON (CoachAdvies)
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 /** Instellingen die beheer kan aanpassen, zoals de prompt van de digitale coach. */
 export const settings = pgTable("settings", {

@@ -5,7 +5,8 @@ import { setSetting } from "@/lib/ai/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, canAccessClient, createLoginToken, requireAdmin, requireCoach } from "@/lib/auth";
-import { encrypt } from "@/lib/crypto";
+import { encrypt, encryptJson } from "@/lib/crypto";
+import type { CoachAdvies } from "@/lib/coach-advice";
 import { db, schema } from "@/lib/db";
 import { sendMail } from "@/lib/mail";
 
@@ -123,4 +124,35 @@ export async function saveCoachSettings(_: unknown, formData: FormData) {
   await audit(admin.id, null, "digitale-coach-gewijzigd");
   revalidatePath("/", "layout");
   return { ok: "Opgeslagen. Nieuwe gesprekken gebruiken de nieuwe prompt." };
+}
+
+/** Het eigen advies van de coach voor de profielpagina van de ondernemer. */
+export async function saveCoachAdvice(clientId: string, formData: FormData) {
+  const coach = await guard(clientId);
+  const s = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
+  const advies: CoachAdvies = {
+    boodschap: s("boodschap", 2000),
+    kracht: s("kracht", 1500),
+    adviezen: [0, 1, 2].map((i) => ({ titel: s(`titel.${i}`, 140), tekst: s(`tekst.${i}`, 1200) })).filter((a) => a.titel || a.tekst),
+  };
+  await db
+    .insert(schema.coachAdvice)
+    .values({ userId: clientId, authorId: coach.id, body: encryptJson(advies) })
+    .onConflictDoUpdate({ target: schema.coachAdvice.userId, set: { authorId: coach.id, body: encryptJson(advies), updatedAt: new Date() } });
+  await audit(coach.id, clientId, "coachadvies-opgeslagen");
+  if (formData.get("notify") === "on") {
+    const [client] = await db.select().from(schema.users).where(eq(schema.users.id, clientId));
+    if (client) {
+      await sendMail({
+        to: client.email,
+        subject: `${coach.name} heeft advies voor je geschreven`,
+        heading: "Je coach heeft advies voor je",
+        paragraphs: [`${coach.name} heeft persoonlijk advies toegevoegd aan je profielpagina.`],
+        button: { label: "Bekijk mijn profielpagina", url: `${process.env.APP_URL ?? "http://localhost:3000"}/mijn-profiel#coachadvies` },
+        namens: coach,
+      });
+    }
+  }
+  revalidatePath(`/coach/${clientId}`);
+  return;
 }

@@ -22,6 +22,20 @@
       "when": 1796916020434,
       "tag": "0002_profiel_delen",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796917728147,
+      "tag": "0003_coachadvies",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796917919938,
+      "tag": "0004_feedback_herinneringen",
+      "breakpoints": true
     }
   ]
 }

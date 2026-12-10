@@ -51,12 +51,20 @@ export async function getProgress(userId: string) {
 
 export async function getFeedbackScores(userId: string) {
   const rows = await db
-    .select({ answers: schema.feedbackRequests.answers })
+    .select({ answers: schema.feedbackRequests.answers, open: schema.feedbackRequests.openAnswers })
     .from(schema.feedbackRequests)
     .where(and(eq(schema.feedbackRequests.userId, userId), isNotNull(schema.feedbackRequests.completedAt)));
   const scores = rows.map((r) => scoreScales(profielItems, decryptJson<Answers>(r.answers) ?? {}));
-  // Anonimiteit: alleen een gemiddelde tonen bij minimaal MIN_FEEDBACK respondenten.
-  return { respondents: rows.length, scores: rows.length >= MIN_FEEDBACK ? averageScores(scores) : null };
+  // Anonimiteit: alleen een gemiddelde, en de open antwoorden zonder naam, bij minimaal MIN_FEEDBACK respondenten.
+  const enough = rows.length >= MIN_FEEDBACK;
+  const open = rows.map((r) => decryptJson<{ waardering: string; groei: string }>(r.open)).filter((x) => x !== null);
+  // Op alfabet, zodat de volgorde niets zegt over wie wat schreef.
+  const list = (k: "waardering" | "groei") => (enough ? open.map((o) => o[k]).filter(Boolean).sort((a, b) => a.localeCompare(b, "nl")) : []);
+  return {
+    respondents: rows.length,
+    scores: enough ? averageScores(scores) : null,
+    open: { waardering: list("waardering"), groei: list("groei") },
+  };
 }
 
 export async function loadAnalysis(userId: string, name: string): Promise<AnalysisInput> {

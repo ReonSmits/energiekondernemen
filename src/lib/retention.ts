@@ -16,6 +16,6 @@ export async function cleanUp() {
   // 360° feedback die niet is ingevuld: het e-mailadres van de genodigde wissen zodra de link verloopt.
   await db
     .update(schema.feedbackRequests)
-    .set({ email: null })
+    .set({ email: null, tokenEnc: null })
     .where(and(isNull(schema.feedbackRequests.completedAt), isNotNull(schema.feedbackRequests.email), lt(schema.feedbackRequests.expiresAt, new Date(now))));
 }

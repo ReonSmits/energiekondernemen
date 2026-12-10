@@ -84,7 +84,7 @@ export const stepGuidance: Record<StepKey, StepGuidance> = {
     aanpak: [
       "Vraag minstens drie mensen die je goed kennen in je werk: een klant, een medewerker, een partner of een collega-ondernemer.",
       "Kies niet alleen mensen die het met je eens zijn.",
-      "Zij krijgen een persoonlijke link en hebben er ongeveer vijf minuten voor nodig. Hun antwoorden zijn anoniem.",
+      "Zij krijgen een persoonlijke link en hebben er ongeveer vijf minuten voor nodig. Hun antwoorden zijn anoniem. Wie nog niet heeft ingevuld, krijgt na een en na twee weken vanzelf een herinnering.",
     ],
     tip: "Laat even van tevoren weten dat er een mail komt. Dan reageren mensen sneller.",
     klaar: "Je hebt genoeg reacties binnen. Op je profielpagina zie je het verschil tussen jouw beeld en dat van anderen. Op naar de verdieping.",

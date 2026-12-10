@@ -6,6 +6,7 @@ import { getConversation } from "@/lib/ai/chat";
 import { getActions, getNotes } from "@/lib/data";
 import { db, schema } from "@/lib/db";
 import { getShareForUser, shareUrl } from "@/lib/share";
+import { getCoachAdvice } from "@/lib/coach-advice";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -39,6 +40,7 @@ export async function GET() {
     feedbackInvitations: feedback, // individuele antwoorden van anderen worden niet gedeeld (anonimiteit)
     actions: await getActions(user.id),
     notes: await getNotes(user.id),
+    adviesVanCoach: await getCoachAdvice(user.id),
     digitaleCoach: (await getConversation(user.id)).map(({ role, text, actions }) => ({ role, text, actions })),
     profielDelen: share
       ? {

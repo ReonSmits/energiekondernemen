@@ -2,7 +2,14 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import type { ProfielSiteData } from "@/components/profiel-site/types";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
-import { getActions, getReport, loadVerdieping } from "@/lib/data";
+import { getActions, getAssessment, getProgress, getReport, loadVerdieping } from "@/lib/data";
+import { MIN_FEEDBACK } from "@/lib/advice";
+import { getCoachAdvice, hasCoachAdvies } from "@/lib/coach-advice";
+import { phaseGuidance } from "@/lib/guidance";
+import { fases, type IntakeData } from "@/lib/instruments/intake";
+import { dimensionBalance, dimensions, type Dimension } from "@/lib/instruments/kernwaarden";
+import { planSections } from "@/lib/instruments/plan";
+import { phases, stepStates } from "@/lib/steps";
 import { db, schema } from "@/lib/db";
 import type { User } from "@/lib/db/schema";
 import { emptyDrieluik, ikigaiDelen, levensgebieden } from "@/lib/instruments/verdieping";
@@ -17,17 +24,26 @@ type Options = {
 
 /** Alle gegevens voor de profielpagina van één ondernemer. */
 export async function buildProfielData(subject: User, { readOnly, shared }: Options): Promise<ProfielSiteData> {
-  const [{ input, report }, v, actions, coach, ai] = await Promise.all([
+  const [{ input, report }, v, actions, coach, ai, intake, progress, coachAdvice] = await Promise.all([
     getReport(subject.id, subject.name),
     loadVerdieping(subject.id),
     getActions(subject.id),
     subject.coachId ? db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, subject.coachId)) : Promise.resolve([]),
     getCoachConfig(),
+    getAssessment<IntakeData>(subject.id, "intake"),
+    getProgress(subject.id),
+    getCoachAdvice(subject.id),
   ]);
+  const { state } = stepStates(progress);
   const welzijn = !shared || shared.welzijn;
 
   const p = input.profiel;
   const fb = input.feedback.scores;
+  const open = (input.feedback as { open?: { waardering: string[]; groei: string[] } }).open ?? { waardering: [], groei: [] };
+  const i = intake?.data;
+  const medewerkers: Record<string, string> = { "0": "Geen, ik werk alleen", "1-4": "1 tot 4", "5-19": "5 tot 19", "20+": "20 of meer" };
+  const gaps = report.gaps.map((g) => ({ name: styles[g.style].name, color: styles[g.style].color, self: g.self, others: g.others, diff: g.diff }));
+  const biggest = [...gaps].sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff))[0];
   return {
     naam: subject.name,
     voornaam: subject.name.split(" ")[0],
@@ -56,6 +72,14 @@ export async function buildProfielData(subject: User, { readOnly, shared }: Opti
           core: input.kernwaarden.core,
           overig: input.kernwaarden.selected.filter((x) => !input.kernwaarden!.core.includes(x)),
           kompas: input.kernwaarden.kompas,
+          betekenis: input.kernwaarden.core
+            .map((w) => ({ waarde: w, ...(input.kernwaarden!.meanings[w] ?? { betekenis: "", gedrag: "" }) }))
+            .filter((m) => m.betekenis || m.gedrag),
+          balans: (Object.entries(dimensionBalance(input.kernwaarden.core)) as [Dimension, number][]).map(([k, count]) => ({
+            name: dimensions[k].name,
+            text: dimensions[k].text,
+            count,
+          })),
         }
       : null,
     levenswiel:
@@ -70,6 +94,48 @@ export async function buildProfielData(subject: User, { readOnly, shared }: Opti
       actions.filter((a) => a.key?.startsWith("doel:")).map((a) => [a.key!, { id: a.id, title: a.title, status: a.status }]),
     ),
     advies: welzijn ? report.actions.slice(0, 3).map((a) => ({ title: a.title, why: a.why, steps: a.steps })) : [],
+    inzichten: welzijn ? report.insights.slice(0, 4) : [],
+    bedrijf:
+      i && (i.bedrijfsnaam || i.sector || i.ambitie)
+        ? {
+            naam: i.bedrijfsnaam,
+            sector: i.sector,
+            jaren: i.jarenOndernemer,
+            medewerkers: medewerkers[i.medewerkers] ?? "",
+            fase: i.fase ? fases[i.fase] : "",
+            ambitie: i.ambitie,
+          }
+        : null,
+    feedback: p
+      ? {
+          respondents: input.feedback.respondents,
+          invited: progress.feedbackInvited,
+          min: MIN_FEEDBACK,
+          vergelijking: gaps,
+          spiegel:
+            biggest && Math.abs(biggest.diff) >= 10
+              ? biggest.diff > 0
+                ? `Anderen zien meer ${biggest.name.toLowerCase()} in mij dan ik zelf. Misschien onderschat ik die kant van mezelf.`
+                : `Ik zie mezelf meer als ${biggest.name.toLowerCase()} dan anderen doen. Laat ik die kant genoeg zien?`
+              : gaps.length
+                ? "Hoe ik mezelf zie en hoe anderen mij zien, ligt dicht bij elkaar."
+                : null,
+          // De woorden van feedbackgevers gaan niet mee met een gedeelde link: zij schreven ze voor de ondernemer zelf.
+          waardering: shared ? [] : open.waardering,
+          groei: shared ? [] : open.groei,
+        }
+      : null,
+    plan:
+      input.plan && planSections.some((s) => input.plan![s.key]?.trim())
+        ? planSections.map((s) => ({ key: s.key, title: s.title, question: s.question, text: input.plan![s.key]?.trim() ?? "" })).filter((s) => s.text)
+        : null,
+    coachAdvies:
+      welzijn && coachAdvice && hasCoachAdvies(coachAdvice.advies) ? { author: coachAdvice.author, ...coachAdvice.advies } : null,
+    route: phases.map((ph) => ({
+      title: ph.title,
+      text: phaseGuidance[ph.key].uitkomst,
+      steps: ph.steps.map((st) => ({ title: st.title, done: state(st.key) === "afgerond" })),
+    })),
     completeness: report.completeness,
   };
 }

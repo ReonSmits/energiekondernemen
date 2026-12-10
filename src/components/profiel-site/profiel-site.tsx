@@ -414,6 +414,10 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
     ikigai: !!d.ikigai,
     drieluik: !!d.drieluik,
     actieplan: !!(d.doelen && perspectieven.some((p) => d.doelen![p.key].titel)),
+    bedrijf: !!d.bedrijf,
+    feedback: !!d.feedback && d.feedback.vergelijking.length > 0,
+    plan: !!d.plan,
+    coachadvies: !!d.coachAdvies,
   };
   const show = (id: string) => !d.shared || filled[id];
   let n = 0;
@@ -445,6 +449,39 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
         </Section>
       )}
 
+      {show("bedrijf") && (
+        <Section id="bedrijf" num={num()} title="Mijn bedrijf en mijn ambitie" className={s.white}>
+          {d.bedrijf ? (
+            <div className={s.grid2} style={{ alignItems: "start" }}>
+              <dl className={s.facts}>
+                {[
+                  ["Bedrijf", d.bedrijf.naam],
+                  ["Branche", d.bedrijf.sector],
+                  ["Ondernemer sinds", d.bedrijf.jaren ? `${d.bedrijf.jaren} jaar` : ""],
+                  ["Medewerkers", d.bedrijf.medewerkers],
+                  ["Fase", d.bedrijf.fase],
+                ]
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+              </dl>
+              {d.bedrijf.ambitie && (
+                <div className={s.card} style={{ background: "var(--geel)" }}>
+                  <p className={s.disp} style={{ fontSize: 15, margin: 0 }}>Waar ik over drie jaar wil staan</p>
+                  <p className={s.lead} style={{ margin: 0, fontWeight: 600 }}>{d.bedrijf.ambitie}</p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Empty readOnly={ro} text="Vertel iets over jezelf en je bedrijf in de intake." href="/portal/intake" cta="Naar de intake" />
+          )}
+        </Section>
+      )}
+
       {show("stijl") && (
         <Section id="stijl" num={num()} title="Mijn ondernemersstijl" className={s.white} intro={d.stijl?.respondents ? `Mijn eigen beeld, met als streepje het gemiddelde van ${d.stijl.respondents} mensen om mij heen.` : undefined}>
           {d.stijl ? (
@@ -467,13 +504,98 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
                 <p className={s.disp} style={{ fontSize: 26, margin: 0 }}>{d.stijl.dominant.name}</p>
                 <p style={{ margin: 0, fontWeight: 600 }}>{d.stijl.dominant.tagline}</p>
                 <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Mijn kracht</p>
-                <ul style={{ margin: 0, paddingLeft: 20 }}>{d.stijl.dominant.strengths.map((x) => <li key={x}>{x}</li>)}</ul>
+                <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>{d.stijl.dominant.strengths.map((x) => <li key={x}>{x}</li>)}</ul>
                 <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Waar ik op let</p>
-                <ul style={{ margin: 0, paddingLeft: 20 }}>{d.stijl.dominant.pitfalls.map((x) => <li key={x}>{x}</li>)}</ul>
+                <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>{d.stijl.dominant.pitfalls.map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
             </div>
           ) : (
             <Empty readOnly={ro} text="Vul de vragenlijst Ondernemersstijl in." href="/portal/profiel" cta="Naar de vragenlijst" />
+          )}
+        </Section>
+      )}
+
+      {show("feedback") && (
+        <Section
+          id="feedback"
+          num={num()}
+          title={<>Hoe anderen mij <span style={{ color: "var(--oranje)" }}>zien</span></>}
+          intro={
+            d.feedback && d.feedback.vergelijking.length
+              ? `360° feedback van ${d.feedback.respondents} mensen uit mijn omgeving, naast mijn eigen beeld.`
+              : "360° feedback: mensen om mij heen vullen dezelfde vragen over mij in."
+          }
+        >
+          {d.feedback && d.feedback.vergelijking.length ? (
+            <>
+              <div className={s.grid2} style={{ alignItems: "start" }}>
+                <div style={{ display: "grid", gap: 18 }}>
+                  <div className={s.row} style={{ gap: 18, fontSize: 14, fontWeight: 700 }}>
+                    <span className={s.row} style={{ gap: 6 }}><span className={s.legend} style={{ background: "var(--donker)" }} /> Ik</span>
+                    <span className={s.row} style={{ gap: 6 }}><span className={s.legend} style={{ background: "var(--oranje)" }} /> Anderen</span>
+                  </div>
+                  {d.feedback.vergelijking.map((b) => (
+                    <div key={b.name}>
+                      <div className={s.scoreRow}>
+                        <span className={s.disp} style={{ fontSize: 16 }}>{b.name}</span>
+                        <span style={{ fontSize: 14 }}>
+                          {b.self} · {b.others}
+                          {Math.abs(b.diff) >= 10 && <strong style={{ marginLeft: 8 }}>{b.diff > 0 ? "▲" : "▼"} {Math.abs(b.diff)}</strong>}
+                        </span>
+                      </div>
+                      <div className={s.duo}>
+                        <div style={{ width: `${b.self}%`, background: "var(--donker)" }} />
+                        <div style={{ width: `${b.others}%`, background: "var(--oranje)" }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {d.feedback.spiegel && (
+                  <div className={s.card}>
+                    <p className={s.disp} style={{ fontSize: 15, margin: 0, color: "var(--oranje)" }}>De spiegel</p>
+                    <p className={s.lead} style={{ margin: 0, fontWeight: 600 }}>{d.feedback.spiegel}</p>
+                    <p style={{ margin: 0, fontSize: 15, opacity: 0.8 }}>
+                      Verschillen zijn geen oordeel. Ze zijn een mooie aanleiding voor een gesprek met mijn feedbackgevers en mijn coach.
+                    </p>
+                  </div>
+                )}
+              </div>
+              {(d.feedback.waardering.length > 0 || d.feedback.groei.length > 0) && (
+                <div className={s.grid2} style={{ alignItems: "start", marginTop: 40 }}>
+                  {[
+                    ["Wat anderen in mij waarderen", d.feedback.waardering, "var(--groen)"],
+                    ["Wat ik volgens anderen meer of anders kan doen", d.feedback.groei, "var(--geel)"],
+                  ].map(([title, list, color]) =>
+                    (list as string[]).length ? (
+                      <div key={title as string}>
+                        <p className={s.disp} style={{ fontSize: 17, margin: "0 0 12px" }}>{title as string}</p>
+                        <div style={{ display: "grid", gap: 12 }}>
+                          {(list as string[]).map((q) => (
+                            <blockquote key={q} className={s.bubble} style={{ borderLeftColor: color as string }}>
+                              “{q}”
+                            </blockquote>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null,
+                  )}
+                </div>
+              )}
+            </>
+          ) : d.feedback ? (
+            ro ? (
+              <div className={s.empty}><span>Nog niet genoeg reacties.</span></div>
+            ) : (
+              <div className={s.empty}>
+                <span>
+                  {d.feedback.respondents} van minimaal {d.feedback.min} reacties binnen
+                  {d.feedback.invited ? ` (${d.feedback.invited} uitgenodigd)` : ""}. Vanaf {d.feedback.min} reacties zie je hier hoe anderen je zien.
+                </span>
+                <Link href="/portal/feedback" className={cx(s.btn, s.btnDark)}>{d.feedback.invited ? "Bekijk de uitnodigingen" : "Mensen uitnodigen"} →</Link>
+              </div>
+            )
+          ) : (
+            <Empty readOnly={ro} text="Vul eerst je Ondernemersstijl in en nodig daarna drie mensen uit." href="/portal/profiel" cta="Naar de vragenlijst" />
           )}
         </Section>
       )}
@@ -519,6 +641,35 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
                 ))}
               </div>
               {d.kernwaarden.kompas && <p className={s.lead} style={{ marginTop: 28, fontWeight: 600 }}>{d.kernwaarden.kompas}</p>}
+              {d.kernwaarden.betekenis.length > 0 && (
+                <div className={s.grid3} style={{ marginTop: 36 }}>
+                  {d.kernwaarden.betekenis.map((m, i) => (
+                    <div key={m.waarde} className={s.card} style={{ boxShadow: `8px 8px 0 ${kleuren[i % 4]}` }}>
+                      <p className={s.disp} style={{ fontSize: 20, margin: 0 }}>{m.waarde}</p>
+                      {m.betekenis && <p style={{ margin: 0 }}>{m.betekenis}</p>}
+                      {m.gedrag && (
+                        <p style={{ margin: 0, fontSize: 15, opacity: 0.8 }}>
+                          <strong>Zo merk je het:</strong> {m.gedrag}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div style={{ marginTop: 36 }}>
+                <p className={s.disp} style={{ fontSize: 15, margin: "0 0 12px" }}>Waar mijn waarden liggen</p>
+                <div className={s.grid3} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14 }}>
+                  {d.kernwaarden.balans.map((b) => (
+                    <div key={b.name} className={s.balans}>
+                      <span className={s.disp} style={{ fontSize: 28 }}>{b.count}</span>
+                      <span>
+                        <strong style={{ display: "block" }}>{b.name}</strong>
+                        <span style={{ fontSize: 14, opacity: 0.75 }}>{b.text}</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </>
           ) : (
             <Empty readOnly={ro} text="Ontdek je kernwaarden en schrijf je persoonlijk kompas." href="/portal/kernwaarden" cta="Naar kernwaarden" />
@@ -538,6 +689,30 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
         </Section>
       )}
 
+      {show("plan") && (
+        <Section id="plan" num={num()} title="Mijn ondernemersplan" className={s.dark} intro="Mijn Persoonlijk Ondernemers Plan: van wat mij drijft naar wat ik ga doen.">
+          {d.plan ? (
+            <div className={s.grid3}>
+              {d.plan.map((p, i) => (
+                <div key={p.key} className={s.card} style={{ boxShadow: `8px 8px 0 ${kleuren[i % 4]}` }}>
+                  <span className={s.tag} style={{ background: kleuren[i % 4], alignSelf: "flex-start" }}>{p.title}</span>
+                  <p style={{ margin: 0, fontSize: 14, opacity: 0.7 }}>{p.question}</p>
+                  {p.key === "acties" ? (
+                    <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc" }}>
+                      {p.text.split("\n").map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean).map((l) => <li key={l}>{l}</li>)}
+                    </ul>
+                  ) : (
+                    <p style={{ margin: 0, whiteSpace: "pre-line" }}>{p.text}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Empty readOnly={ro} text="Werk je Persoonlijk Ondernemers Plan uit in zes onderdelen." href="/portal/plan" cta="Naar het ondernemersplan" />
+          )}
+        </Section>
+      )}
+
       {show("actieplan") && (
         <Section id="actieplan" num={num()} title="Mijn actieplan" className={s.white} intro="Eén doel per perspectief, uitgewerkt met de SMARTI-planningspiramide.">
           {d.doelen && perspectieven.some((p) => d.doelen![p.key].titel) ? (
@@ -548,15 +723,72 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
         </Section>
       )}
 
+      {(d.coachAdvies || (!ro && !d.shared && !d.pdf)) && (
+        <Section
+          id="coachadvies"
+          num={num()}
+          title={<>Advies van <span style={{ color: "#fff" }}>mijn coach</span></>}
+          className={s.teal}
+          intro={d.coachAdvies ? `In de woorden van ${d.coachAdvies.author}.` : undefined}
+        >
+          {d.coachAdvies ? (
+            <>
+              <div className={s.grid2} style={{ alignItems: "start" }}>
+                {d.coachAdvies.boodschap && (
+                  <div className={s.card}>
+                    <p className={s.lead} style={{ margin: 0, whiteSpace: "pre-line", fontWeight: 600 }}>{d.coachAdvies.boodschap}</p>
+                    <p className={s.disp} style={{ fontSize: 15, margin: 0 }}>{d.coachAdvies.author}</p>
+                  </div>
+                )}
+                {d.coachAdvies.kracht && (
+                  <div className={s.card} style={{ background: "var(--geel)" }}>
+                    <p className={s.disp} style={{ fontSize: 15, margin: 0 }}>Wat ik in je zie</p>
+                    <p style={{ margin: 0, whiteSpace: "pre-line" }}>{d.coachAdvies.kracht}</p>
+                  </div>
+                )}
+              </div>
+              {d.coachAdvies.adviezen.length > 0 && (
+                <div className={s.grid3} style={{ marginTop: 32 }}>
+                  {d.coachAdvies.adviezen.map((a, i) => (
+                    <div key={i} className={s.card}>
+                      <span className={s.tag} style={{ background: kleuren[i], alignSelf: "flex-start" }}>Advies {i + 1}</span>
+                      <p className={s.disp} style={{ fontSize: 20, margin: 0 }}>{a.titel}</p>
+                      {a.tekst && <p style={{ margin: 0, whiteSpace: "pre-line" }}>{a.tekst}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className={s.empty}>
+              <span>
+                {d.coachName ? `${d.coachName} schrijft` : "Je coach schrijft"} hier persoonlijk advies voor je, meestal na jullie gesprek over je analyse.
+              </span>
+              <Link href="/portal/coach" className={cx(s.btn, s.btnDark)}>Naar mijn coach →</Link>
+            </div>
+          )}
+        </Section>
+      )}
+
       {d.advies.length > 0 && (
-        <Section id="advies" num={num()} title="Advies voor mij" intro="Uit de totaalanalyse: hier zit voor mij nu de meeste winst.">
+        <Section id="advies" num={num()} title="Advies voor mij" intro="Uit de totaalanalyse van Energiek Ondernemen: hier zit voor mij nu de meeste winst.">
+          {d.inzichten.length > 0 && (
+            <div className={s.grid2} style={{ alignItems: "start", marginBottom: 36 }}>
+              {d.inzichten.map((x) => (
+                <div key={x.title} className={s.insight}>
+                  <p className={s.disp} style={{ fontSize: 16, margin: 0 }}>{x.title}</p>
+                  <p style={{ margin: "6px 0 0" }}>{x.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
           <div className={s.grid3}>
             {d.advies.map((a, i) => (
               <div key={a.title} className={s.card}>
                 <span className={s.tag} style={{ background: kleuren[i], alignSelf: "flex-start" }}>Advies {i + 1}</span>
                 <p className={s.disp} style={{ fontSize: 20, margin: 0 }}>{a.title}</p>
                 <p style={{ margin: 0, fontSize: 15, opacity: 0.8 }}>{a.why}</p>
-                <ul style={{ margin: 0, paddingLeft: 20, fontSize: 15 }}>{a.steps.slice(0, 3).map((x) => <li key={x}>{x}</li>)}</ul>
+                <ul style={{ margin: 0, paddingLeft: 20, listStyle: "disc", fontSize: 15 }}>{a.steps.slice(0, 3).map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
             ))}
           </div>
@@ -567,6 +799,37 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
           )}
         </Section>
       )}
+
+      <section id="route" className={cx(s.band, s.dark, s.pdfPage)}>
+        <div className={s.wrap}>
+          <p className={s.num}>Energiek Ondernemen</p>
+          <h2 className={s.h2}>Mijn route</h2>
+          <p className={cx(s.lead, s.muted)} style={{ marginTop: 12 }}>
+            Dit profiel is het resultaat van de aanpak van Energiek Ondernemen: in drie fasen van inzicht naar actie
+            {d.coachName ? `, samen met mijn coach ${d.coachName}` : ", met een ervaren ondernemerscoach"}.
+          </p>
+          <div className={s.grid3} style={{ marginTop: 32 }}>
+            {d.route.map((ph, i) => {
+              const klaar = ph.steps.filter((x) => x.done).length;
+              return (
+                <div key={ph.title} className={s.card}>
+                  <div className={s.row} style={{ justifyContent: "space-between" }}>
+                    <span className={s.tag} style={{ background: kleuren[i] }}>Fase {i + 1}</span>
+                    <span style={{ fontWeight: 700, fontSize: 14 }}>{klaar === ph.steps.length ? "✓ Afgerond" : `${klaar} van ${ph.steps.length}`}</span>
+                  </div>
+                  <p className={s.disp} style={{ fontSize: 22, margin: 0 }}>{ph.title}</p>
+                  <ul className={s.steps}>
+                    {ph.steps.map((x) => (
+                      <li key={x.title} data-done={x.done || undefined}>{x.title}</li>
+                    ))}
+                  </ul>
+                  <p style={{ margin: 0, fontSize: 14, opacity: 0.75 }}>{ph.text}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {d.verhaal?.les && (
         <section className={cx(s.band, s.yellow, s.pdfPage)}>

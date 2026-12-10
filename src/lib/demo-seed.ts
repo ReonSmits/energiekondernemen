@@ -63,19 +63,36 @@ async function saveAll(userId: string, seeds: Seed[]) {
   );
 }
 
-async function feedback(userId: string, list: { name: string; relation: string; answers?: Record<string, number> }[]) {
+type DemoFeedback = {
+  name: string;
+  relation: string;
+  answers?: Record<string, number>;
+  open?: { waardering: string; groei: string };
+  /** Dagen geleden uitgenodigd, en hoeveel automatische herinneringen er al zijn gegaan. */
+  sentDaysAgo?: number;
+  reminders?: number;
+};
+
+async function feedback(userId: string, list: DemoFeedback[]) {
   await db.insert(schema.feedbackRequests).values(
-    list.map((f, i) => ({
-      userId,
-      name: f.name,
-      relation: f.relation,
-      email: f.answers ? null : encrypt(`${f.name.toLowerCase()}@example.com`),
-      tokenHash: sha256(newToken()),
-      answers: f.answers ? encryptJson(f.answers) : null,
-      sentAt: ago(30 - i),
-      completedAt: f.answers ? ago(25 - i) : null,
-      expiresAt: new Date(Date.now() + 10 * DAY),
-    })),
+    list.map((f, i) => {
+      const sent = f.sentDaysAgo ?? 30 - i;
+      return {
+        userId,
+        name: f.name,
+        relation: f.relation,
+        email: f.answers ? null : encrypt(`${f.name.toLowerCase()}@example.com`),
+        tokenHash: sha256(newToken()),
+        answers: f.answers ? encryptJson(f.answers) : null,
+        openAnswers: f.open ? encryptJson(f.open) : null,
+        sentAt: ago(sent),
+        completedAt: f.answers ? ago(Math.max(sent - 5, 1)) : null,
+        remindersSent: f.reminders ?? 0,
+        remindedAt: f.reminders ? ago(Math.max(sent - 7 * f.reminders, 1)) : null,
+        // Openstaande demo-uitnodigingen blijven geldig; demo-accounts versturen nooit mail.
+        expiresAt: new Date(Date.now() + (f.answers ? 10 : Math.max(21 - sent, 3)) * DAY),
+      };
+    }),
   );
 }
 
@@ -379,11 +396,49 @@ export async function resetDemo({ demosite }: { demosite: boolean }) {
     { module: "verhaal", data: sanneVerhaal, done: true, daysAgo: 10 },
   ]);
   await feedback(sanne.id, [
-    { name: "Peter", relation: "zakenpartner", answers: styleAnswers({ p: 4, v: 4, o: 3, s: 4 }, 1) },
-    { name: "Lisa", relation: "medewerker", answers: styleAnswers({ p: 5, v: 3, o: 2, s: 4 }, 2) },
-    { name: "Ahmed", relation: "klant", answers: styleAnswers({ p: 4, v: 5, o: 3, s: 4 }, 3) },
+    {
+      name: "Peter",
+      relation: "zakenpartner",
+      answers: styleAnswers({ p: 4, v: 4, o: 3, s: 4 }, 1),
+      open: {
+        waardering: "Sanne denkt altijd in oplossingen. Als er iets misgaat op een project, is zij de eerste die rustig een plan maakt.",
+        groei: "Meer loslaten. Het team kan veel meer dan ze ze laat doen.",
+      },
+    },
+    {
+      name: "Lisa",
+      relation: "medewerker",
+      answers: styleAnswers({ p: 5, v: 3, o: 2, s: 4 }, 2),
+      open: {
+        waardering: "Ze geeft vertrouwen en je kunt altijd bij haar terecht. Daardoor werk ik hier zo graag.",
+        groei: "Beslissingen eerder delen met het team, dan hoeven we niet te raden wat de planning wordt.",
+      },
+    },
+    {
+      name: "Ahmed",
+      relation: "klant",
+      answers: styleAnswers({ p: 4, v: 5, o: 3, s: 4 }, 3),
+      open: { waardering: "Vakmanschap en eerlijkheid. Wat ze belooft, doet ze ook.", groei: "" },
+    },
     { name: "Joke", relation: "familie", answers: styleAnswers({ p: 4, v: 4, o: 2, s: 3 }, 4) },
+    { name: "Marieke", relation: "medewerker", sentDaysAgo: 9, reminders: 1 },
   ]);
+  await db.insert(schema.coachAdvice).values({
+    userId: sanne.id,
+    authorId: coach.id,
+    body: encryptJson({
+      boodschap:
+        "Sanne, wat een stappen heb je gezet. Je kwam binnen met het gevoel dat alles op jouw bord lag. Nu zie je zelf waar het knelt en heb je een plan dat bij je past. Blijf jezelf de ruimte geven die je je team ook gunt.",
+      kracht:
+        "Je bent een bouwer met een groot hart voor je mensen. Je klanten en je team vertrouwen je, en dat is geen toeval: je doet wat je zegt. Juist daardoor kun je meer loslaten dan je denkt.",
+      adviezen: [
+        { titel: "Houd je kantoordag heilig", tekst: "Eén vaste dag per week voor plannen, cijfers en vooruitkijken. Zet hem voor de komende drie maanden vast in je agenda en verschuif hem niet." },
+        { titel: "Geef Tim de werkvoorbereiding", tekst: "Begin met één project, loop het vrijdag samen na en bouw het daarna uit. Zo krijg jij je avonden terug." },
+        { titel: "Bespreek de feedback met Lisa en Peter", tekst: "Vraag naar voorbeelden bij ‘meer loslaten’ en ‘beslissingen eerder delen’. Luister vooral, en kies daarna één ding om mee te beginnen." },
+      ],
+    }),
+    updatedAt: ago(6),
+  });
   await adoptAdvice(sanne.id, sanne.name, 2, 1);
   const doelActies = (Object.entries(sanneDoelen) as [string, DoelenData[keyof DoelenData]][]).flatMap(([p, d]) =>
     d.acties.map((titel, i) => ({ key: `doel:${p}:${i}`, title: titel, source: "doel", status: (p === "persoon" && i === 0) || (p === "ondernemer" && i === 0) ? ("klaar" as const) : ("open" as const) })),

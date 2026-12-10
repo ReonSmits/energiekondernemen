@@ -6,14 +6,14 @@ De website en de omgeving zijn gebouwd volgens privacy by design. Een deel van d
 
 | Onderwerp | Hoe |
 |---|---|
-| Versleuteling | Antwoorden, teksten, notities, gesprekken en e-mailadressen van feedbackgevers met AES-256-GCM in de database |
+| Versleuteling | Antwoorden, teksten, notities, coachadvies, gesprekken, e-mailadressen van feedbackgevers en hun links (voor de herinneringen) met AES-256-GCM in de database |
 | Toegang | Inloggen met eenmalige inloglinks; een coach ziet alleen eigen ondernemers; elke inzage door een coach in het logboek |
 | Gezondheidsgegevens (art. 9) | Alleen na uitdrukkelijke toestemming; intrekken in Privacy en gegevens wist het gegeven direct |
 | Digitale coach | Alleen na aparte toestemming; geen e-mailadres, gezondheidsgegevens of privédrieluik naar de AI |
 | Profiel delen | Uit tot de ondernemer het aanzet; zelfgekozen wachtwoord (scrypt); blokkade na 5 foute pogingen; zelf te kiezen wat zichtbaar is; logboek van bekijken |
 | Inzage en overdraagbaarheid | Download van alle gegevens als JSON, inclusief logboek |
 | Verwijdering | Account met alle gegevens verwijderen in Privacy en gegevens |
-| Opslagbeperking | Dagelijks: verlopen sessies, inloglinks en deellinks weg; e-mailadressen van feedbackgevers gewist na invullen of verlopen |
+| Opslagbeperking | Dagelijks: verlopen sessies, inloglinks en deellinks weg; e-mailadressen en links van feedbackgevers gewist na invullen of verlopen; hooguit twee automatische herinneringen |
 | Cookies | Alleen functionele cookies (`eo_session`, `eo_profiel`), geen tracking, geen externe diensten of lettertypen. Daarom is geen cookiemelding nodig |
 | Pagina's | `/privacy` (privacyverklaring) en `/cookies` (cookieverklaring), gelinkt in de voettekst en bij aanmelden |
 

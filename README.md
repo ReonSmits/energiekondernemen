@@ -80,14 +80,19 @@ De pagina is opgebouwd als een persoonlijke website in een speelse, gedurfde sti
 |---|---|
 | Kop, kernzin, tegelwijsheid en draaiende badge | Mijn verhaal (zonder verhaal: ondernemersstijl en kernwaarden) |
 | Mijn verhaal | Mijn verhaal |
+| Mijn bedrijf en mijn ambitie | Intake: bedrijf, branche, jaren, medewerkers, fase en ambitie |
 | Mijn ondernemersstijl | Stijlscores, met een streepje voor het gemiddelde uit de 360° feedback |
 | Levenswiel in beweging | Levenswiel, met een schuif van toen via nu naar straks |
+| Hoe anderen mij zien | 360° feedback: zelfbeeld naast het beeld van anderen, de grootste verschillen en (alleen voor de ondernemer zelf) anonieme citaten |
 | Hoe ik ervoor sta | QuickScan |
-| Kernwaarden | Kernwaarden en kompas |
+| Kernwaarden | Kernwaarden en kompas, met wat elke waarde betekent en de balans tussen waarden |
 | Leiderschap-ikigai | Ikigai, als aanklikbaar diagram |
 | Drieluik | Drieluik, met een knop om te wisselen tussen zakelijk en privé |
+| Mijn ondernemersplan | Persoonlijk Ondernemers Plan: motivatie, visie, missie, doelen, strategie en acties |
 | Actieplan | Doelen met de doelenpiramide, de SMARTI-check en een afvinklijst die direct het actieplan bijwerkt |
-| Advies voor mij | De drie belangrijkste adviezen uit de adviesmotor |
+| Advies van mijn coach | Het persoonlijke advies dat de coach schrijft in de coachomgeving |
+| Advies voor mij | Inzichten en de drie belangrijkste adviezen uit de adviesmotor |
+| Mijn route | De drie fasen van Energiek Ondernemen met de afgeronde stappen |
 | Citaat en afsluiting | Belangrijkste inzicht, en knoppen naar de digitale coach, de eigen coach en opslaan als PDF |
 
 **PDF.** Bovenaan de pagina staat de knop *PDF*. De server maakt dan een opgemaakte PDF in brochurestijl, met elke sectie op een eigen pagina, een voorblad met het logo en een afsluitende pagina met een uitnodiging (`src/lib/pdf.ts`, route `/mijn-profiel/pdf`). Daarvoor draait Chromium in de container (`apk add chromium` in de `Dockerfile`; een ander pad kies je met `CHROMIUM_PATH`). De ondernemer kiest of welzijn (QuickScan, levenswiel, advies) en het privédeel van het drieluik meegaan.
@@ -146,12 +151,14 @@ Een AI-coach die in de geest van de coaches van Energiek Ondernemen met de onder
 
 1. De ondernemer nodigt drie tot acht mensen uit, met naam, e-mailadres en relatie.
 2. Zij krijgen een e-mail met een persoonlijke link (`/feedback/[token]`, 21 dagen geldig, zonder account) en vullen dezelfde stijlvragen over de ondernemer in.
-3. De ondernemer kan een herinnering sturen. Na het invullen wordt het e-mailadres van de feedbackgever gewist.
-4. De resultaten zijn alleen zichtbaar als gemiddelde van minstens drie mensen, zodat niemand herkenbaar is.
+3. Na een en na twee weken gaat automatisch een herinnering naar wie nog niet heeft ingevuld (`src/lib/feedback-mail.ts`, elk uur gecontroleerd). De ondernemer kan ook zelf een herinnering sturen, hooguit één per dag; een verlopen link krijgt dan een nieuwe geldigheid.
+4. Op de pagina 360° feedback ziet de ondernemer per persoon of die heeft ingevuld, wanneer, hoeveel herinneringen er zijn verstuurd en wanneer de volgende gaat.
+5. Na het invullen kan de feedbackgever nog twee open vragen beantwoorden: wat waardeer je en waar kan de ondernemer in groeien. Daarna wordt het e-mailadres van de feedbackgever gewist.
+6. De resultaten zijn alleen zichtbaar als gemiddelde van minstens drie mensen, zodat niemand herkenbaar is.
 
 ## Coaches en beheer
 
-- **Coach** (`/coach`): ziet de eigen ondernemers met hun voortgang, opent hun advies en profielpagina, stuurt berichten (met e-mailmelding) en zet acties klaar.
+- **Coach** (`/coach`): ziet de eigen ondernemers met hun voortgang, opent hun advies en profielpagina, schrijft een persoonlijk advies (boodschap, kracht en drie adviezen) dat op de profielpagina en bij Mijn coach verschijnt, stuurt berichten (met e-mailmelding) en zet acties klaar.
 - **Beheerder** (`/coach/beheer`): nodigt ondernemers en coaches uit, kent rollen toe, koppelt ondernemers aan een coach en beheert de prompt van de digitale coach.
 - De eerste beheerder wordt bij het opstarten aangemaakt met `ADMIN_EMAIL` en `ADMIN_NAME`.
 - Met `ALLOW_SIGNUP=false` krijgen alleen uitgenodigde mensen een account.
