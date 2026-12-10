@@ -25,13 +25,13 @@ export default async function IntakePage() {
           <Field label="Naam van je bedrijf">
             <input name="bedrijfsnaam" defaultValue={d.bedrijfsnaam} className={inputClass} />
           </Field>
-          <Field label="Branche of sector">
+          <Field label="Branche of sector" info="Zo kan je coach je situatie vergelijken met die van andere ondernemers in jouw branche.">
             <input name="sector" defaultValue={d.sector} placeholder="Bijv. bouw, retail, zakelijke dienstverlening" className={inputClass} />
           </Field>
           <Field label="Hoeveel jaar ben je ondernemer?">
             <input name="jarenOndernemer" type="number" min={0} max={70} defaultValue={d.jarenOndernemer} className={inputClass} />
           </Field>
-          <Field label="Hoeveel uur werk je gemiddeld per week?">
+          <Field label="Hoeveel uur werk je gemiddeld per week?" info="Tel alles mee: klantwerk, administratie, mails en appjes in de avond. Werk je 55 uur of meer, dan nemen we dat mee in je advies.">
             <input name="urenPerWeek" type="number" min={0} max={120} defaultValue={d.urenPerWeek} className={inputClass} />
           </Field>
           <Field label="Aantal medewerkers">
@@ -43,7 +43,7 @@ export default async function IntakePage() {
               <option value="20+">20 of meer</option>
             </select>
           </Field>
-          <Field label="In welke fase zit je bedrijf?">
+          <Field label="In welke fase zit je bedrijf?" info="Twijfel je tussen twee fases? Kies de fase die het beste past bij waar je de meeste tijd aan kwijt bent.">
             <select name="fase" defaultValue={d.fase} className={inputClass}>
               <option value="">Kies…</option>
               {Object.entries(fases).map(([k, v]) => (
@@ -89,13 +89,23 @@ export default async function IntakePage() {
         </Card>
 
         <Card className="space-y-5">
-          <Field label="Waar loop je op dit moment het meest tegenaan?" hint="Je hoeft geen medische details te delen.">
+          <Field
+            label="Waar loop je op dit moment het meest tegenaan?"
+            hint="Je hoeft geen medische details te delen."
+            info="Bijvoorbeeld: ‘Ik ben altijd moe en heb geen overzicht meer over mijn financiën’ of ‘Mijn bedrijf groeit, maar ik kom zelf niet meer aan het vak toe’."
+          >
             <textarea name="uitdaging" defaultValue={d.uitdaging} className={area} />
           </Field>
-          <Field label="Waar wil je over drie jaar staan, zakelijk en privé?">
+          <Field
+            label="Waar wil je over drie jaar staan, zakelijk en privé?"
+            info="Denk aan een gewone week over drie jaar. Wat doe je, met wie, hoeveel uur, en hoe voel je je? Het mag nog vaag zijn."
+          >
             <textarea name="ambitie" defaultValue={d.ambitie} className={area} />
           </Field>
-          <Field label="Wat wil je bereiken met coaching?">
+          <Field
+            label="Wat wil je bereiken met coaching?"
+            info="Wat moet er anders zijn als het traject klaar is? Bijvoorbeeld: ‘weer plezier in mijn werk’, ‘rust in mijn hoofd’ of ‘een plan voor de komende jaren’."
+          >
             <textarea name="doelCoaching" defaultValue={d.doelCoaching} className={area} />
           </Field>
         </Card>

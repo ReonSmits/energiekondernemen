@@ -8,6 +8,7 @@ import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
 import { DemoAccountStrip } from "@/components/demo-strip";
 import { isDemo, isDemoUser } from "@/lib/demo";
 import { phases, stepStates } from "@/lib/steps";
+import { StepFrame, type RouteStep } from "@/components/step-guide";
 import { logout } from "./actions";
 
 export const metadata: Metadata = { title: { default: "Mijn omgeving", template: "%s | Mijn omgeving" }, robots: { index: false } };
@@ -22,6 +23,10 @@ export default async function PortalLayout({ children }: LayoutProps<"/portal">)
     title: p.title,
     items: p.steps.map((st): NavItem => ({ href: st.href, label: st.title, step: ++n, done: state(st.key) === "afgerond" })),
   }));
+
+  const route: RouteStep[] = phases.flatMap((p) =>
+    p.steps.map((st) => ({ key: st.key, href: st.href, title: st.title, phase: p.title, phaseKey: p.key, minutes: st.minutes, state: state(st.key) })),
+  );
 
   const results: NavItem[] = [
     { href: "/mijn-profiel", label: "Mijn profielpagina" },
@@ -73,7 +78,11 @@ export default async function PortalLayout({ children }: LayoutProps<"/portal">)
       </aside>
       <main id="inhoud" className="min-w-0 flex-1">
         {isDemoUser(user) && !isDemo() && <DemoAccountStrip />}
-        <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:py-12">{children}</div>
+        <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:py-12">
+          <StepFrame route={route} coachName={aiEnabled(user) ? coachName : undefined}>
+            {children}
+          </StepFrame>
+        </div>
         <div className="border-t border-line px-5 py-6 text-sm lg:hidden">
           <Link href="/portal/privacy" className="mr-4 text-ink-soft">
             Privacy

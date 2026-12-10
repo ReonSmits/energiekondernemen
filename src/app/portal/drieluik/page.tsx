@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { inputClass, SubmitButton } from "@/components/forms";
+import { inputClass, SubmitButton, InfoTip } from "@/components/forms";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
+import { drieluikVoorbeeld } from "@/lib/guidance";
 import { requireUser } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import { drieluikKolommen, emptyDrieluik, type DrieluikData } from "@/lib/instruments/verdieping";
@@ -44,7 +45,13 @@ export default async function DrieluikPage({ searchParams }: PageProps<"/portal/
             <div className="grid gap-4 lg:grid-cols-3">
               {drieluikKolommen.map((k) => (
                 <Card key={k.key} className="!p-5">
-                  <p className="font-bold">{k.label}</p>
+                  <p className="flex items-center justify-between gap-2 font-bold">
+                    {k.label}
+                    <InfoTip label={k.label}>
+                      <span className="block">{drieluikVoorbeeld[k.key].beelden}</span>
+                      <span className="mt-2 block">{drieluikVoorbeeld[k.key].tekst}</span>
+                    </InfoTip>
+                  </p>
                   <p className="mb-3 text-sm text-ink-soft">{k.vraag}</p>
                   <input
                     name={`${s.key}.${k.key}.beelden`}

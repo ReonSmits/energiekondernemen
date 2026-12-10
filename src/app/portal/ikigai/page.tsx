@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Field, inputClass, SubmitButton } from "@/components/forms";
+import { Field, inputClass, SubmitButton, InfoTip } from "@/components/forms";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
+import { ikigaiVoorbeeld } from "@/lib/guidance";
 import { requireUser } from "@/lib/auth";
 import { getAssessment } from "@/lib/data";
 import type { KernwaardenData } from "@/lib/instruments/kernwaarden";
@@ -48,7 +49,10 @@ export default async function IkigaiPage({ searchParams }: PageProps<"/portal/ik
             <div className="grid gap-4 md:grid-cols-2">
               {g.items.map((d) => (
                 <Card key={d.key} className="!p-5">
-                  <p className="font-bold">{d.label}</p>
+                  <p className="flex items-center justify-between gap-2 font-bold">
+                    {d.label}
+                    <InfoTip label={d.label}>{ikigaiVoorbeeld[d.key]}</InfoTip>
+                  </p>
                   <p className="mb-3 text-sm text-ink-soft">{d.vraag}</p>
                   <textarea name={`${d.key}.tekst`} defaultValue={data.delen[d.key].tekst} className={`${inputClass} min-h-20`} aria-label={`${d.label}, tekst`} />
                   <input name={`${d.key}.woorden`} defaultValue={data.delen[d.key].woorden} placeholder="Steekwoorden, gescheiden door komma's" className={`${inputClass} mt-2`} aria-label={`${d.label}, steekwoorden`} />
@@ -60,10 +64,18 @@ export default async function IkigaiPage({ searchParams }: PageProps<"/portal/ik
         <Card>
           <h2 className="mb-4 text-xl font-bold">De kern</h2>
           <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
-            <Field label="In het midden" hint="Maximaal twee woorden.">
+            <Field
+              label="In het midden"
+              hint="Maximaal twee woorden."
+              info="Het woord dat alles samenvat. Kijk naar de woorden die in meerdere cirkels terugkomen. Bijvoorbeeld: ‘ruimte maken’ of ‘bouwen’."
+            >
               <input name="kern" defaultValue={data.kern} maxLength={40} className={inputClass} />
             </Field>
-            <Field label="Mijn leiderschapsimpact" hint="Welke impact wil jij hebben als ondernemer? Eén of twee zinnen.">
+            <Field
+              label="Mijn leiderschapsimpact"
+              hint="Welke impact wil jij hebben als ondernemer? Eén of twee zinnen."
+              info="Bijvoorbeeld: ‘Ik help mensen in mijn team groeien, zodat ze trots zijn op hun vak en het bedrijf ook zonder mij draait.’"
+            >
               <textarea name="impact" defaultValue={data.impact} className={`${inputClass} min-h-20`} />
             </Field>
           </div>

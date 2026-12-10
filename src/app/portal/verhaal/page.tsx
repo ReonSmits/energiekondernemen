@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { inputClass, SubmitButton } from "@/components/forms";
+import { Field, inputClass, SubmitButton } from "@/components/forms";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { requireUser } from "@/lib/auth";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
@@ -8,6 +8,19 @@ import { getAssessment } from "@/lib/data";
 import { emptyVerhaal, verhaalVelden, type VerhaalData } from "@/lib/instruments/verdieping";
 import { draftVerhaalAction } from "../digitale-coach/actions";
 import { saveVerhaal } from "../verdieping-actions";
+
+/** Waar elk veld op de profielpagina staat. */
+const verhaalPlek: Record<string, string> = {
+  kop1: "De grote kop op het voorblad van je profielpagina. Samen met regel 2 vormt hij één zin, zoals ‘bouwer en verbinder’.",
+  kop2: "De tweede regel van de kop, in het geel. Vaak het woord dat het meest bij je past.",
+  kernzin: "Staat direct onder de kop. Wie ben je en waar ga je voor? Bijvoorbeeld: ‘Ik maak ruimtes waar mensen graag zijn, met een team dat trots is op zijn vak.’",
+  tegel: "Staat op de tegel naast je kop. Een zin die je zou ophangen, zoals ‘Eerst richting, dan snelheid’.",
+  badge: "De drie woorden rond de ronde sticker. Je kernwaarden zijn een goed begin.",
+  verleden: "Het eerste deel van ‘Mijn verhaal’. Je drieluik (verleden) helpt je op weg.",
+  nu: "Het tweede deel van ‘Mijn verhaal’. Wat kenmerkt deze periode, zakelijk en privé?",
+  toekomst: "Het derde deel van ‘Mijn verhaal’. Gebruik je doelen en het toekomstpaneel van je drieluik.",
+  les: "Komt als groot citaat onderaan je profielpagina. Bijvoorbeeld: ‘Rust is ook werk.’",
+};
 
 export const metadata: Metadata = { title: "Mijn verhaal" };
 
@@ -67,15 +80,15 @@ export default async function VerhaalPage({ searchParams }: PageProps<"/portal/v
         <Card>
           <div className="grid gap-5 sm:grid-cols-2">
             {verhaalVelden.map((v) => (
-              <label key={v.key} className={`block ${v.rows ? "sm:col-span-2" : ""}`}>
-                <span className="mb-1.5 block text-sm font-semibold">{v.label}</span>
-                {v.rows ? (
-                  <textarea name={v.key} defaultValue={data[v.key]} maxLength={v.max} rows={v.rows + 1} className={inputClass} />
-                ) : (
-                  <input name={v.key} defaultValue={data[v.key]} maxLength={v.max} className={inputClass} />
-                )}
-                <span className="mt-1 block text-sm text-ink-soft">{v.hint}</span>
-              </label>
+              <div key={v.key} className={v.rows ? "sm:col-span-2" : ""}>
+                <Field label={v.label} hint={v.hint} info={verhaalPlek[v.key]}>
+                  {v.rows ? (
+                    <textarea name={v.key} defaultValue={data[v.key]} maxLength={v.max} rows={v.rows + 1} className={inputClass} />
+                  ) : (
+                    <input name={v.key} defaultValue={data[v.key]} maxLength={v.max} className={inputClass} />
+                  )}
+                </Field>
+              </div>
             ))}
           </div>
         </Card>

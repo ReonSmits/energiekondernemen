@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Card, Notice, PageTitle, ProgressRing } from "@/components/portal-ui";
 import { ArrowRight } from "@/components/ui";
 import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
-import { allSteps, phases, stepStates } from "@/lib/steps";
+import { allSteps, phases, stepStates, type StepKey } from "@/lib/steps";
+import { phaseGuidance, stepGuidance } from "@/lib/guidance";
 import { requireUser } from "@/lib/auth";
 import { getActions, getNotes, getProgress, getReport } from "@/lib/data";
 import { db, schema } from "@/lib/db";
@@ -22,18 +23,73 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
     ? (await db.select().from(schema.users).where(eq(schema.users.id, user.coachId)))[0]
     : null;
 
-  const { state: stepState, percent } = stepStates(progress);
+  const { state: stepState, percent, done } = stepStates(progress);
+  const started = allSteps.some((s) => stepState(s.key));
+  const totalMinutes = allSteps.reduce((n, s) => n + s.minutes, 0);
+  const savedKey = typeof sp.opgeslagen === "string" && sp.opgeslagen in stepGuidance ? (sp.opgeslagen as StepKey) : null;
   const next = allSteps.find((s) => stepState(s.key) !== "afgerond");
   const openActions = actions.filter((a) => a.status !== "klaar");
   const firstName = user.name.split(" ")[0];
 
   return (
     <>
-      <PageTitle eyebrow="Overzicht" title={`Welkom, ${firstName}`} intro="Doorloop de analyse in je eigen tempo. Je voortgang wordt automatisch bewaard." />
+      <PageTitle
+        eyebrow="Overzicht"
+        title={`Welkom, ${firstName}`}
+        intro={
+          started
+            ? `Je hebt ${done} van de ${allSteps.length} stappen afgerond. Ga verder waar je gebleven was, in je eigen tempo.`
+            : "Fijn dat je er bent. Hieronder lees je hoe de route werkt. Je kunt op elk moment stoppen: alles wordt bewaard."
+        }
+      />
       {sp.opgeslagen && (
         <div className="mb-6">
-          <Notice tone="success">Opgeslagen. Mooi, op naar de volgende stap.</Notice>
+          <Notice tone="success">
+            <strong>Opgeslagen.</strong> {savedKey ? stepGuidance[savedKey].klaar : "Mooi, op naar de volgende stap."}
+          </Notice>
         </div>
+      )}
+
+      {!started && (
+        <Card className="mb-6">
+          <p className="text-sm font-semibold text-brand-600">Zo werkt de route</p>
+          <h2 className="mt-1 text-2xl font-bold">In drie fasen van inzicht naar actie</h2>
+          <p className="mt-2 max-w-3xl text-ink-soft">
+            Je doorloopt {allSteps.length} stappen, samen ongeveer {Math.round(totalMinutes / 60)} uur. Je hoeft dat niet in één keer te doen:
+            veel ondernemers doen een of twee stappen per week. Bij elke stap lees je waarom hij belangrijk is en hoe je hem aanpakt. Na
+            elke stap groeit je persoonlijke profielpagina.
+          </p>
+          <ol className="mt-6 grid gap-4 md:grid-cols-3">
+            {phases.map((p, n) => (
+              <li key={p.key} className="rounded-2xl bg-paper p-5">
+                <span className="grid size-8 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white">{n + 1}</span>
+                <h3 className="mt-3 font-bold">{p.title}</h3>
+                <p className="mt-1 text-sm text-ink-soft">{phaseGuidance[p.key].intro}</p>
+                <p className="mt-3 text-sm">
+                  <span className="font-semibold">Je krijgt:</span> {phaseGuidance[p.key].uitkomst}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+            <p className="rounded-2xl border border-line p-4">
+              <span className="block font-semibold">Je coach kijkt mee</span>
+              Je coach ziet je antwoorden en bespreekt ze met je. Je staat er niet alleen voor.
+            </p>
+            <p className="rounded-2xl border border-line p-4">
+              <span className="block font-semibold">Geen goed of fout</span>
+              Het gaat om jouw beeld. Eerlijk is belangrijker dan mooi. Alles kun je later aanpassen.
+            </p>
+            <p className="rounded-2xl border border-line p-4">
+              <span className="block font-semibold">Veilig bewaard</span>
+              Alleen jij en je coach zien je gegevens. Lees meer bij{" "}
+              <Link href="/portal/privacy" className="font-semibold text-brand-700 underline">
+                privacy
+              </Link>
+              .
+            </p>
+          </div>
+        </Card>
       )}
 
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -103,8 +159,26 @@ export default async function Dashboard({ searchParams }: PageProps<"/portal">) 
         const offset = phases.slice(0, pi).reduce((n, p) => n + p.steps.length, 0);
         return (
           <section key={phase.key}>
-            <h2 className="mt-10 text-xl font-bold">{phase.title}</h2>
-            <p className="mb-4 text-sm text-ink-soft">{phase.text}</p>
+            <div className="mt-10 mb-4 flex flex-wrap items-end justify-between gap-2">
+              <div className="max-w-3xl">
+                <h2 className="text-xl font-bold">
+                  Fase {pi + 1} · {phase.title}
+                </h2>
+                <p className="mt-1 text-sm text-ink-soft">{phaseGuidance[phase.key].intro}</p>
+              </div>
+              {(() => {
+                const klaar = phase.steps.filter((s) => stepState(s.key) === "afgerond").length;
+                return (
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      klaar === phase.steps.length ? "bg-emerald-50 text-emerald-700" : "bg-white text-ink-soft ring-1 ring-line"
+                    }`}
+                  >
+                    {klaar === phase.steps.length ? "✓ Fase afgerond" : `${klaar} van ${phase.steps.length} afgerond`}
+                  </span>
+                );
+              })()}
+            </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {phase.steps.map((s, i) => {
                 const st = stepState(s.key);
