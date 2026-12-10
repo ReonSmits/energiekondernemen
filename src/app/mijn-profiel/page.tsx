@@ -7,6 +7,7 @@ import { audit, canAccessClient, requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { buildProfielData } from "@/lib/profiel-data";
 import { setActionStatus } from "../portal/actions";
+import { PdfMenu } from "./pdf-menu";
 
 export const metadata: Metadata = { title: "Mijn persoonlijke profiel", robots: { index: false } };
 
@@ -28,6 +29,8 @@ export default async function MijnProfielPage({ searchParams }: PageProps<"/mijn
         <Link href={readOnly ? `/coach/${subject.id}` : "/portal"} className="font-semibold hover:underline">
           ← {readOnly ? "Terug naar de ondernemer" : "Terug naar mijn omgeving"}
         </Link>
+        <span className="flex gap-2">
+          <PdfMenu ondernemer={readOnly ? subject.id : undefined} />
         {!readOnly && (
           <span className="flex gap-2">
             <Link href="/portal/verhaal" className="rounded-full bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20">
@@ -38,6 +41,7 @@ export default async function MijnProfielPage({ searchParams }: PageProps<"/mijn
             </Link>
           </span>
         )}
+        </span>
       </div>
       <main id="inhoud">
         <ProfielSite d={data} setStatus={setActionStatus} />

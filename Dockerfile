@@ -20,6 +20,8 @@ WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 ARG DEMO_MODE=false
 ENV DEMO_MODE=$DEMO_MODE
+# Chromium maakt de PDF van de profielpagina (src/lib/pdf.ts).
+RUN apk add --no-cache chromium nss freetype harfbuzz ttf-freefont font-noto-emoji
 RUN addgroup -S app && adduser -S app -G app
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static

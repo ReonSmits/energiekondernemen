@@ -88,6 +88,10 @@ De pagina is opgebouwd als een persoonlijke website in een speelse, gedurfde sti
 | Advies voor mij | De drie belangrijkste adviezen uit de adviesmotor |
 | Citaat en afsluiting | Belangrijkste inzicht, en knoppen naar de digitale coach, de eigen coach en opslaan als PDF |
 
+**PDF.** Bovenaan de pagina staat de knop *PDF*. De server maakt dan een opgemaakte PDF in brochurestijl, met elke sectie op een eigen pagina, een voorblad met het logo en een afsluitende pagina met een uitnodiging (`src/lib/pdf.ts`, route `/mijn-profiel/pdf`). Daarvoor draait Chromium in de container (`apk add chromium` in de `Dockerfile`; een ander pad kies je met `CHROMIUM_PATH`). De ondernemer kiest of welzijn (QuickScan, levenswiel, advies) en het privédeel van het drieluik meegaan.
+
+**Delen.** Via *Profiel delen* in het portaal maakt de ondernemer een link met een zelfgekozen wachtwoord. De gedeelde pagina toont het logo van Energiek Ondernemen en nodigt de kijker uit om zelf ook mee te doen.
+
 Een coach kan de pagina van een eigen ondernemer bekijken via de coachomgeving (`/mijn-profiel?ondernemer=…`), alleen om te lezen. Elke inzage wordt vastgelegd in de audit log.
 
 ## Het advies: van uitkomsten naar actiepunten

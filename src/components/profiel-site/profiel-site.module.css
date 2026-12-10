@@ -126,3 +126,18 @@
   .band { break-inside: avoid; }
   .site * { animation: none !important; }
 }
+
+/* PDF-versie (server-side met Chromium): kleuren behouden, rustige paginabreuken, voorblad. */
+.pdf { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pdf * { animation: none !important; transition: none !important; }
+.pdf .band { break-inside: auto; padding-top: 56px; padding-bottom: 56px; }
+.pdf .card, .pdf .scoreRow, .pdf .valueBig, .pdf svg { break-inside: avoid; }
+.pdf .h2 { font-size: 44px; break-after: avoid; }
+.pdf .num { break-after: avoid; }
+.pdf .btn:hover { transform: none; box-shadow: none; }
+.pdf .pdfCover { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+.pdf .pdfNewPage { break-before: page; }
+.pdf .pdfPage { break-before: page; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding-top: 72px; padding-bottom: 72px; }
+.pdf .pdfPage > * { width: 100%; }
+.pdf .pdfHide { display: none; }
+.pdf .pdfKeep { break-inside: avoid; }

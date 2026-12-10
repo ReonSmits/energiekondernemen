@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Het originele logo gebruiken zodra public/images/logo.png er is (bepaald bij de build).
   env: { NEXT_PUBLIC_LOGO: existsSync("public/images/logo.png") ? "1" : "" },
-  serverExternalPackages: ["postgres", "nodemailer"],
+  serverExternalPackages: ["postgres", "nodemailer", "puppeteer-core"],
   turbopack: {
     rules: {
       "*.css": {

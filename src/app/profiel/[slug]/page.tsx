@@ -45,12 +45,17 @@ export default async function GedeeldProfielPage({ params }: PageProps<"/profiel
 
   return (
     <>
-      <div className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-white/10 bg-[#26160f]/95 px-4 py-2.5 text-sm text-white backdrop-blur print:hidden">
-        <span>Gedeeld profiel van {subject.name} · alleen lezen</span>
-        <Link href="/" className="font-semibold hover:underline">
-          Energiek Ondernemen
-        </Link>
-      </div>
+      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur print:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
+          <Link href="/" aria-label="Energiek Ondernemen, naar de website">
+            <Logo />
+          </Link>
+          <span className="hidden text-sm text-ink-soft md:block">Gedeeld profiel van {subject.name} · alleen lezen</span>
+          <Link href="/registreren" className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+            Zelf ook meedoen
+          </Link>
+        </div>
+      </header>
       <main id="inhoud">
         <ProfielSite d={data} setStatus={setActionStatus} />
       </main>

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { drieluikKolommen, perspectieven, smarti, type Perspectief } from "@/lib/instruments/verdieping";
+import { Logo } from "@/components/logo";
+import { site } from "@/lib/site";
 import s from "./profiel-site.module.css";
 import type { ProfielSiteData } from "./types";
 
@@ -26,7 +28,7 @@ function Empty({ text, href, cta, readOnly }: { text: string; href: string; cta:
 
 function Section({ id, num, title, className, children, intro }: { id: string; num: string; title: ReactNode; className?: string; children: ReactNode; intro?: ReactNode }) {
   return (
-    <section id={id} className={cx(s.band, className)}>
+    <section id={id} className={cx(s.band, s.pdfPage, className)}>
       <div className={s.wrap}>
         <p className={s.num}>{num}</p>
         <h2 className={s.h2}>{title}</h2>
@@ -62,11 +64,16 @@ function Hero({ d, show }: { d: ProfielSiteData; show: (id: string) => boolean }
   const kernzin = v?.kernzin || d.stijl?.dominant.tagline || "Mijn persoonlijke profiel, advies en actieplan.";
   const tegel = v?.tegel || (d.kernwaarden?.core.length ? d.kernwaarden.core.slice(0, 3).join(", ") : "Elke stap telt.");
   return (
-    <section className={cx(s.band, s.dark)} style={{ overflow: "hidden" }}>
+    <section className={cx(s.band, s.dark, s.pdfCover)} style={{ overflow: "hidden" }}>
       <div className={s.blob} style={{ width: 420, height: 420, right: -80, top: -120, background: "radial-gradient(circle, #ee7203aa, #e2492f55 60%, transparent 70%)" }} />
       <div className={s.blob} style={{ width: 320, height: 320, left: -120, bottom: -140, background: "radial-gradient(circle, #12a59488, transparent 70%)" }} />
       <div className={cx(s.wrap, s.hero)}>
         <div className={s.heroText}>
+          {d.pdf && (
+            <div style={{ marginBottom: 36 }}>
+              <Logo light />
+            </div>
+          )}
           <span className={s.chipTop}>✦ {d.naam} · Persoonlijk profiel</span>
           <h1 className={s.kop}>
             <span>{kop1}</span>
@@ -96,7 +103,7 @@ function Hero({ d, show }: { d: ProfielSiteData; show: (id: string) => boolean }
 }
 
 // ---------- Levenswiel ----------
-function Levenswiel({ d }: { d: NonNullable<ProfielSiteData["levenswiel"]> }) {
+function Levenswiel({ d, pdf }: { d: NonNullable<ProfielSiteData["levenswiel"]>; pdf?: boolean }) {
   const [t, setT] = useState(100);
   const n = d.gebieden.length;
   const val = (g: (typeof d.gebieden)[number]) => (t <= 100 ? g.toen + ((g.nu - g.toen) * t) / 100 : g.nu + ((g.straks - g.nu) * (t - 100)) / 100);
@@ -131,6 +138,24 @@ function Levenswiel({ d }: { d: NonNullable<ProfielSiteData["levenswiel"]> }) {
         </svg>
       </div>
       <div>
+        {pdf ? (
+          <div className={s.card}>
+            <div className={s.scoreRow} style={{ fontWeight: 700 }}>
+              <span>Gebied</span>
+              <span style={{ display: "flex", gap: 18 }}><span>Toen</span><span>Nu</span><span>Straks</span></span>
+            </div>
+            {d.gebieden.map((g) => (
+              <div key={g.label} className={s.scoreRow}>
+                <span>{g.label}</span>
+                <span style={{ display: "flex", gap: 18, fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ width: 34, textAlign: "right", opacity: 0.6 }}>{g.toen}</span>
+                  <span className={s.disp} style={{ width: 34, textAlign: "right", color: "var(--oranje)" }}>{g.nu}</span>
+                  <span style={{ width: 44, textAlign: "right", color: "var(--groen)", fontWeight: 700 }}>{g.straks}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
         <div className={s.card}>
           <div className={s.row} style={{ justifyContent: "space-between" }}>
             <button className={s.pill} aria-pressed={t === 0} onClick={() => setT(0)}>Toen</button>
@@ -150,6 +175,7 @@ function Levenswiel({ d }: { d: NonNullable<ProfielSiteData["levenswiel"]> }) {
             ))}
           </div>
         </div>
+        )}
         {d.volgendeStap && <p style={{ marginTop: 20, fontWeight: 700 }}>Mijn volgende stap: {d.volgendeStap}</p>}
       </div>
     </div>
@@ -168,7 +194,7 @@ const ikigaiPos: Record<string, { x: number; y: number; circle?: { cx: number; c
   ambitie: { x: 254, y: 258 },
 };
 
-function Ikigai({ d }: { d: NonNullable<ProfielSiteData["ikigai"]> }) {
+function Ikigai({ d, pdf }: { d: NonNullable<ProfielSiteData["ikigai"]>; pdf?: boolean }) {
   const keys = Object.keys(ikigaiPos).filter((k) => d.delen[k as keyof typeof d.delen]?.tekst);
   const [sel, setSel] = useState(keys[0] ?? "kern");
   const deel = sel === "kern" ? { tekst: d.impact, woorden: d.kern } : d.delen[sel as keyof typeof d.delen];
@@ -199,6 +225,20 @@ function Ikigai({ d }: { d: NonNullable<ProfielSiteData["ikigai"]> }) {
           </text>
         </g>
       </svg>
+      {pdf ? (
+        <div style={{ display: "grid", gap: 12 }}>
+          {[...keys, "kern"].map((k) => {
+            const x = k === "kern" ? { tekst: d.impact, woorden: d.kern } : d.delen[k as keyof typeof d.delen];
+            if (!x?.tekst && !x?.woorden) return null;
+            return (
+              <div key={k} className={s.card} style={{ padding: 16, gap: 6 }}>
+                <p className={s.disp} style={{ fontSize: 16, margin: 0, color: "var(--donker)" }}>{k === "kern" ? "Leiderschapsimpact" : d.labels[k]}</p>
+                {x.tekst && <p style={{ margin: 0, fontSize: 14 }}>{x.tekst}</p>}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
       <div>
         <div className={s.row}>
           {[...keys, "kern"].map((k) => (
@@ -217,14 +257,35 @@ function Ikigai({ d }: { d: NonNullable<ProfielSiteData["ikigai"]> }) {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }
 
 // ---------- Drieluik ----------
-function Drieluik({ d }: { d: NonNullable<ProfielSiteData["drieluik"]> }) {
+function Drieluik({ d, pdf }: { d: NonNullable<ProfielSiteData["drieluik"]>; pdf?: boolean }) {
   const heeftPrive = drieluikKolommen.some((k) => d.prive[k.key].tekst);
   const [mode, setMode] = useState<"zakelijk" | "prive">("zakelijk");
+  if (pdf) {
+    return (
+      <div style={{ display: "grid", gap: 28 }}>
+        {(heeftPrive ? (["zakelijk", "prive"] as const) : (["zakelijk"] as const)).map((m) => (
+          <div key={m}>
+            {heeftPrive && <p className={s.disp} style={{ fontSize: 18, margin: "0 0 12px" }}>{m === "zakelijk" ? "Zakelijk" : "Privé"}</p>}
+            <div className={s.grid3}>
+              {drieluikKolommen.map((k, i) => (
+                <div key={k.key} className={s.card}>
+                  <span className={s.tag} style={{ background: kleuren[i], alignSelf: "flex-start" }}>{k.label}</span>
+                  {d[m][k.key].beelden && <p style={{ margin: 0, fontSize: 14, fontWeight: 700, opacity: 0.7 }}>{d[m][k.key].beelden}</p>}
+                  <p style={{ margin: 0 }}>{d[m][k.key].tekst || "Nog niet ingevuld."}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <>
       {heeftPrive && (
@@ -308,7 +369,7 @@ function Actieplan({ d, setStatus }: { d: ProfielSiteData; setStatus: SetStatus 
         </div>
       </div>
       {list.length > 0 && (
-        <div className={s.dark} style={{ borderRadius: 24, padding: "clamp(20px, 3vw, 32px)", marginTop: 40 }}>
+        <div className={cx(s.dark, s.pdfKeep)} style={{ borderRadius: 24, padding: "clamp(20px, 3vw, 32px)", marginTop: 40 }}>
           <div className={s.row} style={{ justifyContent: "space-between" }}>
             <h3 className={s.disp} style={{ fontSize: 24, margin: 0 }}>Dit kwartaal afvinken</h3>
             <span className={s.disp} style={{ color: "var(--geel)", fontSize: 15 }}>{gedaan} van {list.length} gedaan</span>
@@ -358,7 +419,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
   let n = 0;
   const num = () => String(++n).padStart(2, "0");
   return (
-    <div className={s.site}>
+    <div className={cx(s.site, d.pdf && s.pdf)}>
       <Hero d={d} show={show} />
 
       {show("verhaal") && (
@@ -418,8 +479,8 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
       )}
 
       {show("levenswiel") && (
-        <Section id="levenswiel" num={num()} title={<>Mijn levenswiel <span style={{ color: "#fff" }}>in beweging</span></>} className={s.teal} intro="Schuif van toen via nu naar straks.">
-          {d.levenswiel ? <Levenswiel d={d.levenswiel} /> : <Empty readOnly={ro} text="Vul je levenswiel in: toen, nu en straks." href="/portal/levenswiel" cta="Naar het levenswiel" />}
+        <Section id="levenswiel" num={num()} title={<>Mijn levenswiel <span style={{ color: "#fff" }}>in beweging</span></>} className={s.teal} intro={d.pdf ? "Toen (stippellijn), nu (oranje) en straks (groen)." : "Schuif van toen via nu naar straks."}>
+          {d.levenswiel ? <Levenswiel d={d.levenswiel} pdf={d.pdf} /> : <Empty readOnly={ro} text="Vul je levenswiel in: toen, nu en straks." href="/portal/levenswiel" cta="Naar het levenswiel" />}
         </Section>
       )}
 
@@ -466,14 +527,14 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
       )}
 
       {show("ikigai") && (
-        <Section id="ikigai" num={num()} title={<>Mijn leiderschap <span style={{ color: "var(--geel)" }}>ikigai</span></>} className={s.dark} intro="Tik op een onderdeel.">
-          {d.ikigai ? <Ikigai d={d.ikigai} /> : <Empty readOnly={ro} text="Breng je waarden, talenten, energie en bijdrage samen." href="/portal/ikigai" cta="Naar de ikigai" />}
+        <Section id="ikigai" num={num()} title={<>Mijn leiderschap <span style={{ color: "var(--geel)" }}>ikigai</span></>} className={s.dark} intro={d.pdf ? "Waar mijn waarden, talenten, energie en bijdrage samenkomen." : "Tik op een onderdeel."}>
+          {d.ikigai ? <Ikigai d={d.ikigai} pdf={d.pdf} /> : <Empty readOnly={ro} text="Breng je waarden, talenten, energie en bijdrage samen." href="/portal/ikigai" cta="Naar de ikigai" />}
         </Section>
       )}
 
       {show("drieluik") && (
         <Section id="drieluik" num={num()} title="Mijn drieluik" intro="Verleden, heden en toekomst.">
-          {d.drieluik ? <Drieluik d={d.drieluik} /> : <Empty readOnly={ro} text="Maak je drieluik: verleden, heden en toekomst." href="/portal/drieluik" cta="Naar het drieluik" />}
+          {d.drieluik ? <Drieluik d={d.drieluik} pdf={d.pdf} /> : <Empty readOnly={ro} text="Maak je drieluik: verleden, heden en toekomst." href="/portal/drieluik" cta="Naar het drieluik" />}
         </Section>
       )}
 
@@ -508,7 +569,7 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
       )}
 
       {d.verhaal?.les && (
-        <section className={cx(s.band, s.yellow)}>
+        <section className={cx(s.band, s.yellow, s.pdfPage)}>
           <div className={s.wrap} style={{ maxWidth: 980 }}>
             <p className={s.quote}>“{d.verhaal.les}”</p>
             <p style={{ fontWeight: 700, marginTop: 16 }}>{d.naam}</p>
@@ -530,16 +591,49 @@ export function ProfielSite({ d, setStatus }: { d: ProfielSiteData; setStatus: S
             <div className={s.row}>
               {d.digitaleCoach && <Link href="/portal/digitale-coach" className={cx(s.btn, s.btnDark)}>Praat met {d.digitaleCoach} →</Link>}
               <Link href="/portal/coach" className={cx(s.btn, s.btnYellow)}>Mijn coach →</Link>
-              <button onClick={() => window.print()} className={s.btn}>Opslaan als PDF</button>
+              <a href="/mijn-profiel/pdf?welzijn=1" className={s.btn}>Download als PDF</a>
             </div>
           </div>
         </section>
       )}
 
-      <footer className={cx(s.band, s.dark)} style={{ paddingTop: 28, paddingBottom: 28 }}>
+      {(d.shared || d.pdf) && (
+        <section className={cx(s.band, s.orange, s.pdfPage)}>
+          <div className={cx(s.wrap, s.row)} style={{ justifyContent: "space-between", gap: 40, alignItems: "center" }}>
+            <div style={{ maxWidth: 660 }}>
+              <p className={s.disp} style={{ fontSize: 15, color: "var(--donker)", marginBottom: 10 }}>Energiek Ondernemen</p>
+              <h2 className={s.h2} style={{ color: "#fff" }}>Ook zo&apos;n profiel van jezelf?</h2>
+              <p className={s.lead} style={{ fontWeight: 600 }}>
+                {d.voornaam} maakte dit profiel met de aanpak van Energiek Ondernemen: een landelijk netwerk van
+                ondernemerscoaches voor ondernemers die vastlopen, twijfelen of willen bouwen aan een gezond bedrijf
+                en een gezond leven.
+              </p>
+              <p style={{ marginTop: 14 }}>
+                Je start met een gratis QuickScan en werkt in je eigen tempo aan je verhaal, je stijl, je waarden en
+                een concreet plan, met een coach die met je meekijkt.
+              </p>
+            </div>
+            <div className={s.row} style={{ flexDirection: "column", alignItems: "stretch", gap: 12, minWidth: 260 }}>
+              <a href={`${site.url}/registreren`} className={cx(s.btn, s.btnDark)}>Zelf ook beginnen →</a>
+              <a href={`${site.url}/contact`} className={cx(s.btn, s.btnYellow)}>Kennismaken met een coach</a>
+              <a href={site.url} className={s.btn} style={{ background: "#fff", borderColor: "#fff", color: "var(--donker)" }}>
+                {site.url.replace("https://", "")}
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <footer className={cx(s.band, s.dark, s.pdfHide)} style={{ paddingTop: 28, paddingBottom: 28 }}>
         <div className={cx(s.wrap, s.row)} style={{ justifyContent: "space-between", fontSize: 15 }}>
-          <span>{d.naam} · Persoonlijk profiel</span>
-          <span>Energiek Ondernemen</span>
+          {d.shared ? (
+            <a href={site.url} aria-label="Energiek Ondernemen">
+              <Logo light />
+            </a>
+          ) : (
+            <span>{d.naam} · Persoonlijk profiel</span>
+          )}
+          <span>{d.shared ? `${d.naam} · Persoonlijk profiel` : "Energiek Ondernemen"}</span>
         </div>
       </footer>
     </div>

@@ -92,7 +92,7 @@ export default async function DelenPage() {
             <li>• Wie het wachtwoord heeft ingevuld, kan de pagina {ACCESS_HOURS} uur bekijken zonder het opnieuw in te vullen. Kies je een nieuw wachtwoord, dan moet iedereen het opnieuw invullen.</li>
             <li>• Zoekmachines nemen de pagina niet op.</li>
             <li>
-              • Wil je de pagina liever als bestand delen? Open <Link href="/mijn-profiel" className="underline">je profielpagina</Link> en kies Opslaan als PDF.
+              • Wil je de pagina liever als bestand delen? Open <Link href="/mijn-profiel" className="underline">je profielpagina</Link> en kies bovenaan PDF.
             </li>
           </ul>
         </Card>
