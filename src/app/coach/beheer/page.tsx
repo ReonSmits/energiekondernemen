@@ -6,7 +6,7 @@ import { db, schema } from "@/lib/db";
 import { updateUser } from "../actions";
 import { InviteUserForm } from "./invite-form";
 import { CoachSettingsForm } from "./coach-settings-form";
-import { AI_MODEL, aiEnabled, getCoachConfig } from "@/lib/ai/client";
+import { AI_MODEL, aiEnabled, aiLive, getCoachConfig } from "@/lib/ai/client";
 
 export const metadata: Metadata = { title: "Beheer" };
 
@@ -71,7 +71,7 @@ export default async function BeheerPage() {
       </div>
       <Card className="mt-8">
         <h2 className="mb-2 text-lg font-bold">Digitale coach</h2>
-        <CoachSettingsForm name={ai.naam} prompt={ai.rawPrompt} custom={ai.custom} enabled={aiEnabled()} model={AI_MODEL} />
+        <CoachSettingsForm name={ai.naam} prompt={ai.rawPrompt} custom={ai.custom} enabled={aiEnabled()} model={aiLive() ? AI_MODEL : "demo-antwoorden zonder AI"} />
       </Card>
     </>
   );

@@ -1,11 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { isDemo } from "@/lib/demo";
+import { DemoLogin } from "./demo-login";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Inloggen", robots: { index: false } };
 
 export default async function LoginPage({ searchParams }: PageProps<"/inloggen">) {
   const sp = await searchParams;
+  if (isDemo()) {
+    return (
+      <>
+        <h1 className="text-3xl font-bold">Bekijk de demo</h1>
+        <p className="mt-2 text-ink-soft">Kies hoe je de omgeving wilt bekijken. Je logt direct in, zonder e-mail.</p>
+        {sp.demo && <p className="mt-4 rounded-xl bg-sun-300/30 px-4 py-3 text-sm">De demo wordt net hersteld. Probeer het over een minuut opnieuw.</p>}
+        <DemoLogin />
+      </>
+    );
+  }
   return (
     <>
       <h1 className="text-3xl font-bold">Inloggen</h1>

@@ -8,6 +8,9 @@ RUN npm ci
 FROM node:22-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# De publieke pagina's worden tijdens de build gemaakt; de demobanner moet daar al in.
+ARG DEMO_MODE=false
+ENV DEMO_MODE=$DEMO_MODE
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build

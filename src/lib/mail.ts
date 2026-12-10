@@ -1,5 +1,6 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
+import { isDemo } from "./demo";
 import { site } from "./site";
 
 // SMTP via SMTP_URL, bijv. smtp://user:pass@smtp.provider.nl:587
@@ -17,6 +18,11 @@ type Mail = { to: string; subject: string; heading: string; paragraphs: string[]
 export async function sendMail(mail: Mail) {
   const from = process.env.MAIL_FROM ?? `${site.name} <noreply@${site.domain}>`;
   const text = [mail.heading, "", ...mail.paragraphs, mail.button ? `\n${mail.button.label}: ${mail.button.url}` : ""].join("\n");
+  // In de demomodus gaat er nooit mail de deur uit: bezoekers kunnen elk adres invullen.
+  if (isDemo()) {
+    console.info(`[mail] (demo, niet verstuurd) ${mail.subject}`);
+    return;
+  }
   const t = getTransporter();
   if (!t) {
     console.info(`[mail] (geen SMTP_URL ingesteld) aan ${mail.to}: ${mail.subject}\n${text}`);

@@ -1,8 +1,10 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import Link from "next/link";
 import { PageTitle } from "@/components/portal-ui";
 import { requireCoach } from "@/lib/auth";
+import { getProgress } from "@/lib/data";
 import { db, schema } from "@/lib/db";
+import { allSteps, stepStates } from "@/lib/steps";
 
 export default async function CoachHome() {
   const coach = await requireCoach();
@@ -11,14 +13,8 @@ export default async function CoachHome() {
     .from(schema.users)
     .where(coach.role === "admin" ? eq(schema.users.role, "ondernemer") : and(eq(schema.users.role, "ondernemer"), eq(schema.users.coachId, coach.id)))
     .orderBy(schema.users.name);
-  const ids = clients.map((c) => c.id);
-  const progress = ids.length
-    ? await db
-        .select({ userId: schema.assessments.userId, module: schema.assessments.module, status: schema.assessments.status })
-        .from(schema.assessments)
-        .where(inArray(schema.assessments.userId, ids))
-    : [];
-  const doneCount = (id: string) => progress.filter((p) => p.userId === id && p.status === "afgerond").length;
+  // Voortgang over alle stappen van de route (zelfde telling als het dashboard van de ondernemer).
+  const progress = new Map(await Promise.all(clients.map(async (c) => [c.id, stepStates(await getProgress(c.id))] as const)));
 
   return (
     <>
@@ -57,9 +53,11 @@ export default async function CoachHome() {
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="h-2 w-24 rounded-full bg-line">
-                        <div className="h-2 rounded-full bg-brand-500" style={{ width: `${(doneCount(c.id) / 5) * 100}%` }} />
+                        <div className="h-2 rounded-full bg-brand-500" style={{ width: `${progress.get(c.id)?.percent ?? 0}%` }} />
                       </div>
-                      <span className="text-xs text-ink-soft">{doneCount(c.id)}/5</span>
+                      <span className="text-xs text-ink-soft">
+                        {progress.get(c.id)?.done ?? 0}/{allSteps.length}
+                      </span>
                     </div>
                   </td>
                 </tr>

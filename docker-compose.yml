@@ -4,7 +4,10 @@
 
 services:
   app:
-    build: .
+    build:
+      context: .
+      args:
+        DEMO_MODE: ${DEMO_MODE:-false}
     restart: unless-stopped
     env_file: .env
     environment:
@@ -23,7 +26,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?zet POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-eo}
     volumes:
-      - db-data:/var/lib/postgresql/data
+      # Standaard een Docker-volume. Zet DB_DATA op een map (bijv. /mnt/cache/appdata/energiekondernemen/db) om de database daar te bewaren.
+      - ${DB_DATA:-db-data}:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s

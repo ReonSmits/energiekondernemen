@@ -14,10 +14,11 @@ Deze applicatie vervangt het oude OndernemenPlus-portaal. Alles draait in één 
 6. [360° feedback per e-mail](#360-feedback-per-e-mail)
 7. [Coaches en beheer](#coaches-en-beheer)
 8. [Privacy en beveiliging (AVG)](#privacy-en-beveiliging-avg)
-9. [Installeren met Docker Compose](#installeren-met-docker-compose)
-10. [Lokaal ontwikkelen](#lokaal-ontwikkelen)
-11. [Techniek en mappenstructuur](#techniek-en-mappenstructuur)
-12. [Nog te doen](#nog-te-doen)
+9. [Installeren met Docker Compose](#installeren-met-docker-compose) (en [op Unraid](docs/unraid.md))
+10. [Demoversie](#demoversie)
+11. [Lokaal ontwikkelen](#lokaal-ontwikkelen)
+12. [Techniek en mappenstructuur](#techniek-en-mappenstructuur)
+13. [Nog te doen](#nog-te-doen)
 
 ---
 
@@ -176,6 +177,8 @@ Vul in `.env` minimaal in:
 | `ADMIN_EMAIL`, `ADMIN_NAME` | De eerste beheerder |
 | `ANTHROPIC_API_KEY` | Optioneel: zet de digitale coach aan |
 | `ANTHROPIC_MODEL`, `AI_DAILY_LIMIT`, `AI_FALLBACKS` | Optioneel: model, daglimiet en fallback van de digitale coach |
+| `DB_DATA` | Optioneel: map op de host voor de database (standaard een Docker-volume) |
+| `DEMO_MODE`, `DEMO_RESET_HOURS` | Alleen voor een demo-installatie, zie [Demoversie](#demoversie) |
 
 ```bash
 docker compose up -d --build
@@ -200,6 +203,21 @@ docker compose exec db pg_dump -U eo eo > backup.sql
 ```
 
 **Updaten:** haal de nieuwe code op en draai opnieuw `docker compose up -d --build`. Nieuwe migraties worden bij het opstarten automatisch uitgevoerd.
+
+**Unraid:** een stap-voor-stap handleiding, met HTTPS, back-ups en een demo ernaast, staat in [`docs/unraid.md`](docs/unraid.md).
+
+## Demoversie
+
+Met `DEMO_MODE=true` wordt de installatie een demo om de omgeving te laten zien:
+
+- **Inloggen met één klik** op `/inloggen` als ondernemer, coach of beheerder. Inloggen met e-mail en zelf aanmelden staan uit.
+- **Verzonnen gegevens:** Sanne de Vries (interieurbouw) heeft alle elf stappen doorlopen, met 360° feedback, actieplan, berichten van haar coach en een gesprek met de digitale coach. Mark Jansen (hovenier) is halverwege en Fatima El Amrani (grafisch ontwerp) is net begonnen. Coach Eva Bakker begeleidt alle drie. De gegevens staan in `src/lib/demo-seed.ts`.
+- **Terugzetten:** bij elke start en elke `DEMO_RESET_HOURS` uur (standaard 24) worden alle accounts op `@demo.energiekondernemen.nl` verwijderd en opnieuw aangemaakt, en worden de naam en prompt van de digitale coach teruggezet.
+- **Geen e-mail:** er gaat nooit mail de deur uit, ook niet met `SMTP_URL`.
+- **Digitale coach zonder AI:** zonder `ANTHROPIC_API_KEY` antwoordt de coach met vooraf geschreven voorbeelden, aangevuld met gegevens uit het profiel (`src/lib/ai/demo-coach.ts`). Hij kan ook acties toevoegen en een eerste versie van Mijn verhaal maken. Met een sleutel gebruikt de demo echte AI, en betaal je voor elk bericht van bezoekers.
+- **Duidelijk een demo:** een balk bovenaan elke pagina, en zoekmachines worden geweerd.
+
+Gebruik voor de demo altijd een eigen database en een eigen `APP_ENCRYPTION_KEY`, nooit die van de echte site. `DEMO_MODE` wordt ook bij de build gebruikt: start na een wijziging met `docker compose up -d --build`.
 
 ## Lokaal ontwikkelen
 
@@ -248,11 +266,13 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL met Dr
 | `src/lib/instruments` | Vragenlijsten en invulonderdelen |
 | `src/lib/advice.ts` | Adviesmotor |
 | `src/lib/steps.ts` | De route: fasen en stappen |
-| `src/lib/ai` | Digitale coach: prompt, context, gesprekslus |
+| `src/lib/demo.ts`, `src/lib/demo-seed.ts` | Demomodus en de verzonnen demogegevens |
+| `src/lib/ai` | Digitale coach: prompt, context, gesprekslus, demo-antwoorden |
 | `src/lib/db` | Databaseschema, verbinding en migraties bij het opstarten |
 | `src/lib/site.ts` | Teksten van de publieke website |
 | `drizzle/` | SQL-migraties |
 | `docs/instrumenten.md` | Onderbouwing, bronnen en validatieplan van de instrumenten |
+| `docs/unraid.md` | Handleiding voor hosten op Unraid |
 
 ## Nog te doen
 

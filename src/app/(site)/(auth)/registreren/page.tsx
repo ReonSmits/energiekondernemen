@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { isDemo } from "@/lib/demo";
 import { RegisterForm } from "./register-form";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Account aanmaken", robots: { index: false } };
 
 export default function RegisterPage() {
+  if (isDemo()) redirect("/inloggen");
   return (
     <>
       <h1 className="text-3xl font-bold">Start je analyse</h1>

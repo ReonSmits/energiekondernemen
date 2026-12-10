@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/auth";
 import { runCoachTurn, type ChatEvent } from "@/lib/ai/chat";
-import { aiEnabled } from "@/lib/ai/client";
+import { aiEnabled, aiLive } from "@/lib/ai/client";
+import { runDemoTurn } from "@/lib/ai/demo-coach";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   const stream = new ReadableStream({
     async start(controller) {
       const emit = (e: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
-      await runCoachTurn(user, message, emit);
+      await (aiLive() ? runCoachTurn : runDemoTurn)(user, message, emit);
       controller.close();
     },
   });

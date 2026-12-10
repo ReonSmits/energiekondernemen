@@ -2,8 +2,10 @@
 
 import { and, eq, gt } from "drizzle-orm";
 import { z } from "zod";
-import { audit, createLoginToken } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { audit, createLoginToken, createSession, setSessionCookie } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
+import { demoAccounts, isDemo, type DemoRole } from "@/lib/demo";
 import { sendMail } from "@/lib/mail";
 
 const CONSENT_VERSION = "2026-12";
@@ -32,7 +34,10 @@ async function sendLoginMail(user: { id: string; name: string; email: string }) 
 
 const genericOk = "Als dit e-mailadres bij ons bekend is, ontvang je binnen een paar minuten een inloglink.";
 
+const demoOnly = "Dit is een demo. Log in met een van de demo-accounts.";
+
 export async function requestLogin(_: State, formData: FormData): Promise<State> {
+  if (isDemo()) return { error: demoOnly };
   const email = z.email().safeParse(String(formData.get("email") ?? "").trim().toLowerCase());
   if (!email.success) return { error: "Vul een geldig e-mailadres in." };
   const [user] = await db.select().from(schema.users).where(eq(schema.users.email, email.data));
@@ -47,6 +52,7 @@ const registerSchema = z.object({
 });
 
 export async function register(_: State, formData: FormData): Promise<State> {
+  if (isDemo()) return { error: demoOnly };
   if (process.env.ALLOW_SIGNUP === "false") return { error: "Aanmelden kan alleen via een uitnodiging van je coach." };
   const parsed = registerSchema.safeParse({
     name: formData.get("name"),
@@ -67,4 +73,17 @@ export async function register(_: State, formData: FormData): Promise<State> {
   await audit(user.id, user.id, "account-aangemaakt");
   await sendLoginMail(user);
   return { ok: "Je account is aangemaakt. Check je mail voor de inloglink." };
+}
+
+/** Alleen in de demomodus: direct inloggen als een van de demo-accounts. */
+export async function demoLogin(formData: FormData) {
+  if (!isDemo()) redirect("/inloggen");
+  const role = String(formData.get("role")) as DemoRole;
+  const account = demoAccounts[role];
+  if (!account) redirect("/inloggen");
+  const [user] = await db.select().from(schema.users).where(eq(schema.users.email, account.email));
+  if (!user) redirect("/inloggen?demo=herstellen");
+  const { sessionToken } = await createSession(user.id);
+  await setSessionCookie(sessionToken);
+  redirect(user.role === "ondernemer" ? "/portal" : "/coach");
 }

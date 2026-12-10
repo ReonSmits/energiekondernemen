@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/forms";
 import { Card, Notice, PageTitle } from "@/components/portal-ui";
 import { requireUser } from "@/lib/auth";
 import { getConversation } from "@/lib/ai/chat";
-import { aiEnabled, getCoachConfig } from "@/lib/ai/client";
+import { aiEnabled, aiLive, getCoachConfig } from "@/lib/ai/client";
 import { giveAiConsent, newConversation, revokeAiConsent } from "./actions";
 
 export const metadata: Metadata = { title: "Digitale coach" };
@@ -71,6 +71,9 @@ export default async function DigitaleCoachPage() {
           )}
         </div>
       </PageTitle>
+      {!aiLive() && (
+        <Notice>Demo: {naam} antwoordt hier met vooraf geschreven voorbeelden, niet met echte AI. Probeer vragen over energie, je team, geld of je doelen, of vraag om een actie.</Notice>
+      )}
       <CoachChat key={conversation[0]?.id ?? "nieuw"} name={naam} initial={conversation} firstName={firstName} />
       <div className="mt-4 flex flex-col justify-between gap-3 text-sm text-ink-soft sm:flex-row">
         <p>

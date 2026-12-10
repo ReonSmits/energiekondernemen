@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { isDemo } from "@/lib/demo";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -31,6 +32,7 @@ const unbounded = localFont({
 });
 
 export const metadata: Metadata = {
+  ...(isDemo() ? { robots: { index: false, follow: false } } : {}),
   metadataBase: new URL(site.url),
   title: {
     default: `${site.name} | ${site.tagline}`,
@@ -56,6 +58,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Naar de inhoud
         </a>
+        {isDemo() && (
+          <div className="bg-ink px-4 py-2 text-center text-sm text-white print:hidden">
+            <strong>Demoversie.</strong> Alle personen en gegevens zijn verzonnen. Vul geen echte persoonsgegevens in.{" "}
+            <a href="/inloggen" className="font-semibold text-sun-300 underline">
+              Bekijk de demo
+            </a>
+          </div>
+        )}
         {children}
       </body>
     </html>

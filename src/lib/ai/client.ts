@@ -5,8 +5,10 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { DEFAULT_COACH_NAME, DEFAULT_COACH_PROMPT, renderPrompt } from "./prompt";
 
-/** De digitale coach staat alleen aan als er een API-sleutel is ingesteld. */
-export const aiEnabled = () => !!process.env.ANTHROPIC_API_KEY;
+/** Echte AI: alleen als er een API-sleutel is ingesteld. */
+export const aiLive = () => !!process.env.ANTHROPIC_API_KEY;
+/** De digitale coach staat aan met een API-sleutel, of in de demomodus (dan met vooraf geschreven antwoorden). */
+export const aiEnabled = () => aiLive() || process.env.DEMO_MODE === "true";
 
 export const AI_MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
 export const AI_DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 40);

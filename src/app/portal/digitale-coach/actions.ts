@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit, requireUser } from "@/lib/auth";
 import { clearConversation } from "@/lib/ai/chat";
-import { aiEnabled } from "@/lib/ai/client";
+import { aiEnabled, aiLive } from "@/lib/ai/client";
+import { draftVerhaalDemo } from "@/lib/ai/demo-coach";
 import { draftVerhaal } from "@/lib/ai/verhaal";
 import { getAssessment, saveAssessment } from "@/lib/data";
 import { db, schema } from "@/lib/db";
@@ -37,7 +38,7 @@ export async function draftVerhaalAction() {
   if (!aiEnabled() || !user.aiConsentAt) redirect("/portal/digitale-coach");
   let draft: VerhaalData | null = null;
   try {
-    draft = await draftVerhaal(user.id, user.name);
+    draft = aiLive() ? await draftVerhaal(user.id, user.name) : await draftVerhaalDemo(user.id);
   } catch (err) {
     console.error("[verhaal-concept]", err);
   }

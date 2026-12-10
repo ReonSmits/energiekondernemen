@@ -17,4 +17,12 @@ export async function bootstrap() {
       console.info(`[db] beheerder ${email} aangemaakt; log in via /inloggen`);
     }
   }
+
+  // Demomodus: demo-accounts herstellen bij elke start en daarna periodiek.
+  if (process.env.DEMO_MODE === "true") {
+    const { resetDemo } = await import("../demo-seed");
+    await resetDemo();
+    const hours = Number(process.env.DEMO_RESET_HOURS || 24);
+    if (hours > 0) setInterval(() => resetDemo().catch((e) => console.error("[demo] herstellen mislukt", e)), hours * 3_600_000).unref();
+  }
 }

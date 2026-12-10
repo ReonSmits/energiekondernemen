@@ -39,15 +39,19 @@ export async function consumeLoginToken(token: string) {
     )
     .returning();
   if (!row) return null;
+  return createSession(row.userId);
+}
 
+/** Maakt een nieuwe sessie aan. Alleen gebruiken na een geldige inloglink, of in de demomodus. */
+export async function createSession(userId: string) {
   const sessionToken = newToken();
   await db.insert(schema.sessions).values({
     id: sha256(sessionToken),
-    userId: row.userId,
+    userId,
     expiresAt: new Date(Date.now() + SESSION_DAYS * 86_400_000),
   });
-  await db.update(schema.users).set({ lastLoginAt: new Date() }).where(eq(schema.users.id, row.userId));
-  return { sessionToken, userId: row.userId };
+  await db.update(schema.users).set({ lastLoginAt: new Date() }).where(eq(schema.users.id, userId));
+  return { sessionToken, userId };
 }
 
 export async function setSessionCookie(sessionToken: string) {
